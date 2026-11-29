@@ -275,3 +275,11 @@
 #perfil .profile-identity-panel::after {
     border-top: 0;
 }
+
+
+/* Com o perfil carregado, remove o cabeçalho e a busca do topo para dar destaque à capa. */
+#perfil:has(#profile-result:not([hidden])) > h2,
+#perfil:has(#profile-result:not([hidden])) > .profile-intro,
+#perfil:has(#profile-result:not([hidden])) > #profile-form {
+    display: none;
+}
