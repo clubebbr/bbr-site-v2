@@ -110,7 +110,7 @@ async function verMembrosDoClube(tag) {
                     const badge = document.createElement('span');
                     badge.className = 'club-role-badge club-role-' + roles[role][1];
                     badge.textContent = '★ ' + roles[role][0];
-                    memberCard.querySelector('strong').insertAdjacentElement('afterend', badge);
+                    memberCard.querySelector('.player-profile-link')?.insertAdjacentElement('afterend', badge);
                 }
                 listEl.appendChild(memberCard);
             });
