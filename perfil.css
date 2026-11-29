@@ -152,6 +152,57 @@
 @media(max-width:520px){#perfil .profile-binho-cover{height:145px;background-position:center 32%}#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-music-art{width:40px;height:40px}}
 
 
+/* Capa imersiva do perfil Binho: fundo amplo com dissolução no primeiro painel. */
+#perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(150px, 21vw, 230px);
+}
+#perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: clamp(390px, 48vw, 540px);
+    transform: translateX(-50%);
+    background-image: url("https://pbs.twimg.com/media/HIcYPaPW0AAgiBb?format=jpg&name=large");
+    background-size: cover;
+    background-position: center 35%;
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
+    pointer-events: none;
+}
+#perfil .profile-binho-custom {
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+#perfil .profile-binho-cover { display: none; }
+#perfil .profile-identity-panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(20,16,30,.12), rgba(20,16,30,.58) 34%, var(--card-bg) 100%);
+    border-color: rgba(199,125,255,.16);
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    backdrop-filter: blur(2px);
+}
+@media(max-width:520px) {
+    #perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
+        padding-top: 125px;
+    }
+    #perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+        height: 405px;
+        background-position: center 32%;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
+    }
+}
+
 /* Player oficial do Spotify no perfil personalizado do Binho. */
 #perfil .profile-binho-music{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:15px 17px;background:linear-gradient(100deg,rgba(38,26,55,.98),rgba(24,19,34,.98))}
 #perfil .profile-binho-music-heading{display:flex;flex-direction:column;gap:2px}
