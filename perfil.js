@@ -50,17 +50,17 @@
   async function getJson(url) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
-    let res;
     try {
-      res = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
+      const res = await fetch(url, { headers: { Accept: 'application/json' }, signal: controller.signal });
+      if (!res.ok) throw new Error(res.status === 404 ? 'Jogador não encontrado. Confira a tag.' : 'Não foi possível consultar a API (HTTP ' + res.status + ').');
+      return await res.json();
     } catch (error) {
       if (error.name === 'AbortError') throw new Error('A API demorou mais de 20 segundos para responder. Tente novamente em instantes.');
+      if (error.message && error.message.startsWith('Não foi possível consultar')) throw error;
       throw new Error('Não foi possível conectar à API do Brawl Stars. Tente novamente em instantes.');
     } finally {
       clearTimeout(timeout);
     }
-    if (!res.ok) throw new Error(res.status === 404 ? 'Jogador não encontrado. Confira a tag.' : 'Não foi possível consultar a API (HTTP ' + res.status + ').');
-    return res.json();
   }
   async function lookup(event) {
     event.preventDefault();
