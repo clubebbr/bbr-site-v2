@@ -88,15 +88,17 @@ async function verMembrosDoClube(tag) {
                 memberCard.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333;';
                 
                 memberCard.innerHTML = `
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
                         <img src="https://cdn.brawlify.com/profile-icons/regular/${member.icon?.id || 28000000}.png" width="32" height="32" style="border-radius: 50%;">
-                        <div>
-                         <strong>${member.name}</strong>
-                        <div style="font-size: 12px; color: #aaa;">${member.tag}</div>
+                        <div style="min-width: 0;">
+                         <strong></strong>
+                        <div style="font-size: 12px; color: #aaa;">${member.tag || ''}</div>
                         </div>
                     </div>
                     <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; font-size: 14px;"><img src="imagens/icon_trophy.png" alt="Troféus" style="width: 18px; height: 18px; object-fit: contain;"> ${Number(member.trophies || 0).toLocaleString("pt-BR")}</span>
                 `;
+                const memberName = memberCard.querySelector('strong');
+                if (memberName) memberName.replaceWith(createPlayerProfileLink(member));
                 // Exibe apenas cargos de liderança, usando o role retornado pela API.
                 const role = String(member.role || '').toLowerCase().replace(/[^a-z]/g, '');
                 const roles = {
@@ -108,7 +110,7 @@ async function verMembrosDoClube(tag) {
                     const badge = document.createElement('span');
                     badge.className = 'club-role-badge club-role-' + roles[role][1];
                     badge.textContent = '★ ' + roles[role][0];
-                    memberCard.querySelector('strong').insertAdjacentElement('afterend', badge);
+                    memberCard.querySelector('.player-profile-link')?.insertAdjacentElement('afterend', badge);
                 }
                 listEl.appendChild(memberCard);
             });
@@ -226,6 +228,28 @@ allMembers.push({
 
 let rankingMembers = [];
 const clubMemberRoles = new Map();
+function createPlayerProfileLink(player, extraClass = '') {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'player-profile-link' + (extraClass ? ' ' + extraClass : '');
+    link.textContent = player?.name || 'Jogador';
+    link.title = 'Ver perfil de ' + (player?.name || 'jogador');
+    link.setAttribute('aria-label', 'Ver perfil de ' + (player?.name || 'jogador'));
+    link.addEventListener('click', () => {
+        const tag = player?.tag;
+        if (!tag) {
+            console.warn('Tag indisponível para abrir o perfil do jogador.');
+            return;
+        }
+        if (typeof window.BBR_openPlayerProfile === 'function') {
+            window.BBR_openPlayerProfile(tag);
+        } else {
+            console.error('O módulo de Perfil de Jogador ainda não está disponível.');
+        }
+    });
+    return link;
+}
+
 function normalizePlayerTag(tag) {
     return String(tag || '').replace('#', '').toUpperCase();
 }
@@ -323,7 +347,11 @@ Object.assign(document.createElement('img'), {
     className: 'podium-avatar'
 }),
 
-                rankingText('div', 'podium-name', player.name),
+                (() => {
+                    const name = rankingText('div', 'podium-name', '');
+                    name.appendChild(createPlayerProfileLink(player, 'podium-player-link'));
+                    return name;
+                })(),
 
                 rankingText('div', 'podium-club', player.clubName),
 
@@ -397,7 +425,7 @@ avatar.className = 'ranking-avatar';
 
 name.append(
     avatar,
-    rankingText('strong', '', player.name)
+    createPlayerProfileLink(player)
 );
 appendPlayerBadges(name, player);
 
@@ -740,7 +768,11 @@ function renderRankedRanking() {
                     '🥉 3º LUGAR'
                 ][index]),
                 avatar,
-                rankingText('div', 'podium-name', player.name),
+                (() => {
+                    const name = rankingText('div', 'podium-name', '');
+                    name.appendChild(createPlayerProfileLink(player, 'podium-player-link'));
+                    return name;
+                })(),
                 (() => {
                     const details = document.createElement('div');
                     details.className = 'ranked-podium-scores';
@@ -810,7 +842,7 @@ function renderRankedRanking() {
 
         name.append(
             avatar,
-            rankingText('strong', '', player.name)
+            createPlayerProfileLink(player)
         );
 
         appendPlayerBadges(name, player);

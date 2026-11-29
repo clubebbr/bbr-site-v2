@@ -87,3 +87,39 @@
 /* Campo de busca do perfil com o mesmo visual da pesquisa dos rankings */
 #perfil .profile-search input:focus{border-color:#c77dff;box-shadow:0 0 12px rgba(199, 125, 255, 0.2)}
 #perfil .profile-search input::placeholder{color:#b8a5ce}
+
+
+/* Nomes clicáveis: abrem o perfil completo do jogador sem alterar o layout dos rankings. */
+.player-profile-link {
+    display: inline;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    text-align: inherit;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.player-profile-link:hover {
+    color: #dfb3ff;
+    text-decoration: underline;
+    text-decoration-color: rgba(223, 179, 255, .75);
+    text-underline-offset: 3px;
+}
+.player-profile-link:focus-visible {
+    outline: 2px solid #c77dff;
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+.podium-player-link {
+    font-weight: 800;
+    text-align: center;
+}
+#club-modal .player-profile-link {
+    text-align: left;
+}

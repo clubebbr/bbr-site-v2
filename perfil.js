@@ -174,6 +174,20 @@
       button.textContent = 'Pesquisar perfil';
     }
   }
+  // Permite abrir este mesmo perfil a partir dos rankings e das listas de clubes.
+  // A tag é enviada pelo formulário existente, reutilizando a busca e todos os dados atuais.
+  window.BBR_openPlayerProfile = tag => {
+    const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
+    const input = byId('profile-input');
+    const form = byId('profile-form');
+    if (!input || !form) return;
+    if (tabButton) tabButton.click();
+    input.value = String(tag || '').trim().replace(/^#?/, '#');
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    byId('perfil')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('profile-form');
     if (form) form.addEventListener('submit', lookup);
