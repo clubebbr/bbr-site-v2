@@ -251,7 +251,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('profile-form');
     if (form) form.addEventListener('submit', lookup);
-    const playerRoute = location.pathname.match(/^\\/player\\/([^/]+)\\/?$/i);
+    const playerRoute = location.pathname.match(/^\/player\/([^/]+)\/?$/i);
     const params = new URLSearchParams(location.search);
     const tag = playerRoute ? decodeURIComponent(playerRoute[1]) : params.get('jogador');
     if (tag && form) {
