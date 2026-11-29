@@ -224,122 +224,39 @@
 @media(max-width:520px){#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-spotify{height:152px}}
 
 
-/* Player compacto, centralizado acima das informações em todas as telas. */
-#perfil .profile-identity-panel { padding-top: 112px; }
+/* Player fora do painel de informações, posicionado ao lado da capa. */
+#perfil #profile-result { position: relative; }
+#perfil .profile-identity-panel { padding-top: 18px; }
 #perfil .profile-binho-music {
     position: absolute;
     z-index: 3;
-    top: 12px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(290px, calc(100% - 24px));
+    top: 14px;
+    right: 14px;
+    width: min(290px, calc(100% - 28px));
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 7px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 3px;
     border: 1px solid rgba(220,190,255,.16);
     border-radius: 12px;
-    background: rgba(22,16,32,.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(18,12,27,.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
-#perfil .profile-binho-music-heading {
-    flex: 0 0 auto;
-    min-width: 0;
-    gap: 1px;
-}
-#perfil .profile-binho-music-heading strong { font-size: .72rem; }
-#perfil .profile-binho-music-heading span { font-size: .64rem; }
 #perfil .profile-binho-spotify {
-    flex: 1;
-    min-width: 0;
+    display: block;
     width: 100%;
+    min-width: 0;
     height: 80px;
+    border: 0;
     border-radius: 9px;
 }
-@media(max-width:520px) {
-    #perfil .profile-identity-panel { padding-top: 104px; }
-    #perfil .profile-binho-music {
-        top: 9px;
-        right: 9px;
-        width: min(255px, calc(100% - 18px));
-        gap: 7px;
-        padding: 4px 6px;
-    }
-    #perfil .profile-binho-music-heading strong { font-size: .68rem; }
-    #perfil .profile-binho-music-heading span { font-size: .6rem; }
-    #perfil .profile-binho-spotify { height: 80px; }
-}
-
-
-/* Remove a linha superior residual: a borda começa apenas nas laterais e na base. */
-#perfil .profile-identity-panel::after {
-    border-top: 0;
-}
-
-
-/* Com o perfil carregado, remove o cabeçalho e a busca do topo para dar destaque à capa. */
-#perfil:has(#profile-result:not([hidden])) > h2,
-#perfil:has(#profile-result:not([hidden])) > .profile-intro,
-#perfil:has(#profile-result:not([hidden])) > #profile-form {
-    display: none;
-}
-
-
-/* Mantém o conteúdo do perfil centralizado; somente a imagem de capa ocupa a largura da tela. */
-main.content-container:has(#perfil.active #profile-result:not([hidden])) {
-    max-width: 1200px;
-    padding: 0 1.5rem;
-}
-#perfil:has(#profile-result:not([hidden])) {
-    margin: 0;
-}
-@media (max-width: 768px) {
-    main.content-container:has(#perfil.active #profile-result:not([hidden])) {
-        padding: 0 1rem;
-    }
-}
-
-/* Elimina completamente a linha superior do primeiro painel; mantém laterais e base com fade. */
-#perfil .profile-identity-panel {
-    border-top: 0 !important;
-    outline: 0 !important;
-}
-#perfil .profile-identity-panel::after {
-    border-top: 0 !important;
-    top: 1px;
-}
-
-
-
-/* No celular, o player fica menor, centralizado e integrado à capa com transparência. */
 @media (max-width: 768px) {
     #perfil .profile-binho-music {
         top: 10px;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
-        width: min(210px, calc(100% - 32px));
-        padding: 3px;
-        gap: 0;
-        border: 1px solid rgba(220, 190, 255, .13);
-        border-radius: 11px;
-        background: rgba(18, 12, 27, .24);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        right: 10px;
+        width: min(210px, calc(100% - 20px));
     }
-
-    #perfil .profile-binho-spotify {
-        display: block;
-        width: 100%;
-        min-width: 0;
-        height: 80px;
-        border-radius: 8px;
-    }
-
-    #perfil .profile-identity-panel {
-        padding-top: 104px;
-    }
+    #perfil .profile-identity-panel { padding-top: 18px; }
 }
