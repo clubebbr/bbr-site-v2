@@ -299,3 +299,14 @@ main.content-container:has(#perfil.active #profile-result:not([hidden])) {
         padding: 0 1rem;
     }
 }
+
+/* Elimina completamente a linha superior do primeiro painel; mantém laterais e base com fade. */
+#perfil .profile-identity-panel {
+    border-top: 0 !important;
+    outline: 0 !important;
+}
+#perfil .profile-identity-panel::after {
+    border-top: 0 !important;
+    top: 1px;
+}
+
