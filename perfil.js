@@ -72,7 +72,7 @@
       const fameValue = fameObject
         ? (fameObject.points ?? fameObject.value ?? fameObject.total ?? fameObject.progress ?? null)
         : rawFame;
-      const fameTier = player.fameTier ?? player.fameLevel ?? player.fameName ??
+      const fameTier = player.fameTierName ?? player.fameTier ?? player.fameLevel ?? player.fameName ??
         player.fameRank ?? fameObject?.tier ?? fameObject?.level ?? fameObject?.name ?? null;
       const fameDisplay = fameValue !== null && fameValue !== undefined && fameValue !== ''
         ? fmt(fameValue)
