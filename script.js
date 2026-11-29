@@ -63,9 +63,6 @@ function initTabs() {
     function applyCurrentRoute() {
         const route = routeInfo();
         activateTab(route.tab);
-        if (route.playerTag && typeof window.BBR_loadPlayerProfile === 'function') {
-            window.BBR_loadPlayerProfile(route.playerTag);
-        }
         if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
             window.verMembrosDoClube('#' + route.clubTag.replace(/^#/, ''));
         }
