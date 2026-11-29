@@ -310,3 +310,34 @@ main.content-container:has(#perfil.active #profile-result:not([hidden])) {
     top: 1px;
 }
 
+
+
+/* No celular, o player fica menor, centralizado e integrado à capa com transparência. */
+@media (max-width: 768px) {
+    #perfil .profile-binho-music {
+        top: 10px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(210px, calc(100% - 32px));
+        padding: 3px;
+        gap: 0;
+        border: 1px solid rgba(220, 190, 255, .13);
+        border-radius: 11px;
+        background: rgba(18, 12, 27, .24);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    #perfil .profile-binho-spotify {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 80px;
+        border-radius: 8px;
+    }
+
+    #perfil .profile-identity-panel {
+        padding-top: 104px;
+    }
+}
