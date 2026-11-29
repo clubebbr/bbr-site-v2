@@ -169,7 +169,7 @@
     transform: translateX(-50%);
     background-image: url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg");
     background-size: cover;
-    background-position: center 35%;
+    background-position: center top;
     background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
@@ -208,7 +208,7 @@
     }
     #perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
         height: 405px;
-        background-position: center 32%;
+        background-position: center top;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
         mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
     }
@@ -282,4 +282,14 @@
 #perfil:has(#profile-result:not([hidden])) > .profile-intro,
 #perfil:has(#profile-result:not([hidden])) > #profile-form {
     display: none;
+}
+
+
+/* Capa encostada no menu: remove o espaçamento externo do conteúdo nesta visualização. */
+main.content-container:has(#perfil.active #profile-result:not([hidden])) {
+    max-width: none;
+    padding: 0;
+}
+#perfil:has(#profile-result:not([hidden])) {
+    margin: 0;
 }
