@@ -984,3 +984,9 @@ body {
 .club-card-centered .club-card-stats > p { justify-content: center; flex-wrap: wrap; margin: 4px 0; }
 .club-card-centered .club-recruitment-link { margin-top: auto; width: 100%; box-sizing: border-box; justify-content: center; }
 @media (max-width: 600px) { .club-card-centered { padding: 14px; } .club-card-centered .club-card-heading { gap: 5px; } .club-card-centered .club-card-heading img { max-width: 54px; max-height: 54px; } }
+
+
+/* Perfil personalizado: encosta a capa na barra superior do site. */
+.content-container:has(#perfil.active #profile-result:not([hidden])) {
+    padding-top: 0;
+}
