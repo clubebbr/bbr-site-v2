@@ -224,83 +224,52 @@
 @media(max-width:520px){#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-spotify{height:152px}}
 
 
-/* Player compacto e flutuante sobre o painel principal do perfil personalizado. */
-#perfil .profile-identity-panel { padding-top: 112px; }
+/* Player fora do painel de informações, posicionado ao lado da capa. */
+#perfil #profile-result { position: relative; }
+#perfil .profile-identity-panel { padding-top: 18px; }
 #perfil .profile-binho-music {
     position: absolute;
     z-index: 3;
-    top: 12px;
-    right: 12px;
-    width: min(270px, calc(100% - 24px));
+    top: 14px;
+    right: 14px;
+    width: min(290px, calc(100% - 28px));
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 9px;
-    padding: 5px 7px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 3px;
     border: 1px solid rgba(220,190,255,.16);
     border-radius: 12px;
-    background: rgba(22,16,32,.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(18,12,27,.28);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
-#perfil .profile-binho-music-heading {
-    flex: 0 0 auto;
-    min-width: 0;
-    gap: 1px;
-}
-#perfil .profile-binho-music-heading strong { font-size: .72rem; }
-#perfil .profile-binho-music-heading span { font-size: .64rem; }
 #perfil .profile-binho-spotify {
-    flex: 1;
-    min-width: 0;
+    display: block;
     width: 100%;
+    min-width: 0;
     height: 80px;
+    border: 0;
     border-radius: 9px;
 }
-@media(max-width:520px) {
-    #perfil .profile-identity-panel { padding-top: 104px; }
+@media (max-width: 768px) {
     #perfil .profile-binho-music {
-        top: 9px;
-        right: 9px;
-        width: min(255px, calc(100% - 18px));
-        gap: 7px;
-        padding: 4px 6px;
+        top: 10px;
+        right: 10px;
+        width: min(210px, calc(100% - 20px));
     }
-    #perfil .profile-binho-music-heading strong { font-size: .68rem; }
-    #perfil .profile-binho-music-heading span { font-size: .6rem; }
-    #perfil .profile-binho-spotify { height: 80px; }
+    #perfil .profile-identity-panel { padding-top: 18px; }
 }
 
 
-/* Remove a linha superior residual: a borda começa apenas nas laterais e na base. */
-#perfil .profile-identity-panel::after {
-    border-top: 0;
-}
-
-
-/* Com o perfil carregado, remove o cabeçalho e a busca do topo para dar destaque à capa. */
+/* Mantém ocultos o título e a busca quando o perfil já foi carregado. */
 #perfil:has(#profile-result:not([hidden])) > h2,
 #perfil:has(#profile-result:not([hidden])) > .profile-intro,
 #perfil:has(#profile-result:not([hidden])) > #profile-form {
-    display: none;
+    display: none !important;
 }
 
-
-/* Mantém o conteúdo do perfil centralizado; somente a imagem de capa ocupa a largura da tela. */
-main.content-container:has(#perfil.active #profile-result:not([hidden])) {
-    max-width: 1200px;
-    padding: 0 1.5rem;
-}
-#perfil:has(#profile-result:not([hidden])) {
-    margin: 0;
-}
-@media (max-width: 768px) {
-    main.content-container:has(#perfil.active #profile-result:not([hidden])) {
-        padding: 0 1rem;
-    }
-}
-
-/* Elimina completamente a linha superior do primeiro painel; mantém laterais e base com fade. */
+/* Remove a linha roxa do topo do primeiro painel, preservando laterais e base. */
 #perfil .profile-identity-panel {
     border-top: 0 !important;
     outline: 0 !important;
@@ -309,4 +278,3 @@ main.content-container:has(#perfil.active #profile-result:not([hidden])) {
     border-top: 0 !important;
     top: 1px;
 }
-
