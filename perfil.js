@@ -63,6 +63,8 @@
       message.textContent = 'Informe uma tag válida do Brawl Stars, como #2JU9CUC.';
       return;
     }
+    const profilePath = '/player/' + encodeURIComponent(tag);
+    if (location.pathname !== profilePath) history.pushState({}, '', profilePath);
     button.disabled = true;
     button.textContent = 'Pesquisando...';
     message.hidden = false;
@@ -221,25 +223,44 @@
   // Permite abrir este mesmo perfil a partir dos rankings e das listas de clubes.
   // A tag é enviada pelo formulário existente, reutilizando a busca e todos os dados atuais.
   window.BBR_openPlayerProfile = tag => {
-    const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
     const input = byId('profile-input');
     const form = byId('profile-form');
     if (!input || !form) return;
+    const clean = cleanTag(tag);
+    if (!clean) return;
     // Fecha a lista de membros antes de trocar para o perfil, especialmente em telas pequenas.
     const clubModal = byId('club-modal');
     if (clubModal) clubModal.style.display = 'none';
+    const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
     if (tabButton) tabButton.click();
-    input.value = String(tag || '').trim().replace(/^#?/, '#');
+    history.pushState({}, '', '/player/' + encodeURIComponent(clean));
+    input.value = '#' + clean;
     if (typeof form.requestSubmit === 'function') form.requestSubmit();
     else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     byId('perfil')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  window.BBR_loadPlayerProfile = tag => {
+    const input = byId('profile-input');
+    const form = byId('profile-form');
+    if (!input || !form) return;
+    input.value = '#' + cleanTag(tag);
+    if (typeof form.requestSubmit === 'function') form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('profile-form');
     if (form) form.addEventListener('submit', lookup);
+    const playerRoute = location.pathname.match(/^\/player\/([^/]+)\/?$/i);
     const params = new URLSearchParams(location.search);
-    const tag = params.get('jogador');
-    if (tag && form) { byId('profile-input').value = tag; }
+    const tag = playerRoute ? decodeURIComponent(playerRoute[1]) : params.get('jogador');
+    if (tag && form) {
+      byId('profile-input').value = tag.startsWith('#') ? tag : '#' + tag;
+      if (playerRoute) {
+        // A rota direta abre e consulta o perfil automaticamente.
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    }
   });
 })();
