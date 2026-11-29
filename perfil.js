@@ -65,6 +65,26 @@
       setText('profile-3v3', fmt(player['3vs3Victories']));
       setText('profile-prestige', fmt(player.totalPrestigeLevel));
 
+      // Fama: usar somente os campos efetivamente retornados pela API.
+      // Mantém compatibilidade caso o formato venha como número, texto ou objeto.
+      const rawFame = player.fame ?? player.famePoints ?? player.totalFame ?? null;
+      const fameObject = rawFame && typeof rawFame === 'object' ? rawFame : null;
+      const fameValue = fameObject
+        ? (fameObject.points ?? fameObject.value ?? fameObject.total ?? fameObject.progress ?? null)
+        : rawFame;
+      const fameTier = player.fameTierName ?? player.fameTier ?? player.fameLevel ?? player.fameName ??
+        player.fameRank ?? fameObject?.tier ?? fameObject?.level ?? fameObject?.name ?? null;
+      const fameDisplay = fameValue !== null && fameValue !== undefined && fameValue !== ''
+        ? fmt(fameValue)
+        : (typeof rawFame === 'string' ? rawFame : 'Não disponível');
+      setText('profile-fame', fameDisplay);
+      const fameTierDisplay = fameTier === null || fameTier === undefined || fameTier === ''
+        ? ''
+        : (Number.isFinite(Number(fameTier)) && typeof fameTier !== 'string'
+            ? 'Nível ' + fmt(fameTier)
+            : String(fameTier));
+      setText('profile-fame-tier', fameTierDisplay);
+
       setText('profile-exp', fmt(player.expLevel));
       setText('profile-solo', fmt(player.soloVictories));
       setText('profile-duo', fmt(player.duoVictories));
