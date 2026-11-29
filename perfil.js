@@ -20,13 +20,13 @@
   };
   function fameIconUrl(tier) {
     const normalized = String(tier || '')
-      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
-      .toUpperCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ').trim();
-    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)\\s+FAME\\s+(I{1,3}|[1-3])$/);
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)\\s+FAME\s+(I{1,3}|[1-3])$/);
     if (!match) return null;
     const slugs = {
       GLOBAL: 'global', LUNAR: 'lunar', MARTIAN: 'martian',
-      SATURNIAN: 'saturnian', SOLAR: 'solar', METEORIC: 'meteor',
+      SATURNIAN: 'saturnian', SOLAR: 'solar', METEORIC: 'meteoric',
       ALIEN: 'alien', 'STARR FORCE': 'starr_force'
     };
     const levels = { I: '1', II: '2', III: '3' };
