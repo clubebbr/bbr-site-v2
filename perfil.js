@@ -18,6 +18,21 @@
     el.hidden = false;
     el.src = src;
   };
+  function fameIconUrl(tier) {
+    const normalized = String(tier || '')
+      .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')
+      .toUpperCase().replace(/[_-]+/g, ' ').replace(/\\s+/g, ' ').trim();
+    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)\\s+FAME\\s+(I{1,3}|[1-3])$/);
+    if (!match) return null;
+    const slugs = {
+      GLOBAL: 'global', LUNAR: 'lunar', MARTIAN: 'martian',
+      SATURNIAN: 'saturnian', SOLAR: 'solar', METEORIC: 'meteor',
+      ALIEN: 'alien', 'STARR FORCE': 'starr_force'
+    };
+    const levels = { I: '1', II: '2', III: '3' };
+    const level = levels[match[2]] || match[2];
+    return 'https://cdn.brawlytix.com/fame/' + slugs[match[1]] + level + '.webp';
+  }
   function rankInfo(elo) {
     if (elo === null || elo === undefined || elo === '' || !Number.isFinite(Number(elo))) return null;
     const v = Number(elo);
@@ -84,6 +99,10 @@
             ? 'Nível ' + fmt(fameTier)
             : String(fameTier));
       setText('profile-fame-tier', fameTierDisplay);
+      const fameIcon = fameIconUrl(fameTier);
+      const fameIconEl = byId('profile-fame-icon');
+      if (fameIcon) setImage('profile-fame-icon', fameIcon);
+      else if (fameIconEl) { fameIconEl.hidden = true; fameIconEl.removeAttribute('src'); }
 
       setText('profile-exp', fmt(player.expLevel));
       setText('profile-solo', fmt(player.soloVictories));
