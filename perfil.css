@@ -141,7 +141,7 @@
 /* Personalização exclusiva do perfil Binho (#2JU9CUC). */
 #perfil .profile-binho-custom{overflow:hidden;margin:16px 0;background:rgba(20,16,30,.96);border:1px solid rgba(199,125,255,.28);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
 #perfil .profile-binho-custom[hidden]{display:none}
-#perfil .profile-binho-cover{width:100%;height:clamp(150px,25vw,270px);background-image:url("https://pbs.twimg.com/media/HIcYPaPW0AAgiBb?format=jpg&name=large");background-size:cover;background-position:center 35%;background-repeat:no-repeat}
+#perfil .profile-binho-cover{width:100%;height:clamp(150px,25vw,270px);background-image:url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg");background-size:cover;background-position:center 35%;background-repeat:no-repeat}
 #perfil .profile-binho-music{display:flex;align-items:center;gap:13px;padding:14px 17px;background:linear-gradient(100deg,rgba(38,26,55,.98),rgba(24,19,34,.98))}
 #perfil .profile-binho-music-art{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#49345f,#21172f);color:#e6c8ff;font-size:27px}
 #perfil .profile-binho-music-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
@@ -167,7 +167,7 @@
     width: 100vw;
     height: clamp(390px, 48vw, 540px);
     transform: translateX(-50%);
-    background-image: url("https://pbs.twimg.com/media/HIcYPaPW0AAgiBb?format=jpg&name=large");
+    background-image: url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg");
     background-size: cover;
     background-position: center 35%;
     background-repeat: no-repeat;
