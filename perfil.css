@@ -285,11 +285,16 @@
 }
 
 
-/* Capa encostada no menu: remove o espaçamento externo do conteúdo nesta visualização. */
+/* Mantém o conteúdo do perfil centralizado; somente a imagem de capa ocupa a largura da tela. */
 main.content-container:has(#perfil.active #profile-result:not([hidden])) {
-    max-width: none;
-    padding: 0;
+    max-width: 1200px;
+    padding: 0 1.5rem;
 }
 #perfil:has(#profile-result:not([hidden])) {
     margin: 0;
+}
+@media (max-width: 768px) {
+    main.content-container:has(#perfil.active #profile-result:not([hidden])) {
+        padding: 0 1rem;
+    }
 }
