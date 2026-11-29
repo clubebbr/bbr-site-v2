@@ -1,1 +1,6 @@
 /ranqueado /index.html 200
+/ranking /index.html 200
+/clubes /index.html 200
+/perfil /index.html 200
+/player/* /index.html 200
+/clube/* /index.html 200
