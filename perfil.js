@@ -70,6 +70,8 @@
     result.hidden = true;
     try {
       const player = await getJson(API + '/players/' + encodeURIComponent(tag));
+      const binhoCustom = byId('profile-binho-custom');
+      if (binhoCustom) binhoCustom.hidden = cleanTag(player.tag || tag) !== '2JU9CUC';
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
       const championBadge = byId('profile-ranked-champion');
