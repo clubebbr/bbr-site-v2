@@ -224,14 +224,16 @@
 @media(max-width:520px){#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-spotify{height:152px}}
 
 
-/* Player compacto e flutuante sobre o painel principal do perfil personalizado. */
+/* Player compacto, centralizado acima das informações em todas as telas. */
 #perfil .profile-identity-panel { padding-top: 112px; }
 #perfil .profile-binho-music {
     position: absolute;
     z-index: 3;
     top: 12px;
-    right: 12px;
-    width: min(270px, calc(100% - 24px));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(290px, calc(100% - 24px));
     display: flex;
     flex-direction: row;
     align-items: center;
