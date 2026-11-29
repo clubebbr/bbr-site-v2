@@ -22,7 +22,7 @@
     const normalized = String(tier || '')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)\\s+FAME\s+(I{1,3}|[1-3])$/);
+    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)\s+FAME\s+(I{1,3}|[1-3])$/);
     if (!match) return null;
     const slugs = {
       GLOBAL: 'global', LUNAR: 'lunar', MARTIAN: 'martian',
