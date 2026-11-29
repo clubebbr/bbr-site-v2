@@ -28,10 +28,28 @@ document.addEventListener('DOMContentLoaded', () => {
 function initTabs() {
     const buttons = document.querySelectorAll('.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
-
     const routeToTab = {
-        '/ranqueado': 'ranqueada'
+        '/': 'ranking',
+        '/ranking': 'ranking',
+        '/ranqueado': 'ranqueada',
+        '/clubes': 'clubes',
+        '/perfil': 'perfil'
     };
+    const pathForTab = {
+        ranking: '/ranking',
+        ranqueada: '/ranqueado',
+        clubes: '/clubes',
+        perfil: '/perfil'
+    };
+
+    function routeInfo() {
+        const path = window.location.pathname.replace(/\\/$/, '') || '/';
+        const playerMatch = path.match(/^\\/player\\/([^/]+)$/i);
+        const clubMatch = path.match(/^\\/clube\\/([^/]+)$/i);
+        if (playerMatch) return { tab: 'perfil', playerTag: decodeURIComponent(playerMatch[1]) };
+        if (clubMatch) return { tab: 'clubes', clubTag: decodeURIComponent(clubMatch[1]) };
+        return { tab: routeToTab[path] || 'ranking' };
+    }
 
     function activateTab(targetId) {
         buttons.forEach(button => {
@@ -42,26 +60,31 @@ function initTabs() {
         });
     }
 
+    function applyCurrentRoute() {
+        const route = routeInfo();
+        activateTab(route.tab);
+        if (route.playerTag && typeof window.BBR_loadPlayerProfile === 'function') {
+            window.BBR_loadPlayerProfile(route.playerTag);
+        }
+        if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
+            window.verMembrosDoClube('#' + route.clubTag.replace(/^#/, ''));
+        }
+    }
+
     buttons.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
             activateTab(targetId);
-
-            const targetPath = targetId === 'ranqueada' ? '/ranqueado' : '/';
+            const targetPath = pathForTab[targetId] || '/';
             if (window.location.pathname !== targetPath) {
                 window.history.pushState({}, '', targetPath);
             }
         });
     });
 
-    const initialTab = routeToTab[window.location.pathname.replace(/\/$/, '')] || 'ranking';
-    activateTab(initialTab);
-
-    window.addEventListener('popstate', () => {
-        const tabId = routeToTab[window.location.pathname.replace(/\/$/, '')] || 'ranking';
-        activateTab(tabId);
-    });
+    applyCurrentRoute();
+    window.addEventListener('popstate', applyCurrentRoute);
 }
 async function verMembrosDoClube(tag) {
     const cleanTag = tag.replace('#', '');
