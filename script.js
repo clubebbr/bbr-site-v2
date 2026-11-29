@@ -88,6 +88,10 @@ function initTabs() {
 }
 async function verMembrosDoClube(tag) {
     const cleanTag = tag.replace('#', '');
+    const clubPath = '/clube/' + encodeURIComponent(cleanTag.toUpperCase());
+    if (window.location.pathname !== clubPath) {
+        window.history.pushState({}, '', clubPath);
+    }
     const modal = document.getElementById('club-modal');
     const nameEl = document.getElementById('modal-club-name');
     const tagEl = document.getElementById('modal-club-tag');
