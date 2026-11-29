@@ -141,7 +141,8 @@
 /* Personalização exclusiva do perfil Binho (#2JU9CUC). */
 #perfil .profile-binho-custom{overflow:hidden;margin:16px 0;background:rgba(20,16,30,.96);border:1px solid rgba(199,125,255,.28);border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
 #perfil .profile-binho-custom[hidden]{display:none}
-#perfil .profile-binho-cover{width:100%;height:clamp(150px,25vw,270px);background-image:url("https://pbs.twimg.com/media/HIcYPaPW0AAgiBb?format=jpg&name=large");background-size:cover;background-position:center 35%;background-repeat:no-repeat}
+#perfil .profile-binho-cover{width:100%;height:clamp(150px,25vw,270px);background-image:url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg");background-size:cover;background-position:center 35%;background-repeat:no-repeat}
+#perfil .profile-binho-music[hidden]{display:none!important}
 #perfil .profile-binho-music{display:flex;align-items:center;gap:13px;padding:14px 17px;background:linear-gradient(100deg,rgba(38,26,55,.98),rgba(24,19,34,.98))}
 #perfil .profile-binho-music-art{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#49345f,#21172f);color:#e6c8ff;font-size:27px}
 #perfil .profile-binho-music-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
@@ -152,6 +153,68 @@
 @media(max-width:520px){#perfil .profile-binho-cover{height:145px;background-position:center 32%}#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-music-art{width:40px;height:40px}}
 
 
+/* Capa imersiva do perfil Binho: fundo amplo com dissolução no primeiro painel. */
+#perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
+    position: relative;
+    isolation: isolate;
+    padding-top: clamp(150px, 21vw, 230px);
+}
+#perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: clamp(390px, 48vw, 540px);
+    transform: translateX(-50%);
+    background-image: url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
+    pointer-events: none;
+}
+#perfil .profile-binho-custom {
+    margin: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+#perfil .profile-binho-cover { display: none; }
+#perfil .profile-identity-panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(20,16,30,.12), rgba(20,16,30,.58) 34%, var(--card-bg) 100%);
+    border-color: transparent;
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    backdrop-filter: blur(2px);
+}
+#perfil .profile-identity-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid rgba(199,125,255,.22);
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 22%, #000 78%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 22%, #000 78%);
+}
+@media(max-width:520px) {
+    #perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
+        padding-top: 125px;
+    }
+    #perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+        height: 405px;
+        background-position: center top;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
+    }
+}
+
 /* Player oficial do Spotify no perfil personalizado do Binho. */
 #perfil .profile-binho-music{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:15px 17px;background:linear-gradient(100deg,rgba(38,26,55,.98),rgba(24,19,34,.98))}
 #perfil .profile-binho-music-heading{display:flex;flex-direction:column;gap:2px}
@@ -159,3 +222,91 @@
 #perfil .profile-binho-music-heading span{font-size:.78rem;color:#b9a8ca}
 #perfil .profile-binho-spotify{display:block;width:100%;min-width:280px;max-width:100%;height:152px;border:0;border-radius:12px;background:#121212}
 @media(max-width:520px){#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-spotify{height:152px}}
+
+
+/* Player compacto e flutuante sobre o painel principal do perfil personalizado. */
+#perfil .profile-identity-panel { padding-top: 112px; }
+#perfil .profile-binho-music {
+    position: absolute;
+    z-index: 3;
+    top: 12px;
+    right: 12px;
+    width: min(270px, calc(100% - 24px));
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 7px;
+    border: 1px solid rgba(220,190,255,.16);
+    border-radius: 12px;
+    background: rgba(22,16,32,.28);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+#perfil .profile-binho-music-heading {
+    flex: 0 0 auto;
+    min-width: 0;
+    gap: 1px;
+}
+#perfil .profile-binho-music-heading strong { font-size: .72rem; }
+#perfil .profile-binho-music-heading span { font-size: .64rem; }
+#perfil .profile-binho-spotify {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 80px;
+    border-radius: 9px;
+}
+@media(max-width:520px) {
+    #perfil .profile-identity-panel { padding-top: 104px; }
+    #perfil .profile-binho-music {
+        top: 9px;
+        right: 9px;
+        width: min(255px, calc(100% - 18px));
+        gap: 7px;
+        padding: 4px 6px;
+    }
+    #perfil .profile-binho-music-heading strong { font-size: .68rem; }
+    #perfil .profile-binho-music-heading span { font-size: .6rem; }
+    #perfil .profile-binho-spotify { height: 80px; }
+}
+
+
+/* Remove a linha superior residual: a borda começa apenas nas laterais e na base. */
+#perfil .profile-identity-panel::after {
+    border-top: 0;
+}
+
+
+/* Com o perfil carregado, remove o cabeçalho e a busca do topo para dar destaque à capa. */
+#perfil:has(#profile-result:not([hidden])) > h2,
+#perfil:has(#profile-result:not([hidden])) > .profile-intro,
+#perfil:has(#profile-result:not([hidden])) > #profile-form {
+    display: none;
+}
+
+
+/* Mantém o conteúdo do perfil centralizado; somente a imagem de capa ocupa a largura da tela. */
+main.content-container:has(#perfil.active #profile-result:not([hidden])) {
+    max-width: 1200px;
+    padding: 0 1.5rem;
+}
+#perfil:has(#profile-result:not([hidden])) {
+    margin: 0;
+}
+@media (max-width: 768px) {
+    main.content-container:has(#perfil.active #profile-result:not([hidden])) {
+        padding: 0 1rem;
+    }
+}
+
+/* Elimina completamente a linha superior do primeiro painel; mantém laterais e base com fade. */
+#perfil .profile-identity-panel {
+    border-top: 0 !important;
+    outline: 0 !important;
+}
+#perfil .profile-identity-panel::after {
+    border-top: 0 !important;
+    top: 1px;
+}
+

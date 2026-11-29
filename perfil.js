@@ -70,8 +70,11 @@
     result.hidden = true;
     try {
       const player = await getJson(API + '/players/' + encodeURIComponent(tag));
+      const isBinhoProfile = cleanTag(player.tag || tag) === '2JU9CUC';
       const binhoCustom = byId('profile-binho-custom');
-      if (binhoCustom) binhoCustom.hidden = cleanTag(player.tag || tag) !== '2JU9CUC';
+      const musicPlayer = document.querySelector('.profile-binho-music');
+      if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
+      if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
       const championBadge = byId('profile-ranked-champion');
