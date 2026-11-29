@@ -278,3 +278,19 @@
     border-top: 0 !important;
     top: 1px;
 }
+
+
+/* Player Spotify mais discreto em telas pequenas. */
+@media (max-width: 520px) {
+    #perfil .profile-binho-music {
+        top: 10px;
+        right: 10px;
+        width: min(158px, calc(100% - 20px));
+        padding: 2px;
+        border-radius: 10px;
+    }
+    #perfil .profile-binho-spotify {
+        height: 80px;
+        border-radius: 8px;
+    }
+}
