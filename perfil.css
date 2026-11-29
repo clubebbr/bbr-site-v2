@@ -269,3 +269,9 @@
     #perfil .profile-binho-music-heading span { font-size: .6rem; }
     #perfil .profile-binho-spotify { height: 80px; }
 }
+
+
+/* Remove a linha superior residual: a borda começa apenas nas laterais e na base. */
+#perfil .profile-identity-panel::after {
+    border-top: 0;
+}
