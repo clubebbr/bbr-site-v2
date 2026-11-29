@@ -181,6 +181,9 @@
     const input = byId('profile-input');
     const form = byId('profile-form');
     if (!input || !form) return;
+    // Fecha a lista de membros antes de trocar para o perfil, especialmente em telas pequenas.
+    const clubModal = byId('club-modal');
+    if (clubModal) clubModal.style.display = 'none';
     if (tabButton) tabButton.click();
     input.value = String(tag || '').trim().replace(/^#?/, '#');
     if (typeof form.requestSubmit === 'function') form.requestSubmit();
