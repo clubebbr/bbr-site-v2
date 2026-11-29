@@ -43,9 +43,9 @@ function initTabs() {
     };
 
     function routeInfo() {
-        const path = window.location.pathname.replace(/\\/$/, '') || '/';
-        const playerMatch = path.match(/^\\/player\\/([^/]+)$/i);
-        const clubMatch = path.match(/^\\/clube\\/([^/]+)$/i);
+        const path = window.location.pathname.replace(/\/$/, '') || '/';
+        const playerMatch = path.match(/^\/player\/([^/]+)$/i);
+        const clubMatch = path.match(/^\/clube\/([^/]+)$/i);
         if (playerMatch) return { tab: 'perfil', playerTag: decodeURIComponent(playerMatch[1]) };
         if (clubMatch) return { tab: 'clubes', clubTag: decodeURIComponent(clubMatch[1]) };
         return { tab: routeToTab[path] || 'ranking' };
