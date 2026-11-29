@@ -260,3 +260,21 @@
     }
     #perfil .profile-identity-panel { padding-top: 18px; }
 }
+
+
+/* Mantém ocultos o título e a busca quando o perfil já foi carregado. */
+#perfil:has(#profile-result:not([hidden])) > h2,
+#perfil:has(#profile-result:not([hidden])) > .profile-intro,
+#perfil:has(#profile-result:not([hidden])) > #profile-form {
+    display: none !important;
+}
+
+/* Remove a linha roxa do topo do primeiro painel, preservando laterais e base. */
+#perfil .profile-identity-panel {
+    border-top: 0 !important;
+    outline: 0 !important;
+}
+#perfil .profile-identity-panel::after {
+    border-top: 0 !important;
+    top: 1px;
+}
