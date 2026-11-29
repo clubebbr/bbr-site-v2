@@ -241,6 +241,9 @@ function createPlayerProfileLink(player, extraClass = '') {
             console.warn('Tag indisponível para abrir o perfil do jogador.');
             return;
         }
+        // Fecha a lista de membros antes de abrir o perfil, em qualquer dispositivo.
+        const clubModal = document.getElementById('club-modal');
+        if (clubModal) clubModal.style.display = 'none';
         if (typeof window.BBR_openPlayerProfile === 'function') {
             window.BBR_openPlayerProfile(tag);
         } else {
