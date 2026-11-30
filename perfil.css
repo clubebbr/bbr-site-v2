@@ -280,12 +280,12 @@
 }
 
 
-/* Player Spotify mais discreto em telas pequenas. */
+/* Player Spotify com largura maior em celulares para facilitar o uso dos controles. */
 @media (max-width: 520px) {
     #perfil .profile-binho-music {
         top: 10px;
         right: 10px;
-        width: min(158px, calc(100% - 20px));
+        width: min(260px, calc(100% - 20px));
         padding: 2px;
         border-radius: 10px;
     }
