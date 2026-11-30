@@ -986,7 +986,144 @@ body {
 @media (max-width: 600px) { .club-card-centered { padding: 14px; } .club-card-centered .club-card-heading { gap: 5px; } .club-card-centered .club-card-heading img { max-width: 54px; max-height: 54px; } }
 
 
+/* Ao abrir um perfil pela navegação interna, mantém o conteúdo abaixo do cabeçalho sticky. */
+#perfil { scroll-margin-top: 104px; }
+
 /* Perfil personalizado: encosta a capa na barra superior do site. */
 .content-container:has(#perfil.active #profile-result:not([hidden])) {
     padding-top: 0;
+}
+
+
+/* Menu lateral exclusivo para perfis de jogadores em telas pequenas. */
+.profile-mobile-menu-toggle { display: none; }
+
+@media (max-width: 768px) {
+    body.profile-player-route::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 99998;
+        background: rgba(5, 0, 12, .68);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity .22s ease, visibility .22s ease;
+    }
+
+    body.profile-player-route.profile-mobile-menu-open::before {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    body.profile-player-route .header {
+        /* Evita que o backdrop-filter transforme o cabeçalho no containing block
+           dos elementos fixed do menu lateral. */
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        z-index: 100000;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: .75rem 1rem;
+    }
+
+    body.profile-player-route .logo-container h1 {
+        display: none;
+    }
+
+    body.profile-player-route .logo-container {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-right: auto;
+    }
+
+    body.profile-player-route .profile-mobile-menu-toggle {
+        position: relative;
+        top: auto;
+        left: auto;
+        z-index: 100002;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 42px;
+        width: 42px;
+        height: 42px;
+        margin-left: auto;
+        border: 1px solid rgba(220, 190, 255, .48);
+        border-radius: 10px;
+        background: rgba(35, 8, 58, .82);
+        color: #fff;
+        font-size: 1.45rem;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    body.profile-player-route.profile-mobile-menu-open .profile-mobile-menu-toggle {
+        background: #7500d6;
+    }
+
+    body.profile-player-route .nav-tabs {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 100001;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        gap: 9px;
+        width: min(82vw, 300px);
+        padding: 82px 16px 24px;
+        overflow-y: auto;
+        background: linear-gradient(180deg, #260044, #19002f);
+        border-right: 1px solid rgba(174, 99, 255, .4);
+        box-shadow: 14px 0 38px rgba(0, 0, 0, .35);
+        transform: translateX(-105%);
+        transition: transform .24s ease;
+        visibility: hidden;
+    }
+
+    body.profile-player-route.profile-mobile-menu-open .nav-tabs {
+        transform: translateX(0);
+        visibility: visible;
+    }
+
+    body.profile-player-route .nav-tabs .tab-btn {
+        flex: 0 0 auto;
+        width: 100%;
+        min-height: 46px;
+        height: auto;
+        padding: 11px 13px;
+        text-align: left;
+        font-size: .9rem;
+    }
+
+    body.profile-player-route .content-container {
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.profile-player-route::before,
+    body.profile-player-route .nav-tabs {
+        transition: none;
+    }
+}
+
+
+@media (max-width: 768px) {
+    body.profile-player-route .profile-mobile-menu-toggle:focus-visible,
+    body.profile-player-route .nav-tabs .tab-btn:focus-visible {
+        outline: 2px solid #dfb3ff;
+        outline-offset: 3px;
+    }
 }

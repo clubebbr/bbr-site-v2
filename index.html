@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
-    <link rel="stylesheet" href="style.css?v=ranked-podium-stacked-20261119">
+    <link rel="stylesheet" href="style.css?v=profile-scroll-offset-20261130">
     <link rel="stylesheet" href="perfil.css?v=20261129-player-restrito">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
@@ -15,10 +15,11 @@
 
     <header class="header">
 <div class="logo-container">
-    <img src="imagens/logobbrbranco.png" alt="Logo BBR" class="site-logo">
+    <a href="index.html" class="logo-link" aria-label="Página inicial BBR"><img src="imagens/logobbrbranco.png" alt="Logo BBR" class="site-logo"></a>
     <h1><a href="index.html" class="logo-link">BBR <span>Brawl Stars</span></a></h1>
 </div>
-        <nav class="nav-tabs">
+        <button class="profile-mobile-menu-toggle" id="profile-mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="site-nav-tabs" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+        <nav class="nav-tabs" id="site-nav-tabs">
             <button class="tab-btn active" data-tab="ranking">Ranking Troféus</button>
             <button class="tab-btn" data-tab="ranqueada">Ranking Ranqueado</button>
             <button class="tab-btn" data-tab="clubes">Nossos Clubes</button>

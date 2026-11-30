@@ -244,6 +244,8 @@
     const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
     if (tabButton) tabButton.click();
     history.pushState({}, '', '/player/' + encodeURIComponent(clean));
+    // Atualiza o estado da rota para ativar o menu mobile também na navegação interna.
+    window.dispatchEvent(new PopStateEvent('popstate'));
     input.value = '#' + clean;
     if (typeof form.requestSubmit === 'function') form.requestSubmit();
     else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));

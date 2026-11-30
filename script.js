@@ -42,6 +42,44 @@ function initTabs() {
         perfil: '/perfil'
     };
 
+    const menuToggle = document.getElementById('profile-mobile-menu-toggle');
+
+    function closeProfileMobileMenu() {
+        document.body.classList.remove('profile-mobile-menu-open');
+        if (menuToggle) {
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.setAttribute('aria-label', 'Abrir menu de navegação');
+        }
+    }
+
+    function syncProfileMobileMenu(route) {
+        document.body.classList.toggle('profile-player-route', Boolean(route.playerTag));
+        if (!route.playerTag) closeProfileMobileMenu();
+    }
+
+    if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+            if (!document.body.classList.contains('profile-player-route')) return;
+            const isOpen = document.body.classList.toggle('profile-mobile-menu-open');
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+            menuToggle.setAttribute('aria-label', isOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+        });
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeProfileMobileMenu();
+    });
+
+    document.addEventListener('click', (event) => {
+        if (document.body.classList.contains('profile-mobile-menu-open') && event.target === document.body) {
+            closeProfileMobileMenu();
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) closeProfileMobileMenu();
+    });
+
     function routeInfo() {
         const path = window.location.pathname.replace(/\/$/, '') || '/';
         const playerMatch = path.match(/^\/player\/([^/]+)$/i);
@@ -74,6 +112,7 @@ function initTabs() {
 
     function applyCurrentRoute() {
         const route = routeInfo();
+        syncProfileMobileMenu(route);
         activateTab(route.tab);
         if (route.tab === 'perfil' && !route.playerTag) resetProfileSearch();
         if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
@@ -85,6 +124,7 @@ function initTabs() {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
+            closeProfileMobileMenu();
             activateTab(targetId);
             if (targetId === 'perfil') resetProfileSearch();
             const targetPath = pathForTab[targetId] || '/';
