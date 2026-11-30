@@ -1000,7 +1000,7 @@ body {
         content: "";
         position: fixed;
         inset: 0;
-        z-index: 99;
+        z-index: 99998;
         background: rgba(5, 0, 12, .68);
         opacity: 0;
         visibility: hidden;
@@ -1015,6 +1015,7 @@ body {
     }
 
     body.profile-player-route .header {
+        z-index: 100000;
         flex-wrap: nowrap;
         justify-content: space-between;
         padding: .75rem 1rem;
@@ -1024,7 +1025,7 @@ body {
         position: fixed;
         top: 82px;
         left: 14px;
-        z-index: 110;
+        z-index: 100002;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1051,7 +1052,7 @@ body {
         top: 0;
         bottom: 0;
         left: 0;
-        z-index: 1;
+        z-index: 100001;
         display: flex;
         flex-direction: column;
         align-items: stretch;
