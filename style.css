@@ -1083,3 +1083,12 @@ body {
         transition: none;
     }
 }
+
+
+@media (max-width: 768px) {
+    body.profile-player-route .profile-mobile-menu-toggle:focus-visible,
+    body.profile-player-route .nav-tabs .tab-btn:focus-visible {
+        outline: 2px solid #dfb3ff;
+        outline-offset: 3px;
+    }
+}
