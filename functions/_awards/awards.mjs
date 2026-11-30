@@ -16,8 +16,9 @@ export async function submit(request,env,now=Date.now(),testMode=false) {
   if (!nominations || typeof nominations !== 'object' || Array.isArray(nominations)) return reply(400,{error:'Confira suas indicações.'});
   const entries=Object.entries(nominations);
   if(!entries.length || entries.length>4 || entries.some(([category,name])=>!CATEGORIES.has(category)||typeof name!=='string'||!name.trim()||name.trim().length>100)) return reply(400,{error:'Confira suas indicações.'});
-  if(!env.TURNSTILE_SECRET_KEY) return reply(503,{error:'Verificação de segurança indisponível.'});
-  if(!await verifyTurnstile(turnstileToken,env.TURNSTILE_SECRET_KEY,request)) return reply(403,{error:'Não foi possível verificar o acesso. Tente novamente.'});
+  const turnstileSecret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
+  if(typeof turnstileSecret!=='string' || !turnstileSecret.trim()) return reply(503,{error:'Verificação de segurança indisponível.'});
+  if(!await verifyTurnstile(turnstileToken,turnstileSecret,request)) return reply(403,{error:'Não foi possível verificar o acesso. Atualize a página e tente novamente.'});
   const id=(testMode ? 'test-' : '')+crypto.randomUUID();
   try {
     const statements=entries.map(([category,name])=>env.AWARDS_DB.prepare('INSERT INTO awards_nominations (submission_id, category, nominee) VALUES (?, ?, ?)').bind(id,category,name.trim()));
