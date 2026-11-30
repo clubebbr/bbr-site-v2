@@ -1025,6 +1025,16 @@ body {
         padding: .75rem 1rem;
     }
 
+    body.profile-player-route .logo-container h1 {
+        display: none;
+    }
+
+    body.profile-player-route .logo-container {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-right: auto;
+    }
+
     body.profile-player-route .profile-mobile-menu-toggle {
         position: relative;
         top: auto;
