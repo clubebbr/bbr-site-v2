@@ -2,9 +2,7 @@ export async function verifyTurnstile(token, secret, request, fetcher=fetch) {
   if (typeof secret !== 'string' || !secret.trim() || typeof token !== 'string' || !token || token.length > 2048) return false;
 
   const expectedAction = 'awards_nomination';
-  const expectedHostnames = new Set(
-    (request.headers.get('host') ? ['clubebbr.com'] : ['clubebbr.com'])
-  );
+  const expectedHostnames = new Set(['clubebbr.com']);
   const body = new URLSearchParams({ secret, response: token });
   const ip = request.headers.get('CF-Connecting-IP');
   if (ip) body.set('remoteip', ip);
