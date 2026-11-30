@@ -224,15 +224,15 @@
 @media(max-width:520px){#perfil .profile-binho-music{padding:12px}#perfil .profile-binho-spotify{height:152px}}
 
 
-/* Player fora do painel de informações, posicionado ao lado da capa. */
+/* Player Spotify compacto no canto inferior direito da capa, sobre a transição para o perfil. */
 #perfil #profile-result { position: relative; }
 #perfil .profile-identity-panel { padding-top: 18px; }
 #perfil .profile-binho-music {
     position: absolute;
     z-index: 3;
-    top: 14px;
+    top: clamp(170px, 18vw, 210px);
     right: 14px;
-    width: min(290px, calc(100% - 28px));
+    width: min(240px, calc(100% - 28px));
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -240,7 +240,7 @@
     padding: 3px;
     border: 1px solid rgba(220,190,255,.16);
     border-radius: 12px;
-    background: rgba(18,12,27,.28);
+    background: rgba(18,12,27,.34);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -254,9 +254,9 @@
 }
 @media (max-width: 768px) {
     #perfil .profile-binho-music {
-        top: 10px;
+        top: 94px;
         right: 10px;
-        width: min(210px, calc(100% - 20px));
+        width: min(178px, calc(100% - 20px));
     }
     #perfil .profile-identity-panel { padding-top: 18px; }
 }
@@ -280,16 +280,19 @@
 }
 
 
-/* Player Spotify mais discreto em telas pequenas. */
-@media (max-width: 520px) {
+/* Player Spotify com largura maior em celulares para facilitar o uso dos controles. */
+@media (max-width: 768px) {
     #perfil .profile-binho-music {
         top: 10px;
-        right: 10px;
-        width: min(158px, calc(100% - 20px));
+        right: 12px;
+        left: auto;
+        width: min(340px, calc(100vw - 24px));
         padding: 2px;
         border-radius: 10px;
     }
     #perfil .profile-binho-spotify {
+        width: 100%;
+        min-width: 0;
         height: 80px;
         border-radius: 8px;
     }
