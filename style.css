@@ -1015,6 +1015,10 @@ body {
     }
 
     body.profile-player-route .header {
+        /* Evita que o backdrop-filter transforme o cabeçalho no containing block
+           dos elementos fixed do menu lateral. */
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         z-index: 100000;
         flex-wrap: nowrap;
         justify-content: space-between;
