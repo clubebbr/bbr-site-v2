@@ -1021,19 +1021,29 @@ body {
     }
 
     body.profile-player-route .profile-mobile-menu-toggle {
+        position: fixed;
+        top: 82px;
+        left: 14px;
+        z-index: 110;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 42px;
-        height: 42px;
-        flex: 0 0 42px;
-        border: 1px solid rgba(199, 125, 255, .38);
-        border-radius: 10px;
-        background: rgba(117, 0, 214, .22);
+        width: 46px;
+        height: 46px;
+        border: 1px solid rgba(220, 190, 255, .48);
+        border-radius: 50%;
+        background: rgba(35, 8, 58, .82);
         color: #fff;
         font-size: 1.55rem;
         line-height: 1;
         cursor: pointer;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, .32);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    body.profile-player-route.profile-mobile-menu-open .profile-mobile-menu-toggle {
+        background: #7500d6;
     }
 
     body.profile-player-route .nav-tabs {
