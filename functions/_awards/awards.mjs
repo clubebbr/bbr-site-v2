@@ -33,11 +33,12 @@ export async function submit(request,env,now=Date.now(),testMode=false) {
 }
 export async function results(request,env){
   const secret=env.AWARDS_ADMIN_SECRET;
-  console.log('[Awards diagnostics] results configuration', {
+  const diagnostics = {
     adminSecretValid: typeof secret === 'string' && secret.length >= 32,
     awardsDbAvailable: Boolean(env.AWARDS_DB)
-  });
-  if(typeof secret!=='string'||secret.length<32) return reply(503,{error:'Painel não configurado.'});
+  };
+  console.log('[Awards diagnostics] results configuration', diagnostics);
+  if(!diagnostics.adminSecretValid || !diagnostics.awardsDbAvailable) return reply(503,{error:'Painel não configurado.',diagnostics});
   const supplied=request.headers.get('Authorization')||'';
   const encoder=new TextEncoder(); const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
   const expected=await crypto.subtle.sign('HMAC',key,encoder.encode('Bearer '+secret));
