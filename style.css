@@ -1080,8 +1080,10 @@ body {
     }
 
     body.profile-player-route .nav-tabs .tab-btn {
+        flex: 0 0 auto;
         width: 100%;
         min-height: 46px;
+        height: auto;
         padding: 11px 13px;
         text-align: left;
         font-size: .9rem;
