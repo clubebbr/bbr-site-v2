@@ -60,9 +60,22 @@ function initTabs() {
         });
     }
 
+    function resetProfileSearch() {
+        const input = document.getElementById('profile-input');
+        const result = document.getElementById('profile-result');
+        const message = document.getElementById('profile-message');
+        if (input) input.value = '';
+        if (result) result.hidden = true;
+        if (message) {
+            message.hidden = true;
+            message.textContent = '';
+        }
+    }
+
     function applyCurrentRoute() {
         const route = routeInfo();
         activateTab(route.tab);
+        if (route.tab === 'perfil' && !route.playerTag) resetProfileSearch();
         if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
             window.verMembrosDoClube('#' + route.clubTag.replace(/^#/, ''));
         }
@@ -73,6 +86,7 @@ function initTabs() {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
             activateTab(targetId);
+            if (targetId === 'perfil') resetProfileSearch();
             const targetPath = pathForTab[targetId] || '/';
             if (window.location.pathname !== targetPath) {
                 window.history.pushState({}, '', targetPath);
