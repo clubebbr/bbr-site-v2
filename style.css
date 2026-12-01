@@ -1035,6 +1035,9 @@ body.profile-player-route .header {
     }
 
     body.profile-player-route .header {
+        /* O cabeçalho é visualmente transparente e não deve bloquear cliques
+           nos controles do perfil que ficam logo abaixo dele. */
+        pointer-events: none;
         /* Evita que o backdrop-filter transforme o cabeçalho no containing block
            dos elementos fixed do menu lateral. */
         -webkit-backdrop-filter: none;
@@ -1059,6 +1062,7 @@ body.profile-player-route .header {
     }
 
     body.profile-player-route .profile-mobile-menu-toggle {
+        pointer-events: auto;
         position: relative;
         top: auto;
         left: auto;
@@ -1088,6 +1092,7 @@ body.profile-player-route .header {
     }
 
     body.profile-player-route .nav-tabs {
+        pointer-events: auto;
         position: fixed;
         top: 0;
         bottom: 0;
