@@ -1415,6 +1415,6 @@ body.profile-player-route .header {
     body.home-mobile-route:not(.profile-player-route) .content-container:has(#ranqueada.active),
     body.home-mobile-route:not(.profile-player-route) .content-container:has(#clubes.active),
     body.home-mobile-route:not(.profile-player-route) .content-container:has(#perfil.active) {
-        padding-top: 88px;
+        padding-top: 64px;
     }
 }
