@@ -22,7 +22,7 @@
         <nav class="nav-tabs" id="site-nav-tabs">
             <button class="profile-mobile-menu-close" id="profile-mobile-menu-close" type="button" aria-label="Fechar menu">×</button>
             <a class="tab-btn profile-mobile-menu-home" href="https://clubebbr.com">Início</a>
-            <button class="tab-btn active" data-tab="ranking">Ranking Troféus</button>
+            <button class="tab-btn" data-tab="ranking">Ranking Troféus</button>
             <button class="tab-btn" data-tab="ranqueada">Ranking Ranqueado</button>
             <button class="tab-btn" data-tab="clubes">Nossos Clubes</button>
             <button class="tab-btn" data-tab="perfil">Perfil de Jogador</button>
@@ -31,6 +31,44 @@
 
     <main class="content-container">
         
+        <section id="home" class="tab-content active">
+            <div class="home-hero">
+                <img src="imagens/logobbrbranco.png" alt="BBR" class="home-logo">
+                <div>
+                    <p class="home-eyebrow">BRAWL STARS • COMUNIDADE</p>
+                    <h2>Bem-vindo à BBR</h2>
+                    <p>Acompanhe os destaques dos nossos membros e da comunidade.</p>
+                </div>
+            </div>
+            <div class="home-ranking-grid">
+                <section class="home-ranking-card">
+                    <div class="home-card-heading">
+                        <div><span class="home-card-kicker">DESTAQUES DA COMUNIDADE</span><h2>TOP 3 — Troféus</h2></div>
+                        <img src="imagens/icon_trophy.png" alt="" class="home-heading-icon">
+                    </div>
+                    <div id="home-trophy-top" class="home-top-list"><p class="home-loading">Carregando ranking...</p></div>
+                    <a class="home-ranking-link" href="/ranking">Visualizar ranking completo <span aria-hidden="true">↗</span></a>
+                </section>
+                <section class="home-ranking-card">
+                    <div class="home-card-heading">
+                        <div><span class="home-card-kicker">BBR | ESPORTS</span><h2>TOP 3 — Ranqueado</h2></div>
+                        <img src="imagens/ranked-masters.webp" alt="" class="home-heading-icon home-ranked-icon">
+                    </div>
+                    <div id="home-ranked-top" class="home-top-list"><p class="home-loading">Carregando ranking...</p></div>
+                    <a class="home-ranking-link" href="/ranqueado">Visualizar ranking completo <span aria-hidden="true">↗</span></a>
+                </section>
+                <section class="home-ranking-card home-skins-card">
+                    <div class="home-card-heading">
+                        <div><span class="home-card-kicker">COLEÇÃO DOS MEMBROS</span><h2>TOP 5 — Skins</h2></div>
+                        <img src="imagens/icon_skins.webp" alt="" class="home-heading-icon">
+                    </div>
+                    <div id="home-skins-top" class="home-top-list">
+                        <p class="home-loading">O ranking será preenchido conforme os totais individuais forem consolidados.</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
         <section id="clubes" class="tab-content">
             <h2>Nossos Clubes</h2>
             <div class="club-grid" id="club-grid"></div>
