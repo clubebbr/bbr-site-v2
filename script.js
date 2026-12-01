@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 function initTabs() {
-    const buttons = document.querySelectorAll('.tab-btn');
+    const buttons = document.querySelectorAll('button.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
     const routeToTab = {
         '/': 'ranking',
