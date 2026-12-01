@@ -29,7 +29,13 @@ export async function onRequestGet({ request, env }) {
   const cache = caches.default;
   const cacheKey = new Request('https://bbr-skins-cache.invalid/skins/' + tag);
   const cached = await cache.match(cacheKey);
-  if (cached) {\n    try { const data = await cached.clone().json(); if (data.ok && Number.isInteger(data.total)) await persistSkinTotal(env, tag, data.total); } catch {}\n    return cached;\n  }
+  if (cached) {
+    try {
+      const data = await cached.clone().json();
+      if (data.ok && Number.isInteger(data.total)) await persistSkinTotal(env, tag, data.total);
+    } catch {}
+    return cached;
+  }
   try {
     const upstream = await fetch('https://brawlace.com/players/%23' + encodeURIComponent(tag) + '/skins', {
       headers: { Accept: 'text/html' },
