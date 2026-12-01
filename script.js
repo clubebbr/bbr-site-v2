@@ -97,6 +97,8 @@ function initTabs() {
         buttons.forEach(button => {
             button.classList.toggle('active', button.getAttribute('data-tab') === targetId);
         });
+        const homeLink = document.querySelector('.profile-mobile-menu-home');
+        if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
