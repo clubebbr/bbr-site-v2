@@ -29,13 +29,14 @@ function initTabs() {
     const buttons = document.querySelectorAll('button.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
     const routeToTab = {
-        '/': 'ranking',
+        '/': 'home',
         '/ranking': 'ranking',
         '/ranqueado': 'ranqueada',
         '/clubes': 'clubes',
         '/perfil': 'perfil'
     };
     const pathForTab = {
+        home: '/',
         ranking: '/ranking',
         ranqueada: '/ranqueado',
         clubes: '/clubes',
@@ -295,6 +296,7 @@ allMembers.push({
     });
 
     renderRanking(allMembers);
+    renderHomeDashboard();
     if (rankedMembers.length) renderRankedRanking();
     if (clubNames.length > 0) {
         renderChart(clubNames, clubTrophies);
@@ -553,6 +555,53 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+
+// ==========================================
+// BBR — RESUMO DA PÁGINA INICIAL
+// ==========================================
+function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.replaceChildren();
+    if (!Array.isArray(players) || !players.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-loading';
+        empty.textContent = 'Dados indisponíveis no momento.';
+        container.appendChild(empty);
+        return;
+    }
+    players.slice(0, 3).forEach((player, index) => {
+        const row = document.createElement('div');
+        row.className = 'home-top-row';
+        const place = document.createElement('span');
+        place.className = 'home-top-place home-place-' + (index + 1);
+        place.textContent = ['1º', '2º', '3º'][index];
+        const avatar = document.createElement('img');
+        avatar.className = 'home-top-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (player.iconId || player.icon?.id || 28000000) + '.png';
+        avatar.alt = '';
+        const identity = document.createElement('div');
+        identity.className = 'home-top-identity';
+        const name = createPlayerProfileLink(player, 'home-player-link');
+        identity.appendChild(name);
+        const detail = document.createElement('span');
+        detail.className = 'home-top-detail';
+        detail.textContent = player.clubName || 'BBR | ESPORTS';
+        identity.appendChild(detail);
+        const score = document.createElement('strong');
+        score.className = 'home-top-score';
+        score.textContent = Number(player[scoreKey] || 0).toLocaleString('pt-BR');
+        score.title = scoreLabel;
+        row.append(place, avatar, identity, score);
+        container.appendChild(row);
+    });
+}
+
+function renderHomeDashboard() {
+    renderHomeTopList('home-trophy-top', rankingMembers, 'trophies', 'Troféus');
+    renderHomeTopList('home-ranked-top', rankedMembers, 'rankedElo', 'Pontos ranqueados');
+}
+
 function renderChart(labels, data) {
     const canvas = document.getElementById('clubTrophiesChart');
     if (!canvas) return;
@@ -778,6 +827,7 @@ async function loadRankedRanking() {
         );
 
         renderRankedRanking();
+        renderHomeDashboard();
 
         if (updated) {
             const date = new Date(data.updatedAt);
