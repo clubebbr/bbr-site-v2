@@ -48,7 +48,8 @@ export async function onRequestGet({ request, env }) {
     if (!body) throw new Error('tbody missing');
     const total = (body[1].match(/<tr\b/gi) || []).length;
     if (total < 1 || total > 5000) throw new Error('unexpected count');
-    await persistSkinTotal(env, tag, total);\n    const result = Response.json({ ok: true, tag: '#' + tag, total, source: 'Brawl Ace' }, {
+    await persistSkinTotal(env, tag, total);
+    const result = Response.json({ ok: true, tag: '#' + tag, total, source: 'Brawl Ace' }, {
       headers: { 'Cache-Control': 'public, max-age=300, s-maxage=21600', 'X-Content-Type-Options': 'nosniff' }
     });
     await cache.put(cacheKey, result.clone());
