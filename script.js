@@ -584,11 +584,10 @@ function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
         avatar.alt = '';
         const identity = document.createElement('div');
         identity.className = 'home-top-identity';
-        const name = createPlayerProfileLink(player, 'home-player-link');
-        identity.appendChild(name);
+        identity.appendChild(createPlayerProfileLink(player, 'home-player-link'));
         const detail = document.createElement('span');
         detail.className = 'home-top-detail';
-        detail.textContent = player.clubName || 'BBR | ESPORTS';
+        detail.textContent = player.clubName || '';
         identity.appendChild(detail);
         const score = document.createElement('strong');
         score.className = 'home-top-score';
@@ -599,9 +598,110 @@ function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
     });
 }
 
+function renderHomeSkins(items, members) {
+    const container = document.getElementById('home-skins-top');
+    if (!container) return;
+    const byTag = new Map(members.map(member => [normalizePlayerTag(member.tag), member]));
+    const ranked = (Array.isArray(items) ? items : [])
+        .map(item => ({ item, member: byTag.get(normalizePlayerTag(item.tag)) }))
+        .filter(entry => entry.member && Number.isInteger(Number(entry.item.total)) && Number(entry.item.total) >= 0)
+        .sort((a, b) => Number(b.item.total) - Number(a.item.total))
+        .slice(0, 5);
+
+    container.replaceChildren();
+    if (!ranked.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-loading';
+        empty.textContent = 'Estamos reunindo os totais de skins dos membros. O TOP 5 aparecerá conforme os dados forem atualizados.';
+        container.appendChild(empty);
+        return;
+    }
+
+    ranked.forEach(({ item, member }, index) => {
+        const row = document.createElement('div');
+        row.className = 'home-top-row home-skins-row';
+        const place = document.createElement('span');
+        place.className = 'home-top-place home-place-' + (index + 1);
+        place.textContent = ['1º', '2º', '3º', '4º', '5º'][index];
+        const avatar = document.createElement('img');
+        avatar.className = 'home-top-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (member.iconId || 28000000) + '.png';
+        avatar.alt = '';
+        const identity = document.createElement('div');
+        identity.className = 'home-top-identity';
+        identity.appendChild(createPlayerProfileLink(member, 'home-player-link'));
+        const detail = document.createElement('span');
+        detail.className = 'home-top-detail';
+        detail.textContent = member.clubName || '';
+        identity.appendChild(detail);
+        const score = document.createElement('strong');
+        score.className = 'home-top-score home-skins-score';
+        score.textContent = Number(item.total).toLocaleString('pt-BR') + ' skins';
+        row.append(place, avatar, identity, score);
+        container.appendChild(row);
+    });
+}
+
+async function loadHomeSkins(members) {
+    const container = document.getElementById('home-skins-top');
+    if (!container || !Array.isArray(members) || !members.length) return;
+    const updatedLabel = document.getElementById('home-skins-updated');
+
+    try {
+        const response = await fetch('/api/skins/top', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Ranking de skins indisponível');
+        const data = await response.json();
+        if (!data.ok || !Array.isArray(data.items)) throw new Error('Resposta inválida');
+
+        renderHomeSkins(data.items, members);
+        const saved = new Map(data.items.map(item => [normalizePlayerTag(item.tag), item]));
+        const sevenDays = 7 * 24 * 60 * 60 * 1000;
+        const candidates = members.filter(member => {
+            const tag = normalizePlayerTag(member.tag);
+            if (!tag) return false;
+            const record = saved.get(tag);
+            const timestamp = record ? Date.parse(record.updatedAt) : NaN;
+            return !record || !Number.isFinite(timestamp) || Date.now() - timestamp > sevenDays;
+        });
+
+        // Uma única tag por faixa de hora; o cache de borda evita repetir
+        // consultas ao provedor quando várias pessoas acessam o site.
+        if (candidates.length) {
+            const hourSlot = Math.floor(Date.now() / 3600000);
+            const nextMember = candidates[hourSlot % candidates.length];
+            const tag = normalizePlayerTag(nextMember.tag);
+            const refresh = await fetch('/api/skins?tag=' + encodeURIComponent(tag));
+            if (refresh.ok) {
+                const refreshed = await fetch('/api/skins/top', { cache: 'no-store' });
+                if (refreshed.ok) {
+                    const latest = await refreshed.json();
+                    if (latest.ok && Array.isArray(latest.items)) renderHomeSkins(latest.items, members);
+                }
+            }
+        }
+
+        if (updatedLabel) {
+            updatedLabel.textContent = candidates.length
+                ? 'Atualização gradual: ' + candidates.length.toLocaleString('pt-BR') + ' membros aguardando consulta.'
+                : 'Totais individuais atualizados nos últimos 7 dias.';
+        }
+    } catch (error) {
+        console.error('Erro ao carregar TOP 5 de skins:', error);
+        if (!container.children.length || container.querySelector('.home-loading')) {
+            container.replaceChildren();
+            const empty = document.createElement('p');
+            empty.className = 'home-loading';
+            empty.textContent = 'Não foi possível carregar os totais de skins agora.';
+            container.appendChild(empty);
+        }
+        if (updatedLabel) updatedLabel.textContent = 'Os totais serão exibidos quando o banco estiver disponível.';
+    }
+}
+
 function renderHomeDashboard() {
     renderHomeTopList('home-trophy-top', rankingMembers, 'trophies', 'Troféus');
     renderHomeTopList('home-ranked-top', rankedMembers, 'rankedElo', 'Pontos ranqueados');
+    loadHomeSkins(rankingMembers);
 }
 
 function renderChart(labels, data) {
