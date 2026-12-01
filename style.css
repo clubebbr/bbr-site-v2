@@ -995,6 +995,12 @@ body {
 }
 
 
+/* Navbar translúcida no perfil para valorizar a imagem de capa. */
+body.profile-player-route .header {
+    background: rgba(30, 0, 61, .48);
+    border-bottom-color: rgba(159, 65, 255, .22);
+}
+
 /* Menu lateral exclusivo para perfis de jogadores em telas pequenas. */
 .profile-mobile-menu-toggle { display: none; }
 
