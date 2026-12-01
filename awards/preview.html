@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BBR AWARDS 2026 — Prévia do formulário</title>
+<title>BBR AWARDS 2026</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#110b09;color:#f8edcf;font:16px system-ui;min-height:100vh}
@@ -18,15 +18,13 @@ h1{font-size:clamp(2.4rem,8vw,4rem);margin:.3em 0;color:#f4d17d}
 h2{font-size:1.08rem;margin:0 0 8px}
 p{color:#d6c5a3;line-height:1.5}
 .notice,.card{border:1px solid #8a5729;border-radius:16px;background:#201810dd;padding:20px;margin:16px 0}
-.preview-banner,.card{border-color:#a879f5;background:linear-gradient(120deg,#241044ed,#421879ed,#241044ed);box-shadow:0 8px 24px #0005}
-.preview-banner{text-align:center}
+.card{border-color:#a879f5;background:linear-gradient(120deg,#241044ed,#421879ed,#241044ed);box-shadow:0 8px 24px #0005}
 .card h2{color:#f1e4ff}
 .card p{color:#d9c7f5}
-.preview-banner strong{color:#f1e4ff;letter-spacing:.08em}
 label{display:block;margin:14px 0 7px}
 input,select,button{width:100%;padding:13px;border-radius:9px;font:inherit}
 input,select{background:linear-gradient(120deg,#241044,#421879,#241044);color:#fff;border:1px solid #a879f5;box-shadow:inset 0 1px 8px #ffffff12}
-button{background:linear-gradient(110deg,#6d35b5,#9b62e8,#6d35b5);color:#fff;font-weight:700;border:1px solid #c7a3ff;cursor:not-allowed;opacity:1;box-shadow:0 5px 16px #0005}
+button{background:linear-gradient(110deg,#6d35b5,#9b62e8,#6d35b5);color:#fff;font-weight:700;border:1px solid #c7a3ff;cursor:pointer;opacity:1;box-shadow:0 5px 16px #0005}
 .foot{font-size:.85rem}
 </style>
 </head>
@@ -34,13 +32,12 @@ button{background:linear-gradient(110deg,#6d35b5,#9b62e8,#6d35b5);color:#fff;fon
 <main>
 <div class="topbar"><a class="back-link" href="https://clubebbr.com">← Voltar ao site</a></div>
 <header><img class="logo-awards" src="LOGOBBRAWARDS.png" alt="BBR Awards 2026"></header>
-<div class="notice preview-banner"><strong>PRÉVIA DO FORMULÁRIO</strong><p>Visualização sem cronômetro. Os envios estão desativados e nada será registrado.</p></div>
 <form id="nomination-form">
 <div class="card"><h2>💜 Membro Mais Legal</h2><label for="m0">Nick ou número do WhatsApp de sua indicação</label><input id="m0" name="mais_legal" maxlength="100" placeholder="Digite aqui"></div>
 <div class="card"><h2>🌟 Melhor Membro</h2><label for="m1">Nick ou número do WhatsApp de sua indicação</label><input id="m1" name="melhor_membro" maxlength="100" placeholder="Digite aqui"></div>
 <div class="card"><h2>👤 Perfil Mais Bonito</h2><label for="m2">Nick ou número do WhatsApp de sua indicação</label><input id="m2" name="perfil" maxlength="100" placeholder="Digite aqui"></div>
 <div class="card"><h2>🎯 Melhor Jogador Ranqueado</h2><label for="m3">Nick ou número do WhatsApp de sua indicação</label><input id="m3" name="ranqueada" maxlength="100" placeholder="Digite aqui"></div>
-<div class="card"><button type="button" disabled>Enviar indicações (desativado na prévia)</button><p class="foot">Esta página serve somente para conferir a aparência e os campos do formulário.</p></div>
+<div class="cf-turnstile" data-sitekey="preview-disabled"></div><button type="button" disabled>Enviar indicações</button>
 </form>
 </main>
 </body>
