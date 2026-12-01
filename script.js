@@ -601,6 +601,12 @@ function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
                 emblem.alt = '';
                 score.appendChild(emblem);
             }
+        } else if (scoreKey === 'trophies') {
+            const trophy = document.createElement('img');
+            trophy.src = 'imagens/icon_trophy.png';
+            trophy.className = 'home-trophy-emblem';
+            trophy.alt = '';
+            score.appendChild(trophy);
         }
         score.appendChild(document.createTextNode(Number(player[scoreKey] || 0).toLocaleString('pt-BR')));
         score.title = scoreLabel;
