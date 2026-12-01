@@ -372,7 +372,8 @@
 @media (max-width: 768px) {
     #perfil .profile-binho-music {
         width: min(205px, calc(100% - 20px));
-        right: 10px;
+        left: 10px;
+        right: auto;
         top: 10px;
         border-radius: 13px;
     }
