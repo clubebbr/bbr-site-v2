@@ -1004,6 +1004,7 @@ body.profile-player-route .header {
 /* Menu lateral exclusivo para perfis de jogadores em telas pequenas. */
 .profile-mobile-menu-toggle { display: none; }
 .profile-mobile-menu-close, .profile-mobile-menu-home { display: none; }
+.profile-mobile-menu-home { text-decoration: none; }
 
 @media (max-width: 768px) {
     body.profile-player-route::before {
