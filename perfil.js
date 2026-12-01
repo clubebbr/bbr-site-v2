@@ -268,8 +268,10 @@
     const currentTime = byId('profile-binho-current');
     const durationTime = byId('profile-binho-duration');
     const status = byId('profile-binho-status');
+    const volume = byId('profile-binho-volume');
     const disc = document.querySelector('.profile-binho-disc');
     if (audio && playButton && progress) {
+      if (volume) { audio.volume = Number(volume.value); volume.addEventListener('input', () => { audio.volume = Number(volume.value); }); }
       const clock = value => {
         if (!Number.isFinite(value)) return '0:00';
         const mins = Math.floor(value / 60);
@@ -286,7 +288,7 @@
         playButton.textContent = 'Ⅱ';
         playButton.setAttribute('aria-label', 'Pausar música');
         playButton.title = 'Pausar';
-        if (status) status.textContent = 'Tocando no seu perfil';
+        if (status) status.textContent = 'Lady Gaga';
         disc?.classList.add('is-playing');
       });
       audio.addEventListener('pause', () => {
