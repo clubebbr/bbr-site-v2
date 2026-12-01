@@ -87,6 +87,19 @@
       const musicPlayer = document.querySelector('.profile-binho-music');
       if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
       if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
+      const profileAudio = byId('profile-binho-audio');
+      const musicStatus = byId('profile-binho-status');
+      if (profileAudio) {
+        if (isBinhoProfile) {
+          // Tenta iniciar automaticamente; navegadores podem bloquear autoplay com som.
+          profileAudio.play().catch(() => {
+            if (musicStatus) musicStatus.textContent = 'Toque em play para ouvir';
+          });
+        } else {
+          profileAudio.pause();
+          profileAudio.currentTime = 0;
+        }
+      }
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
       const championBadge = byId('profile-ranked-champion');
@@ -261,6 +274,58 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+
+    const audio = byId('profile-binho-audio');
+    const playButton = byId('profile-binho-play');
+    const progress = byId('profile-binho-progress');
+    const currentTime = byId('profile-binho-current');
+    const durationTime = byId('profile-binho-duration');
+    const status = byId('profile-binho-status');
+    const volume = byId('profile-binho-volume');
+    const disc = document.querySelector('.profile-binho-disc');
+    if (audio && playButton && progress) {
+      if (volume) { audio.volume = Number(volume.value); volume.addEventListener('input', () => { audio.volume = Number(volume.value); }); }
+      const clock = value => {
+        if (!Number.isFinite(value)) return '0:00';
+        const mins = Math.floor(value / 60);
+        const secs = Math.floor(value % 60).toString().padStart(2, '0');
+        return mins + ':' + secs;
+      };
+      playButton.addEventListener('click', async () => {
+        if (audio.paused) {
+          try { await audio.play(); }
+          catch (_) { if (status) status.textContent = 'Áudio ainda não foi adicionado'; }
+        } else audio.pause();
+      });
+      audio.addEventListener('play', () => {
+        playButton.textContent = 'Ⅱ';
+        playButton.setAttribute('aria-label', 'Pausar música');
+        playButton.title = 'Pausar';
+        if (status) status.textContent = 'Lady Gaga';
+        disc?.classList.add('is-playing');
+      });
+      audio.addEventListener('pause', () => {
+        playButton.textContent = '▶';
+        playButton.setAttribute('aria-label', 'Reproduzir música');
+        playButton.title = 'Reproduzir';
+        disc?.classList.remove('is-playing');
+      });
+      audio.addEventListener('loadedmetadata', () => {
+        progress.max = String(audio.duration || 0);
+        if (durationTime) durationTime.textContent = clock(audio.duration);
+      });
+      audio.addEventListener('timeupdate', () => {
+        progress.value = String(audio.currentTime || 0);
+        if (currentTime) currentTime.textContent = clock(audio.currentTime);
+      });
+      progress.addEventListener('input', () => {
+        if (Number.isFinite(audio.duration)) audio.currentTime = Number(progress.value);
+      });
+      audio.addEventListener('ended', () => { audio.currentTime = 0; });
+      audio.addEventListener('error', () => {
+        if (status) status.textContent = 'Áudio será conectado nesta etapa';
+      });
+    }
     const form = byId('profile-form');
     if (form) form.addEventListener('submit', lookup);
     const playerRoute = location.pathname.match(/^\/player\/([^/]+)\/?$/i);
