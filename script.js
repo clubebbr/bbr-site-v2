@@ -43,6 +43,7 @@ function initTabs() {
     };
 
     const menuToggle = document.getElementById('profile-mobile-menu-toggle');
+    const menuClose = document.getElementById('profile-mobile-menu-close');
 
     function closeProfileMobileMenu() {
         document.body.classList.remove('profile-mobile-menu-open');
@@ -56,6 +57,8 @@ function initTabs() {
         document.body.classList.toggle('profile-player-route', Boolean(route.playerTag));
         if (!route.playerTag) closeProfileMobileMenu();
     }
+
+    if (menuClose) menuClose.addEventListener('click', closeProfileMobileMenu);
 
     if (menuToggle) {
         menuToggle.addEventListener('click', () => {
