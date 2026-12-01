@@ -86,6 +86,7 @@
       const binhoCustom = byId('profile-binho-custom');
       const musicPlayer = document.querySelector('.profile-binho-music');
       if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
+      result.classList.toggle('profile-has-cover', isBinhoProfile);
       if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
       const profileAudio = byId('profile-binho-audio');
       const musicStatus = byId('profile-binho-status');
