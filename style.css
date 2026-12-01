@@ -1003,6 +1003,7 @@ body.profile-player-route .header {
 
 /* Menu lateral exclusivo para perfis de jogadores em telas pequenas. */
 .profile-mobile-menu-toggle { display: none; }
+.profile-mobile-menu-close, .profile-mobile-menu-home { display: none; }
 
 @media (max-width: 768px) {
     body.profile-player-route::before {
@@ -1079,7 +1080,8 @@ body.profile-player-route .header {
         position: fixed;
         top: 0;
         bottom: 0;
-        left: 0;
+        right: 0;
+        left: auto;
         z-index: 100001;
         display: flex;
         flex-direction: column;
@@ -1091,9 +1093,10 @@ body.profile-player-route .header {
         padding: 82px 16px 24px;
         overflow-y: auto;
         background: linear-gradient(180deg, #260044, #19002f);
-        border-right: 1px solid rgba(174, 99, 255, .4);
-        box-shadow: 14px 0 38px rgba(0, 0, 0, .35);
-        transform: translateX(-105%);
+        border-left: 1px solid rgba(174, 99, 255, .4);
+        border-right: 0;
+        box-shadow: -14px 0 38px rgba(0, 0, 0, .35);
+        transform: translateX(105%);
         transition: transform .24s ease;
         visibility: hidden;
     }
@@ -1102,6 +1105,27 @@ body.profile-player-route .header {
         transform: translateX(0);
         visibility: visible;
     }
+
+    body.profile-player-route .profile-mobile-menu-close {
+        position: absolute;
+        top: 18px;
+        right: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(220, 190, 255, .42);
+        border-radius: 10px;
+        background: rgba(117, 0, 214, .28);
+        color: #fff;
+        font: inherit;
+        font-size: 1.8rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    body.profile-player-route .profile-mobile-menu-home { display: block; }
 
     body.profile-player-route .nav-tabs .tab-btn {
         flex: 0 0 auto;
