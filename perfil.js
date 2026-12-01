@@ -87,6 +87,19 @@
       const musicPlayer = document.querySelector('.profile-binho-music');
       if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
       if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
+      const profileAudio = byId('profile-binho-audio');
+      const musicStatus = byId('profile-binho-status');
+      if (profileAudio) {
+        if (isBinhoProfile) {
+          // Tenta iniciar automaticamente; navegadores podem bloquear autoplay com som.
+          profileAudio.play().catch(() => {
+            if (musicStatus) musicStatus.textContent = 'Toque em play para ouvir';
+          });
+        } else {
+          profileAudio.pause();
+          profileAudio.currentTime = 0;
+        }
+      }
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
       const championBadge = byId('profile-ranked-champion');
