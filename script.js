@@ -29,13 +29,14 @@ function initTabs() {
     const buttons = document.querySelectorAll('button.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
     const routeToTab = {
-        '/': 'ranking',
+        '/': 'home',
         '/ranking': 'ranking',
         '/ranqueado': 'ranqueada',
         '/clubes': 'clubes',
         '/perfil': 'perfil'
     };
     const pathForTab = {
+        home: '/',
         ranking: '/ranking',
         ranqueada: '/ranqueado',
         clubes: '/clubes',
@@ -96,6 +97,8 @@ function initTabs() {
         buttons.forEach(button => {
             button.classList.toggle('active', button.getAttribute('data-tab') === targetId);
         });
+        const homeLink = document.querySelector('.profile-mobile-menu-home');
+        if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
@@ -295,6 +298,7 @@ allMembers.push({
     });
 
     renderRanking(allMembers);
+    renderHomeDashboard();
     if (rankedMembers.length) renderRankedRanking();
     if (clubNames.length > 0) {
         renderChart(clubNames, clubTrophies);
@@ -553,6 +557,158 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+
+// ==========================================
+// BBR — RESUMO DA PÁGINA INICIAL
+// ==========================================
+function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.replaceChildren();
+    if (!Array.isArray(players) || !players.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-loading';
+        empty.textContent = 'Dados indisponíveis no momento.';
+        container.appendChild(empty);
+        return;
+    }
+    players.slice(0, 3).forEach((player, index) => {
+        const row = document.createElement('div');
+        row.className = 'home-top-row';
+        const place = document.createElement('span');
+        place.className = 'home-top-place home-place-' + (index + 1);
+        place.textContent = ['1º', '2º', '3º'][index];
+        const avatar = document.createElement('img');
+        avatar.className = 'home-top-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (player.iconId || player.icon?.id || 28000000) + '.png';
+        avatar.alt = '';
+        const identity = document.createElement('div');
+        identity.className = 'home-top-identity';
+        identity.appendChild(createPlayerProfileLink(player, 'home-player-link'));
+        const detail = document.createElement('span');
+        detail.className = 'home-top-detail';
+        detail.textContent = player.clubName || '';
+        identity.appendChild(detail);
+        const score = document.createElement('strong');
+        score.className = 'home-top-score';
+        score.textContent = Number(player[scoreKey] || 0).toLocaleString('pt-BR');
+        score.title = scoreLabel;
+        row.append(place, avatar, identity, score);
+        container.appendChild(row);
+    });
+}
+
+function renderHomeSkins(items, members) {
+    const container = document.getElementById('home-skins-top');
+    if (!container) return;
+    const byTag = new Map(members.map(member => [normalizePlayerTag(member.tag), member]));
+    const ranked = (Array.isArray(items) ? items : [])
+        .map(item => ({ item, member: byTag.get(normalizePlayerTag(item.tag)) }))
+        .filter(entry => entry.member && Number.isInteger(Number(entry.item.total)) && Number(entry.item.total) >= 0)
+        .sort((a, b) => Number(b.item.total) - Number(a.item.total))
+        .slice(0, 5);
+
+    container.replaceChildren();
+    if (!ranked.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-loading';
+        empty.textContent = 'Estamos reunindo os totais de skins dos membros. O TOP 5 aparecerá conforme os dados forem atualizados.';
+        container.appendChild(empty);
+        return;
+    }
+
+    ranked.forEach(({ item, member }, index) => {
+        const row = document.createElement('div');
+        row.className = 'home-top-row home-skins-row';
+        const place = document.createElement('span');
+        place.className = 'home-top-place home-place-' + (index + 1);
+        place.textContent = ['1º', '2º', '3º', '4º', '5º'][index];
+        const avatar = document.createElement('img');
+        avatar.className = 'home-top-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (member.iconId || 28000000) + '.png';
+        avatar.alt = '';
+        const identity = document.createElement('div');
+        identity.className = 'home-top-identity';
+        identity.appendChild(createPlayerProfileLink(member, 'home-player-link'));
+        const detail = document.createElement('span');
+        detail.className = 'home-top-detail';
+        detail.textContent = member.clubName || '';
+        identity.appendChild(detail);
+        const score = document.createElement('strong');
+        score.className = 'home-top-score home-skins-score';
+        score.textContent = Number(item.total).toLocaleString('pt-BR') + ' skins';
+        row.append(place, avatar, identity, score);
+        container.appendChild(row);
+    });
+}
+
+let homeSkinsLoadInProgress = false;
+
+async function loadHomeSkins(members) {
+    const container = document.getElementById('home-skins-top');
+    if (!container || !Array.isArray(members) || !members.length || homeSkinsLoadInProgress) return;
+    homeSkinsLoadInProgress = true;
+    const updatedLabel = document.getElementById('home-skins-updated');
+
+    try {
+        const response = await fetch('/api/skins/top', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Ranking de skins indisponível');
+        const data = await response.json();
+        if (!data.ok || !Array.isArray(data.items)) throw new Error('Resposta inválida');
+
+        renderHomeSkins(data.items, members);
+        const saved = new Map(data.items.map(item => [normalizePlayerTag(item.tag), item]));
+        const sevenDays = 7 * 24 * 60 * 60 * 1000;
+        const candidates = members.filter(member => {
+            const tag = normalizePlayerTag(member.tag);
+            if (!tag) return false;
+            const record = saved.get(tag);
+            const timestamp = record ? Date.parse(record.updatedAt) : NaN;
+            return !record || !Number.isFinite(timestamp) || Date.now() - timestamp > sevenDays;
+        });
+
+        // Atualiza somente um membro por hora, evitando uma rajada de consultas
+        // ao provedor externo. A consulta é acionada pela visita à página inicial.
+        if (candidates.length) {
+            const hourSlot = Math.floor(Date.now() / 3600000);
+            const nextMember = candidates[hourSlot % candidates.length];
+            const tag = normalizePlayerTag(nextMember.tag);
+            const refresh = await fetch('/api/skins?tag=' + encodeURIComponent(tag));
+            if (refresh.ok) {
+                const refreshed = await fetch('/api/skins/top', { cache: 'no-store' });
+                if (refreshed.ok) {
+                    const latest = await refreshed.json();
+                    if (latest.ok && Array.isArray(latest.items)) renderHomeSkins(latest.items, members);
+                }
+            }
+        }
+
+        if (updatedLabel) {
+            updatedLabel.textContent = candidates.length
+                ? 'Atualização gradual: ' + candidates.length.toLocaleString('pt-BR') + ' membros aguardando consulta.'
+                : 'Totais individuais atualizados nos últimos 7 dias.';
+        }
+    } catch (error) {
+        console.error('Erro ao carregar TOP 5 de skins:', error);
+        if (!container.children.length || container.querySelector('.home-loading')) {
+            container.replaceChildren();
+            const empty = document.createElement('p');
+            empty.className = 'home-loading';
+            empty.textContent = 'Não foi possível carregar os totais de skins agora.';
+            container.appendChild(empty);
+        }
+        if (updatedLabel) updatedLabel.textContent = 'Os totais serão exibidos quando o banco estiver disponível.';
+    } finally {
+        homeSkinsLoadInProgress = false;
+    }
+}
+
+function renderHomeDashboard() {
+    renderHomeTopList('home-trophy-top', rankingMembers, 'trophies', 'Troféus');
+    renderHomeTopList('home-ranked-top', rankedMembers, 'rankedElo', 'Pontos ranqueados');
+    loadHomeSkins(rankingMembers);
+}
+
 function renderChart(labels, data) {
     const canvas = document.getElementById('clubTrophiesChart');
     if (!canvas) return;
@@ -778,6 +934,7 @@ async function loadRankedRanking() {
         );
 
         renderRankedRanking();
+        renderHomeDashboard();
 
         if (updated) {
             const date = new Date(data.updatedAt);
