@@ -363,3 +363,22 @@
 #perfil .profile-binho-volume { appearance:none; -webkit-appearance:none; width:72px; height:3px; border-radius:8px; background:rgba(255,255,255,.22); accent-color:#d6a4ff; cursor:pointer; }
 #perfil .profile-binho-volume::-webkit-slider-thumb { appearance:none; width:7px; height:7px; border-radius:50%; background:#e7c6ff; }
 #perfil .profile-binho-volume::-moz-range-thumb { width:7px; height:7px; border:0; border-radius:50%; background:#e7c6ff; }
+
+
+/* Ajustes do player compacto: sem identificação da faixa nem controle de volume. */
+#perfil .profile-binho-track { justify-content: center; }
+#perfil .profile-binho-volume-row { display: none !important; }
+@media (max-width: 768px) {
+    #perfil .profile-binho-music {
+        width: min(205px, calc(100% - 20px));
+        right: 10px;
+        top: 10px;
+        border-radius: 13px;
+    }
+    #perfil .profile-binho-player { gap: 7px; padding: 7px 8px; }
+    #perfil .profile-binho-disc { width: 29px; height: 29px; flex-basis: 29px; font-size: 15px; }
+    #perfil .profile-binho-play { width: 28px; height: 28px; flex-basis: 28px; font-size: 11px; }
+    #perfil .profile-binho-progress-row { gap: 4px; margin-top: 0; }
+    #perfil .profile-binho-progress-row span { font-size: .52rem; }
+    #perfil .profile-binho-progress { height: 2px; }
+}
