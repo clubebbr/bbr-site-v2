@@ -1429,3 +1429,7 @@ body.profile-player-route .header {
 .home-trophy-emblem { width: 19px; height: 19px; object-fit: contain; flex: 0 0 auto; }
 @media (max-width: 700px) { .home-trophy-emblem { width: 17px; height: 17px; } }
 @media (max-width: 380px) { .home-trophy-emblem { width: 15px; height: 15px; } }
+
+.home-trophy-score { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; line-height: 1; }
+.home-trophy-emblem { display: block; }
+@media (max-width: 380px) { .home-trophy-score { gap: 3px; } }
