@@ -1003,6 +1003,14 @@ body {
 }
 
 
+/* Remove a barra de navegação horizontal das páginas de perfil de jogador.
+   No celular, o menu lateral continua disponível pelo botão. */
+@media (min-width: 769px) {
+    body.profile-player-route .header .nav-tabs {
+        display: none !important;
+    }
+}
+
 /* Navbar translúcida no perfil para valorizar a imagem de capa. */
 body.profile-player-route .header {
     background: rgba(30, 0, 61, .48);
