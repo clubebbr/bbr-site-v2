@@ -154,12 +154,12 @@
 
 
 /* Capa imersiva do perfil Binho: fundo amplo com dissolução no primeiro painel. */
-#perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
+#perfil #profile-result.profile-has-cover {
     position: relative;
     isolation: isolate;
     padding-top: clamp(150px, 21vw, 230px);
 }
-#perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+#perfil #profile-result.profile-has-cover::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -204,10 +204,10 @@
     mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.08) 22%, #000 78%);
 }
 @media(max-width:520px) {
-    #perfil #profile-result:has(#profile-binho-custom:not([hidden])) {
-        padding-top: 125px;
+    #perfil #profile-result.profile-has-cover {
+        padding-top: 165px;
     }
-    #perfil #profile-result:has(#profile-binho-custom:not([hidden]))::before {
+    #perfil #profile-result.profile-has-cover::before {
         height: 405px;
         background-position: center top;
         -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0,0,0,.78) 64%, transparent 100%);
