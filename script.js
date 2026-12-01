@@ -56,14 +56,15 @@ function initTabs() {
 
     function syncProfileMobileMenu(route) {
         document.body.classList.toggle('profile-player-route', Boolean(route.playerTag));
-        if (!route.playerTag) closeProfileMobileMenu();
+        document.body.classList.toggle('home-mobile-route', route.tab === 'home');
+        if (!route.playerTag && route.tab !== 'home') closeProfileMobileMenu();
     }
 
     if (menuClose) menuClose.addEventListener('click', closeProfileMobileMenu);
 
     if (menuToggle) {
         menuToggle.addEventListener('click', () => {
-            if (!document.body.classList.contains('profile-player-route')) return;
+            if (!document.body.classList.contains('profile-player-route') && !document.body.classList.contains('home-mobile-route')) return;
             const isOpen = document.body.classList.toggle('profile-mobile-menu-open');
             menuToggle.setAttribute('aria-expanded', String(isOpen));
             menuToggle.setAttribute('aria-label', isOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
