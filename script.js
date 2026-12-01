@@ -642,9 +642,12 @@ function renderHomeSkins(items, members) {
     });
 }
 
+let homeSkinsLoadInProgress = false;
+
 async function loadHomeSkins(members) {
     const container = document.getElementById('home-skins-top');
-    if (!container || !Array.isArray(members) || !members.length) return;
+    if (!container || !Array.isArray(members) || !members.length || homeSkinsLoadInProgress) return;
+    homeSkinsLoadInProgress = true;
     const updatedLabel = document.getElementById('home-skins-updated');
 
     try {
@@ -664,8 +667,8 @@ async function loadHomeSkins(members) {
             return !record || !Number.isFinite(timestamp) || Date.now() - timestamp > sevenDays;
         });
 
-        // Uma única tag por faixa de hora; o cache de borda evita repetir
-        // consultas ao provedor quando várias pessoas acessam o site.
+        // Atualiza somente um membro por hora, evitando uma rajada de consultas
+        // ao provedor externo. A consulta é acionada pela visita à página inicial.
         if (candidates.length) {
             const hourSlot = Math.floor(Date.now() / 3600000);
             const nextMember = candidates[hourSlot % candidates.length];
@@ -695,6 +698,8 @@ async function loadHomeSkins(members) {
             container.appendChild(empty);
         }
         if (updatedLabel) updatedLabel.textContent = 'Os totais serão exibidos quando o banco estiver disponível.';
+    } finally {
+        homeSkinsLoadInProgress = false;
     }
 }
 
