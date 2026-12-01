@@ -297,3 +297,64 @@
         border-radius: 8px;
     }
 }
+
+
+/* Player próprio do perfil Binho — prévia visual translúcida. */
+#perfil .profile-binho-music {
+    position: absolute;
+    z-index: 4;
+    top: 10px;
+    right: 14px;
+    left: auto;
+    width: min(355px, calc(100% - 28px));
+    display: block;
+    padding: 0;
+    border: 1px solid rgba(222, 190, 255, .28);
+    border-radius: 17px;
+    background: linear-gradient(115deg, rgba(44, 25, 67, .48), rgba(17, 12, 29, .34));
+    box-shadow: 0 10px 30px rgba(9, 4, 18, .22), inset 0 1px 0 rgba(255,255,255,.09);
+    backdrop-filter: blur(13px) saturate(135%);
+    -webkit-backdrop-filter: blur(13px) saturate(135%);
+    overflow: hidden;
+}
+#perfil .profile-binho-music[hidden] { display: none !important; }
+#perfil .profile-binho-player {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    padding: 11px 12px;
+}
+#perfil .profile-binho-disc {
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(232, 207, 255, .25);
+    border-radius: 50%;
+    color: #f0dcff;
+    font-size: 21px;
+    background: radial-gradient(circle at center, #a96be0 0 10%, #251632 11% 24%, #5a3679 25% 28%, #21142f 29% 100%);
+    box-shadow: 0 0 18px rgba(190, 125, 255, .22);
+}
+#perfil .profile-binho-disc.is-playing { animation: bbr-disc-spin 5s linear infinite; }
+@keyframes bbr-disc-spin { to { transform: rotate(360deg); } }
+#perfil .profile-binho-track { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+#perfil .profile-binho-track strong { color: #fff; font-size: .82rem; line-height: 1.2; }
+#perfil .profile-binho-track > span { color: rgba(239, 222, 255, .78); font-size: .69rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#perfil .profile-binho-progress-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+#perfil .profile-binho-progress-row span { color: rgba(242, 229, 255, .78); font-size: .59rem; font-variant-numeric: tabular-nums; }
+#perfil .profile-binho-progress { appearance: none; -webkit-appearance: none; flex: 1; min-width: 20px; height: 3px; margin: 0; border-radius: 9px; background: rgba(255,255,255,.25); cursor: pointer; accent-color: #d6a4ff; }
+#perfil .profile-binho-progress::-webkit-slider-thumb { appearance: none; width: 8px; height: 8px; border-radius: 50%; background: #e7c6ff; box-shadow: 0 0 8px rgba(220,170,255,.8); }
+#perfil .profile-binho-progress::-moz-range-thumb { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #e7c6ff; }
+#perfil .profile-binho-play { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; padding: 0 0 0 2px; border: 1px solid rgba(222,190,255,.42); border-radius: 50%; color: #fff; background: linear-gradient(145deg, rgba(173,105,225,.62), rgba(100,52,146,.46)); box-shadow: 0 3px 12px rgba(0,0,0,.2); cursor: pointer; transition: transform .18s ease, background .18s ease; }
+#perfil .profile-binho-play:hover { transform: scale(1.07); background: linear-gradient(145deg, rgba(190,127,239,.78), rgba(116,62,163,.62)); }
+#perfil .profile-binho-play:focus-visible, #perfil .profile-binho-progress:focus-visible { outline: 2px solid #e7c6ff; outline-offset: 3px; }
+#perfil #profile-binho-audio { display: none; }
+@media (max-width: 768px) {
+    #perfil .profile-binho-music { top: 10px; right: 12px; width: min(330px, calc(100% - 24px)); }
+    #perfil .profile-binho-player { gap: 9px; padding: 9px 10px; }
+    #perfil .profile-binho-disc { width: 38px; height: 38px; flex-basis: 38px; }
+    #perfil .profile-binho-play { width: 34px; height: 34px; flex-basis: 34px; }
+}
