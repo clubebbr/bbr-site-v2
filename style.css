@@ -1083,7 +1083,8 @@ body.profile-player-route .header {
     }
 
     body.profile-player-route.profile-mobile-menu-open .profile-mobile-menu-toggle {
-        background: #7500d6;
+        visibility: hidden;
+        pointer-events: none;
     }
 
     body.profile-player-route .nav-tabs {
