@@ -1406,3 +1406,15 @@ body.profile-player-route .header {
         border-bottom: 0;
     }
 }
+
+
+/* Nas páginas internas mobile, mantém os títulos abaixo do botão flutuante do menu.
+   A página inicial e os perfis de jogador com capa preservam seus layouts próprios. */
+@media (max-width: 768px) {
+    body.home-mobile-route:not(.profile-player-route) .content-container:has(#ranking.active),
+    body.home-mobile-route:not(.profile-player-route) .content-container:has(#ranqueada.active),
+    body.home-mobile-route:not(.profile-player-route) .content-container:has(#clubes.active),
+    body.home-mobile-route:not(.profile-player-route) .content-container:has(#perfil.active) {
+        padding-top: 88px;
+    }
+}
