@@ -255,7 +255,8 @@
 @media (max-width: 768px) {
     #perfil .profile-binho-music {
         top: 94px;
-        right: 10px;
+        left: 10px;
+        right: auto;
         width: min(178px, calc(100% - 20px));
     }
     #perfil .profile-identity-panel { padding-top: 18px; }
