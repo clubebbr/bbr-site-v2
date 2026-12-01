@@ -1425,3 +1425,7 @@ body.profile-player-route .header {
 .home-ranked-emblem { width: 23px; height: 23px; object-fit: contain; flex: 0 0 auto; }
 @media (max-width: 700px) { .home-ranked-emblem { width: 20px; height: 20px; } }
 @media (max-width: 380px) { .home-ranked-score { gap: 3px; } .home-ranked-emblem { width: 17px; height: 17px; } }
+
+.home-trophy-emblem { width: 19px; height: 19px; object-fit: contain; flex: 0 0 auto; }
+@media (max-width: 700px) { .home-trophy-emblem { width: 17px; height: 17px; } }
+@media (max-width: 380px) { .home-trophy-emblem { width: 15px; height: 15px; } }
