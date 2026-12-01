@@ -1009,13 +1009,7 @@ body.profile-player-route .header {
     border-bottom-color: rgba(159, 65, 255, .22);
 }
 
-/* No celular, remove completamente a navbar do perfil de jogador. */
-@media (max-width: 768px) {
-    body.profile-player-route .header {
-        display: none !important;
-    }
-}
-
+/* No celular, mantém o cabeçalho compacto para preservar o botão do menu lateral. */
 /* Menu lateral exclusivo para perfis de jogadores em telas pequenas. */
 .profile-mobile-menu-toggle { display: none; }
 .profile-mobile-menu-close { display: none; }
