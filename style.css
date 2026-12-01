@@ -64,6 +64,14 @@ body {
     flex-wrap: wrap;
 }
 
+/* Links da navegação devem ter a mesma aparência dos botões, sem sublinhado. */
+.nav-tabs a.tab-btn,
+.nav-tabs a.tab-btn:visited,
+.nav-tabs a.tab-btn:hover,
+.nav-tabs a.tab-btn:focus {
+    text-decoration: none !important;
+}
+
 .tab-btn {
     background: transparent;
     border: 1px solid transparent;
