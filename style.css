@@ -1364,6 +1364,36 @@ body.profile-player-route .header {
 }
 
 
+
+/* Atalho especial para a página BBR Awards no menu principal. */
+.nav-tabs .awards-menu-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #f0d5ff;
+    border: 1px solid rgba(190, 126, 255, .38);
+    background: linear-gradient(135deg, rgba(117, 0, 214, .22), rgba(157, 78, 221, .12));
+    text-decoration: none;
+    white-space: nowrap;
+}
+.nav-tabs .awards-menu-link:hover {
+    color: #fff;
+    border-color: rgba(220, 180, 255, .72);
+    background: linear-gradient(135deg, rgba(117, 0, 214, .42), rgba(157, 78, 221, .26));
+}
+@media (max-width: 768px) {
+    .nav-tabs .awards-menu-link {
+        justify-content: flex-start;
+        flex: 0 0 auto;
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 13px;
+        text-align: left;
+        font-size: .9rem;
+    }
+}
+
 /* Na página inicial mobile, remove totalmente a faixa do cabeçalho.
    O botão do menu permanece flutuando, sem fundo ou linha da Navbar. */
 @media (max-width: 768px) {
