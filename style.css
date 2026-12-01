@@ -1386,3 +1386,17 @@ body.profile-player-route .header {
         padding: .75rem 1rem 0 !important;
     }
 }
+
+
+/* Perfil do jogador: deixa a capa começar no topo, atrás do botão do menu. */
+@media (max-width: 768px) {
+    body.profile-player-route .header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: transparent;
+        border-bottom: 0;
+    }
+}
