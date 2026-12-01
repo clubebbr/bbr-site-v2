@@ -591,8 +591,18 @@ function renderHomeTopList(containerId, players, scoreKey, scoreLabel) {
         detail.textContent = player.clubName || '';
         identity.appendChild(detail);
         const score = document.createElement('strong');
-        score.className = 'home-top-score';
-        score.textContent = Number(player[scoreKey] || 0).toLocaleString('pt-BR');
+        score.className = 'home-top-score' + (scoreKey === 'rankedElo' ? ' home-ranked-score' : '');
+        if (scoreKey === 'rankedElo') {
+            const emblemInfo = getRankedEmblem({ rankedElo: Number(player[scoreKey] || 0) });
+            if (emblemInfo) {
+                const emblem = document.createElement('img');
+                setRankedEmblemImage(emblem, emblemInfo);
+                emblem.className = 'home-ranked-emblem';
+                emblem.alt = '';
+                score.appendChild(emblem);
+            }
+        }
+        score.appendChild(document.createTextNode(Number(player[scoreKey] || 0).toLocaleString('pt-BR')));
         score.title = scoreLabel;
         row.append(place, avatar, identity, score);
         container.appendChild(row);
