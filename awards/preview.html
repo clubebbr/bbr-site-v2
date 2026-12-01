@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BBR AWARDS 2026 — Prévia do formulário</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#110b09;color:#f8edcf;font:16px system-ui;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:#110b09 url(fundobbrawards.jpg) center center/cover no-repeat}
+main{max-width:720px;margin:auto;padding:38px 20px 70px}
+header{text-align:center}
+.logo-awards{display:block;width:min(100%,340px);height:auto;margin:0 auto 12px}
+small{letter-spacing:.25em;color:#d8ac57}
+h1{font-size:clamp(2.4rem,8vw,4rem);margin:.3em 0;color:#f4d17d}
+h2{font-size:1.08rem;margin:0 0 8px}
+p{color:#d6c5a3;line-height:1.5}
+.notice,.card{border:1px solid #8a5729;border-radius:16px;background:#201810dd;padding:20px;margin:16px 0}
+.preview-banner{border-color:#a879f5;background:linear-gradient(120deg,#241044,#421879,#241044);text-align:center}
+.preview-banner strong{color:#f1e4ff;letter-spacing:.08em}
+label{display:block;margin:14px 0 7px}
+input,select,button{width:100%;padding:13px;border-radius:9px;font:inherit}
+input,select{background:#140f0b;color:#fff;border:1px solid #806b48}
+button{background:#e9a43b;color:#221500;font-weight:700;border:0;cursor:not-allowed;opacity:.6}
+.foot{font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<header><img class="logo-awards" src="LOGOBBRAWARDS.png" alt="BBR Awards 2026"></header>
+<div class="notice preview-banner"><strong>PRÉVIA DO FORMULÁRIO</strong><p>Visualização sem cronômetro. Os envios estão desativados e nada será registrado.</p></div>
+<form id="nomination-form">
+<div class="card"><h2>💜 Membro Mais Legal</h2><label for="m0">Digite o nome da sua indicação</label><input id="m0" name="mais_legal" maxlength="100" placeholder="Nome do membro"></div>
+<div class="card"><h2>🌟 Melhor Membro</h2><label for="m1">Digite o nome da sua indicação</label><input id="m1" name="melhor_membro" maxlength="100" placeholder="Nome do membro"></div>
+<div class="card"><h2>👤 Perfil Mais Bonito</h2><label for="m2">Digite o nome da sua indicação</label><input id="m2" name="perfil" maxlength="100" placeholder="Nome do membro"></div>
+<div class="card"><h2>🎯 Melhor Jogador de Ranqueada</h2><label for="m3">Digite o nome da sua indicação</label><input id="m3" name="ranqueada" maxlength="100" placeholder="Nome do membro"></div>
+<div class="card"><button type="button" disabled>Enviar indicações (desativado na prévia)</button><p class="foot">Esta página serve somente para conferir a aparência e os campos do formulário.</p></div>
+</form>
+</main>
+</body>
+</html>
