@@ -1497,3 +1497,44 @@ body.profile-player-route .header {
         background: rgba(117, 0, 214, .28);
     }
 }
+
+
+/* Correção da prévia: o blur no header criava um containing block e cortava o drawer. */
+@media (max-width: 768px) {
+    body.home-mobile-route .header {
+        position: sticky;
+        top: 0;
+        overflow: visible !important;
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        isolation: isolate;
+    }
+
+    body.home-mobile-route .header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: rgba(15, 12, 27, .58);
+        border-bottom: 1px solid rgba(255, 255, 255, .10);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .12);
+        -webkit-backdrop-filter: blur(14px) saturate(125%);
+        backdrop-filter: blur(14px) saturate(125%);
+        pointer-events: none;
+    }
+
+    body.home-mobile-route .nav-tabs {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        z-index: 100001 !important;
+        overflow-y: auto !important;
+    }
+}
