@@ -16,3 +16,11 @@ O preview visual pode ser carregado sem banco, mas o cadastro/login real exige c
 - Não há integração de envio de e-mail nesta primeira versão. O convite é enviado manualmente; recuperação de senha e confirmação de e-mail exigem configurar um provedor de e-mail antes de disponibilizar a produção.
 - O administrador deve tratar o e-mail e a tag com cuidado e revogar convites não utilizados quando necessário.
 - Esta versão cria a base de contas e login. A edição de capas não é ativada automaticamente; será conectada depois à autorização da conta e às permissões VIP.
+
+
+## Capas personalizadas (Preview)
+1. Criar um bucket R2 exclusivo para testes, por exemplo `bbr-profile-covers-preview`.
+2. Em Cloudflare Pages > projeto BBR > Settings > Bindings, adicionar um binding do tipo R2 com o nome exato `BBR_PROFILE_COVERS`, apontando para esse bucket. Configurar somente no ambiente Preview; não adicionar ao Production.
+3. No D1 `bbr-contas-preview`, executar uma única vez o arquivo `conta/migrations/002_profile_cover.sql`.
+4. A rota `/api/contas/cover` permite upload somente com sessão válida e `can_customize_profile=1`. Aceita JPG, PNG e WebP de até 5 MB, valida a assinatura do arquivo e grava a imagem no R2. A capa pública é exibida no perfil do jogador pela tag.
+5. Depois de configurar o binding e aplicar a migration, testar primeiro com a conta de Preview autorizada. Não configurar o binding nem executar a migration no banco/ambiente Production antes de aprovação.
