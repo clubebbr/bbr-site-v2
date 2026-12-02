@@ -86,7 +86,16 @@
       const binhoCustom = byId('profile-binho-custom');
       const musicPlayer = document.querySelector('.profile-binho-music');
       if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
+      result.style.removeProperty('--profile-cover-image');
       result.classList.toggle('profile-has-cover', isBinhoProfile);
+      // Busca uma capa pública opcional para qualquer membro que tenha conta BBR.
+      fetch('/api/contas/cover?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
+        .then(response => {
+          if (!response.ok) return;
+          if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
+          result.style.setProperty('--profile-cover-image', 'url("/api/contas/cover?tag=' + encodeURIComponent(tag) + '")');
+          result.classList.add('profile-has-cover');
+        }).catch(() => {});
       if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
       const profileAudio = byId('profile-binho-audio');
       const musicStatus = byId('profile-binho-status');
