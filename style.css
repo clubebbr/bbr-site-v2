@@ -1538,3 +1538,26 @@ body.profile-player-route .header {
         overflow-y: auto !important;
     }
 }
+
+
+/* Garante que a logo permaneça acima da camada visual translúcida e clicável. */
+@media (max-width: 768px) {
+    body.home-mobile-route .logo-container {
+        position: relative;
+        z-index: 2;
+        pointer-events: auto;
+    }
+
+    body.home-mobile-route .logo-container .logo-link {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    body.home-mobile-route .logo-container .site-logo {
+        pointer-events: auto;
+    }
+}
