@@ -31,6 +31,15 @@
 <div class="account-head"><div class="avatar">BBR</div><div><span class="eyebrow">CONTA CONECTADA</span><h2 id="account-email"></h2><p id="account-player"></p></div></div>
 <div class="account-status"><span class="dot"></span> Conta ativa <span class="tag" id="account-tag"></span></div>
 <p class="help" id="account-permission"></p>
+<section class="cover-editor" id="cover-editor" hidden>
+  <h3>Personalizar capa do perfil</h3>
+  <p class="help">Escolha uma imagem JPG, PNG ou WebP de até 5 MB. A capa ficará visível no perfil público do jogador.</p>
+  <label class="cover-file-label" for="cover-file">Escolher imagem</label>
+  <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+  <img id="cover-preview" class="cover-preview" alt="Prévia da nova capa" hidden>
+  <button class="primary" id="cover-save" type="button" disabled>Salvar capa</button>
+  <p class="help" id="cover-message" role="status"></p>
+</section>
 <button class="secondary" id="logout" type="button">Sair da conta</button>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
