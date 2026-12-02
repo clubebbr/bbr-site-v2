@@ -4,7 +4,7 @@ export const normEmail=v=>clean(v).toLowerCase();
 export const normTag=v=>clean(v).replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 export async function digest(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 export function randomToken(bytes=32){const a=crypto.getRandomValues(new Uint8Array(bytes));return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-export async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:210000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+export async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 export function cookieToken(request){const c=request.headers.get('Cookie')||'';const m=c.match(/(?:^|;\s*)bbr_account_session=([A-Za-z0-9_-]+)/);return m?.[1]||''}
 export const sessionCookie=token=>`bbr_account_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
 export const clearCookie='bbr_account_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
