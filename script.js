@@ -355,7 +355,8 @@ function renderHomeMemberSearch() {
     }
 
     matches.forEach(player => {
-        const row = document.createElement('div');
+        const row = document.createElement('button');
+        row.type = 'button';
         row.className = 'home-member-search-result';
         row.setAttribute('role', 'option');
         const avatar = document.createElement('img');
@@ -364,12 +365,14 @@ function renderHomeMemberSearch() {
         avatar.alt = '';
         avatar.loading = 'lazy';
 
-        const identity = document.createElement('div');
+        const identity = document.createElement('span');
         identity.className = 'home-member-search-identity';
-        identity.appendChild(createPlayerProfileLink(player, 'home-member-search-player'));
+        const name = document.createElement('strong');
+        name.className = 'home-member-search-player';
+        name.textContent = player.name || 'Jogador';
         const club = document.createElement('span');
         club.textContent = player.clubName || 'Clube BBR';
-        identity.appendChild(club);
+        identity.append(name, club);
 
         const arrow = document.createElement('span');
         arrow.className = 'home-member-search-arrow';
