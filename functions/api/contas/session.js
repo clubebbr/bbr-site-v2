@@ -1,0 +1,1 @@
+import {json,currentUser} from './_utils.js';export async function onRequestGet({request,env}){if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Sistema de contas ainda não configurado.'});try{return json(200,{user:await currentUser(request,env)})}catch{return json(503,{error:'Não foi possível consultar a sessão.'})}}
