@@ -30,6 +30,7 @@ function initTabs() {
     const contents = document.querySelectorAll('.tab-content');
     const routeToTab = {
         '/': 'home',
+        '/membros': 'ranking',
         '/ranking': 'ranking',
         '/ranqueado': 'ranqueada',
         '/clubes': 'clubes',
@@ -37,7 +38,7 @@ function initTabs() {
     };
     const pathForTab = {
         home: '/',
-        ranking: '/ranking',
+        ranking: '/membros',
         ranqueada: '/ranqueado',
         clubes: '/clubes',
         perfil: '/perfil'
