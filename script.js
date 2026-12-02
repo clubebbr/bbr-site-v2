@@ -14,6 +14,7 @@ let clubChart = null;
 document.addEventListener('DOMContentLoaded', () => {
     initTabs();
     initSearch();
+    initHomeMemberSearch();
     loadDashboardData();
     loadRankedRanking();
     const clubModal = document.getElementById('club-modal');
@@ -300,6 +301,7 @@ allMembers.push({
     });
 
     renderRanking(allMembers);
+    renderHomeMemberSearch();
     renderHomeDashboard();
     if (rankedMembers.length) renderRankedRanking();
     if (clubNames.length > 0) {
@@ -314,6 +316,81 @@ allMembers.push({
 ========================================== */
 
 let rankingMembers = [];
+/* ==========================================
+   BUSCA DE MEMBROS NA PÁGINA INICIAL
+   Usa a lista carregada dos sete clubes, sem novas chamadas por digitação.
+========================================== */
+function initHomeMemberSearch() {
+    const input = document.getElementById('home-member-search-input');
+    if (!input) return;
+    input.addEventListener('input', renderHomeMemberSearch);
+}
+
+function renderHomeMemberSearch() {
+    const input = document.getElementById('home-member-search-input');
+    const results = document.getElementById('home-member-search-results');
+    if (!input || !results) return;
+
+    const term = rankingNormalize(input.value.trim());
+    results.replaceChildren();
+
+    if (!term) {
+        const hint = document.createElement('p');
+        hint.className = 'home-member-search-hint';
+        hint.textContent = 'Pesquise pelo nick para encontrar membros dos clubes da BBR.';
+        results.appendChild(hint);
+        return;
+    }
+
+    const matches = rankingMembers
+        .filter(player => rankingNormalize(player.name).includes(term))
+        .slice(0, 8);
+
+    if (!matches.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-member-search-hint';
+        empty.textContent = 'Nenhum membro encontrado com esse nick.';
+        results.appendChild(empty);
+        return;
+    }
+
+    matches.forEach(player => {
+        const row = document.createElement('div');
+        row.className = 'home-member-search-result';
+        row.setAttribute('role', 'option');
+        const avatar = document.createElement('img');
+        avatar.className = 'home-member-search-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (player.iconId || 28000000) + '.png';
+        avatar.alt = '';
+        avatar.loading = 'lazy';
+
+        const identity = document.createElement('div');
+        identity.className = 'home-member-search-identity';
+        identity.appendChild(createPlayerProfileLink(player, 'home-member-search-player'));
+        const club = document.createElement('span');
+        club.textContent = player.clubName || 'Clube BBR';
+        identity.appendChild(club);
+
+        const arrow = document.createElement('span');
+        arrow.className = 'home-member-search-arrow';
+        arrow.textContent = '↗';
+        row.append(avatar, identity, arrow);
+        row.addEventListener('click', () => {
+            if (player.tag && typeof window.BBR_openPlayerProfile === 'function') {
+                window.BBR_openPlayerProfile(player.tag);
+            }
+        });
+        results.appendChild(row);
+    });
+
+    if (matches.length === 8) {
+        const note = document.createElement('p');
+        note.className = 'home-member-search-hint home-member-search-note';
+        note.textContent = 'Mostrando os 8 primeiros resultados. Refine a busca para encontrar outro membro.';
+        results.appendChild(note);
+    }
+}
+
 const clubMemberRoles = new Map();
 function createPlayerProfileLink(player, extraClass = '') {
     const link = document.createElement('button');
