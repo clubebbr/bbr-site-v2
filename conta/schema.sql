@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS accounts (
  player_name TEXT NOT NULL, player_tag TEXT NOT NULL UNIQUE,
  password_salt TEXT NOT NULL, password_hash TEXT NOT NULL,
  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','blocked')),
+ can_customize_profile INTEGER NOT NULL DEFAULT 0 CHECK(can_customize_profile IN (0,1)),
  created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS account_invites (
