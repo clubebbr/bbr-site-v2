@@ -1433,3 +1433,131 @@ body.profile-player-route .header {
 .home-trophy-score { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; line-height: 1; }
 .home-trophy-emblem { display: block; }
 @media (max-width: 380px) { .home-trophy-score { gap: 3px; } }
+
+
+/* PREVIA: Navbar mobile com logo à esquerda e menu à direita. */
+@media (max-width: 768px) {
+    body.home-mobile-route .header {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: .65rem 1rem;
+        background: rgba(15, 12, 27, .58) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, .10) !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .12) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(125%) !important;
+        backdrop-filter: blur(14px) saturate(125%) !important;
+    }
+
+    body.home-mobile-route .logo-container {
+        display: flex !important;
+        align-items: center;
+        flex: 0 0 auto;
+        min-width: 0;
+        margin: 0 auto 0 0;
+    }
+
+    body.home-mobile-route .logo-container h1 {
+        display: none !important;
+    }
+
+    body.home-mobile-route .logo-container .site-logo {
+        width: 46px !important;
+        height: 46px !important;
+        max-width: 46px !important;
+        max-height: 46px !important;
+    }
+
+    body.home-mobile-route .profile-mobile-menu-toggle {
+        position: relative;
+        inset: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        margin: 0 0 0 auto;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #fff;
+        font-size: 2rem;
+        line-height: 1;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    body.home-mobile-route.home-mobile-menu-open .profile-mobile-menu-toggle {
+        background: rgba(117, 0, 214, .28);
+    }
+}
+
+
+/* Correção da prévia: o blur no header criava um containing block e cortava o drawer. */
+@media (max-width: 768px) {
+    body.home-mobile-route .header {
+        position: sticky;
+        top: 0;
+        overflow: visible !important;
+        background: transparent !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        isolation: isolate;
+    }
+
+    body.home-mobile-route .header::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: rgba(15, 12, 27, .58);
+        border-bottom: 1px solid rgba(255, 255, 255, .10);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .12);
+        -webkit-backdrop-filter: blur(14px) saturate(125%);
+        backdrop-filter: blur(14px) saturate(125%);
+        pointer-events: none;
+    }
+
+    body.home-mobile-route .nav-tabs {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100vh !important;
+        max-height: 100dvh !important;
+        z-index: 100001 !important;
+        overflow-y: auto !important;
+    }
+}
+
+
+/* Garante que a logo permaneça acima da camada visual translúcida e clicável. */
+@media (max-width: 768px) {
+    body.home-mobile-route .logo-container {
+        position: relative;
+        z-index: 2;
+        pointer-events: auto;
+    }
+
+    body.home-mobile-route .logo-container .logo-link {
+        position: relative;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+    body.home-mobile-route .logo-container .site-logo {
+        pointer-events: auto;
+    }
+}
