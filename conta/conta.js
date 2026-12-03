@@ -57,7 +57,7 @@ async function optimizeCover(file){
 coverFile.addEventListener('change',async()=>{
   const original=coverFile.files?.[0]||null;selectedCover=null;coverSave.disabled=true;coverMessage.textContent='';
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
-  if(!original){coverPreview.hidden=true;return}
+  if(!original){coverPreview.hidden=!hasSavedCover;coverSave.disabled=!hasSavedCover;coverSave.textContent='Salvar posição';return}
   coverPreview.hidden=true;coverMessage.textContent='Otimizando imagem...';
   try{
     selectedCover=await optimizeCover(original);previewUrl=URL.createObjectURL(selectedCover);coverPreview.src=previewUrl;coverPreview.style.objectPosition='center '+coverPosition.value+'%';coverPreview.hidden=false;
