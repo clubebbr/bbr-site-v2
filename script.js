@@ -29,36 +29,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
 async function initAccountNavigation() {
     const avatarLink = document.getElementById('nav-account-avatar');
-    const profileLink = document.getElementById('nav-my-profile-link');
-    if (!avatarLink || !profileLink) return;
+    if (!avatarLink) return;
+
+    // O avatar padrão permanece apontando para a tela de login quando não há sessão.
+    avatarLink.href = '/conta/';
+    avatarLink.classList.remove('is-connected');
+
     try {
-        const response = await fetch('/api/contas/session', { credentials: 'same-origin', cache: 'no-store' });
+        const response = await fetch('/api/contas/session', {
+            credentials: 'same-origin',
+            cache: 'no-store'
+        });
         if (!response.ok) return;
+
         const data = await response.json();
         const user = data.user;
         if (!user) return;
+
         const tag = String(user.player_tag || '').replace(/^#/, '').toUpperCase();
-        const target = tag ? '/player/' + encodeURIComponent(tag) : '/conta/';
-        avatarLink.href = target;
-        avatarLink.classList.add('is-connected');
-        profileLink.href = target;
-        profileLink.textContent = 'Meu Perfil';
-        if (tag) {
-            try {
-                const playerResponse = await fetch('https://bbr-brawl-stars.onrender.com/api/players/' + encodeURIComponent(tag));
-                if (playerResponse.ok) {
-                    const player = await playerResponse.json();
-                    const iconId = player.icon?.id || 28000000;
-                    const image = document.createElement('img');
-                    image.src = 'https://cdn.brawlify.com/profile-icons/regular/' + iconId + '.png';
-                    image.alt = '';
-                    image.loading = 'lazy';
-                    avatarLink.replaceChildren(image);
-                    avatarLink.setAttribute('aria-label', 'Abrir meu perfil');
-                }
-            } catch (_) {}
+        if (!tag) {
+            avatarLink.href = '/conta/';
+            return;
         }
-    } catch (_) {}
+
+        // Conta conectada: o avatar abre diretamente o perfil público do próprio jogador.
+        avatarLink.href = '/player/' + encodeURIComponent(tag);
+        avatarLink.classList.add('is-connected');
+        avatarLink.setAttribute('aria-label', 'Abrir meu perfil');
+
+        try {
+            const playerResponse = await fetch(
+                'https://bbr-brawl-stars.onrender.com/api/players/' + encodeURIComponent(tag),
+                { cache: 'no-store' }
+            );
+            if (!playerResponse.ok) return;
+
+            const player = await playerResponse.json();
+            const iconId = player.icon?.id;
+            if (!iconId) return;
+
+            const image = document.createElement('img');
+            image.src = 'https://cdn.brawlify.com/profile-icons/regular/' + iconId + '.png';
+            image.alt = 'Ícone do meu perfil';
+            image.loading = 'eager';
+            image.onerror = () => image.remove();
+            avatarLink.replaceChildren(image);
+        } catch (_) {
+            // Mantém o ícone padrão se o serviço de perfil estiver indisponível.
+        }
+    } catch (_) {
+        // Sem sessão ou falha de rede: mantém o avatar padrão e o link para o login.
+    }
 }
 
 function initTabs() {
