@@ -7,7 +7,7 @@
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
     <link rel="stylesheet" href="style.css?v=profile-menu-direita-20261201">
-    <link rel="stylesheet" href="perfil.css?v=mobile-player-top-right-20261203">
+    <link rel="stylesheet" href="perfil.css?v=ios-play-icon-20261203">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -190,7 +190,10 @@
                         <span id="profile-binho-duration">0:30</span>
                     </div>
                 </div>
-                <button class="profile-binho-play" id="profile-binho-play" type="button" aria-label="Reproduzir música" title="Reproduzir">▶</button>
+                <button class="profile-binho-play" id="profile-binho-play" type="button" aria-label="Reproduzir música" title="Reproduzir">
+                    <svg class="profile-binho-play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.8c0-.78.85-1.26 1.52-.86l10.1 6.2a1 1 0 0 1 0 1.72l-10.1 6.2A1 1 0 0 1 8 18.2V5.8Z" fill="currentColor"/></svg>
+                    <svg class="profile-binho-pause-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5.5A1.5 1.5 0 0 1 8.5 4h1A1.5 1.5 0 0 1 11 5.5v13A1.5 1.5 0 0 1 9.5 20h-1A1.5 1.5 0 0 1 7 18.5v-13Zm6 0A1.5 1.5 0 0 1 14.5 4h1A1.5 1.5 0 0 1 17 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-1a1.5 1.5 0 0 1-1.5-1.5v-13Z" fill="currentColor"/></svg>
+                </button>
             </div>
             <audio id="profile-binho-audio" preload="none"></audio>
         </div>
@@ -255,7 +258,7 @@
     </main>
 
     <script src="script.js?v=profile-menu-direita-20261201"></script>
-    <script src="perfil.js?v=music-profile-preview-20261202"></script>
+    <script src="perfil.js?v=ios-play-icon-20261203"></script>
     <!-- Modal de Membros do Clube -->
 <div id="club-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: #1e1e2e; padding: 24px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; color: white; position: relative;">
