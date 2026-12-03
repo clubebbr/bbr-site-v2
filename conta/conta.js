@@ -119,7 +119,12 @@ musicSearchForm.addEventListener('submit',async event=>{
       title.textContent=track.title;
       const artist=document.createElement('span');
       artist.textContent=track.artist+(track.explicit?' • Conteúdo explícito':'');
-      info.append(title,artist);\n      const attribution=document.createElement('small');\n      attribution.textContent='Prévia de 30 segundos fornecida pela iTunes · ';\n      const storeLink=document.createElement('a');\n      storeLink.href=track.trackUrl;storeLink.target='_blank';storeLink.rel='noopener noreferrer';storeLink.textContent='Ver na Apple Music';\n      attribution.append(storeLink);info.append(attribution);
+      info.append(title,artist);
+      const attribution=document.createElement('small');
+      attribution.textContent='Prévia de 30 segundos fornecida pela iTunes · ';
+      const storeLink=document.createElement('a');
+      storeLink.href=track.trackUrl;storeLink.target='_blank';storeLink.rel='noopener noreferrer';storeLink.textContent='Ver na Apple Music';
+      attribution.append(storeLink);info.append(attribution);
       const actions=document.createElement('div');
       actions.className='music-result-actions';
       const listen=document.createElement('button');
@@ -176,7 +181,8 @@ musicSearchForm.addEventListener('submit',async event=>{
     musicSearchButton.textContent='Pesquisar';
   }
 });
-previewAudio.addEventListener('timeupdate',()=>{if(previewAudio.currentTime>=30){previewAudio.pause();previewAudio.currentTime=0;if(activePreviewButton){activePreviewButton.textContent='Ouvir prévia';activePreviewButton=null;}}});\npreviewAudio.addEventListener('ended',()=>{
+previewAudio.addEventListener('timeupdate',()=>{if(previewAudio.currentTime>=30){previewAudio.pause();previewAudio.currentTime=0;if(activePreviewButton){activePreviewButton.textContent='Ouvir prévia';activePreviewButton=null;}}});
+previewAudio.addEventListener('ended',()=>{
   if(activePreviewButton)activePreviewButton.textContent='Ouvir prévia';
   activePreviewButton=null;
 });
