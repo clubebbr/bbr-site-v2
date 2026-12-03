@@ -170,7 +170,7 @@
     transform: translateX(-50%);
     background-image: var(--profile-cover-image, url("https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/04/lady-gaga-mayhem-6-e1745941376257.jpg"));
     background-size: cover;
-    background-position: center top;
+    background-position: var(--profile-cover-position, center top);
     background-repeat: no-repeat;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 48%, rgba(0,0,0,.82) 65%, transparent 100%);
