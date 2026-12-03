@@ -16,12 +16,12 @@ async function ensureMusicTable(db) {
     artwork_url TEXT,
     track_url TEXT,
     preview_url TEXT,
+    provider TEXT NOT NULL DEFAULT 'deezer',
     updated_at TEXT NOT NULL
   )`).run();
-  try {
-    await db.prepare('ALTER TABLE account_profile_music ADD COLUMN preview_url TEXT').run();
-  } catch(error) {
-    if(!/duplicate column name/i.test(String(error?.message||error)))throw error;
+  for(const [column,definition] of [['preview_url','TEXT'],['provider',"TEXT NOT NULL DEFAULT 'deezer'"]]){
+    try { await db.prepare('ALTER TABLE account_profile_music ADD COLUMN '+column+' '+definition).run(); }
+    catch(error) { if(!/duplicate column name/i.test(String(error?.message||error)))throw error; }
   }
 }
 
@@ -64,11 +64,11 @@ export async function onRequestGet({request,env}) {
     if(url.searchParams.get('mine')==='1') {
       const user=await currentUser(request,env);
       if(!user)return json(401,{error:'Entre na sua conta para consultar sua música.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url FROM account_profile_music WHERE account_id=? LIMIT 1').bind(user.id).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url FROM account_profile_music WHERE account_id=? AND provider='itunes' LIMIT 1').bind(user.id).first();
     } else {
       const tag=(url.searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!tag)return json(400,{error:'Informe a tag do jogador.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' AND m.provider='itunes' LIMIT 1").bind(tag).first();
     }
     return json(200,{music:row?publicMusic(row):null});
   } catch(error) {
@@ -90,12 +90,12 @@ export async function onRequestPost({request,env}) {
     const track=await itunesTrack(trackId);
     await ensureMusicTable(env.BBR_ACCOUNTS_DB);
     await env.BBR_ACCOUNTS_DB.prepare(`INSERT INTO account_profile_music
-      (account_id,track_id,title,artist,artwork_url,track_url,preview_url,updated_at)
-      VALUES (?,?,?,?,?,?,?,?)
+      (account_id,track_id,title,artist,artwork_url,track_url,preview_url,provider,updated_at)
+      VALUES (?,?,?,?,?,?,?,'itunes',?)
       ON CONFLICT(account_id) DO UPDATE SET
       track_id=excluded.track_id,title=excluded.title,artist=excluded.artist,
       artwork_url=excluded.artwork_url,track_url=excluded.track_url,
-      preview_url=excluded.preview_url,updated_at=excluded.updated_at`)
+      preview_url=excluded.preview_url,provider='itunes',updated_at=excluded.updated_at`)
       .bind(user.id,track.trackId,track.title,track.artist,track.artworkUrl,track.trackUrl,track.previewUrl,new Date().toISOString()).run();
     return json(200,{ok:true,music:track});
   } catch(error) {
