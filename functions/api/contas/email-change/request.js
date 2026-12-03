@@ -20,7 +20,7 @@ export async function onRequestPost({request,env}){
   if(!user)return json(401,{error:'Sua sessão expirou. Entre novamente.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const email=normEmail(body.email);
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
+  if(!/^\S+@\S+\.\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
   if(email===normEmail(user.email))return json(400,{error:'Esse já é o e-mail atual da sua conta.'});
   try{
     await ensureTable(env.BBR_ACCOUNTS_DB);
