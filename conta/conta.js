@@ -2,6 +2,42 @@
 coverFile.addEventListener('change',()=>{selectedCover=coverFile.files?.[0]||null;coverSave.disabled=true;coverMessage.textContent='';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(!selectedCover){coverPreview.hidden=true;return}if(!['image/jpeg','image/png','image/webp'].includes(selectedCover.type)||selectedCover.size>5*1024*1024){selectedCover=null;coverFile.value='';coverPreview.hidden=true;coverMessage.textContent='Escolha JPG, PNG ou WebP com no máximo 5 MB.';return}previewUrl=URL.createObjectURL(selectedCover);coverPreview.src=previewUrl;coverPreview.hidden=false;coverSave.disabled=false;});
 coverSave.addEventListener('click',async()=>{if(!selectedCover)return;coverSave.disabled=true;coverMessage.textContent='Enviando capa...';try{const data=new FormData();data.append('cover',selectedCover);const r=await fetch('/api/contas/cover',{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível salvar a capa.');coverMessage.textContent='Capa salva! Ela já está disponível no perfil público.';coverFile.value='';selectedCover=null;coverSave.disabled=true;}catch(err){coverMessage.textContent=err.message;coverSave.disabled=false;}});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('login',{email:f.get('email'),password:f.get('password')});showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#register-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(f.get('password')!==f.get('confirm'))return message('As senhas não coincidem.','error');const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('register',{invite:f.get('invite').trim(),email:f.get('email'),password:f.get('password')});e.currentTarget.reset();showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#logout').addEventListener('click',async()=>{try{await api('logout',{})}catch{}account.hidden=true;card.hidden=false;$('#login-form').reset();view('login')});const inviteCode=new URLSearchParams(location.search).get('convite');if(inviteCode){$('#register-form [name=invite]').value=inviteCode;view('register');history.replaceState({},'', '/conta/')}api('session').then(d=>{if(d.user)showAccount(d.user)}).catch(()=>{});
+emailChangeCurrent.textContent=$('#account-email').textContent;
+
+const emailChangeRequest=$('#email-change-request-form');
+const emailChangeConfirm=$('#email-change-confirm-form');
+const emailChangeMessage=$('#email-change-message');
+const emailChangeCurrent=$('#current-account-email');
+let pendingNewEmail='';
+function emailChangeNotice(text,type=''){emailChangeMessage.textContent=text;emailChangeMessage.className='help '+type;}
+emailChangeRequest.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const email=new FormData(emailChangeRequest).get('email').trim();
+  const button=emailChangeRequest.querySelector('button[type=submit]');
+  button.disabled=true;button.textContent='Enviando...';emailChangeNotice('');
+  try{
+    const data=await api('email-change/request',{email});
+    pendingNewEmail=email;$('#email-change-destination').textContent='Enviamos um código para '+email+'. Confira também a caixa de spam. O código vale por 10 minutos.';
+    emailChangeConfirm.hidden=false;emailChangeRequest.hidden=true;emailChangeConfirm.querySelector('[name=code]').value='';
+    emailChangeNotice(data.message||'Código enviado.'); 
+  }catch(error){emailChangeNotice(error.message,'error');}
+  finally{button.disabled=false;button.textContent='Enviar código de confirmação';}
+});
+emailChangeConfirm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const code=new FormData(emailChangeConfirm).get('code').trim();
+  const button=emailChangeConfirm.querySelector('button[type=submit]');
+  button.disabled=true;button.textContent='Confirmando...';
+  try{
+    const data=await api('email-change/confirm',{code});
+    $('#account-email').textContent=data.email;emailChangeCurrent.textContent=data.email;
+    emailChangeRequest.reset();emailChangeConfirm.reset();emailChangeConfirm.hidden=true;emailChangeRequest.hidden=false;pendingNewEmail='';
+    emailChangeNotice('E-mail alterado com sucesso! Sua sessão continua ativa.','success');
+  }catch(error){emailChangeNotice(error.message,'error');}
+  finally{button.disabled=false;button.textContent='Confirmar novo e-mail';}
+});
+$('#email-change-cancel').addEventListener('click',()=>{emailChangeConfirm.reset();emailChangeConfirm.hidden=true;emailChangeRequest.hidden=false;pendingNewEmail='';emailChangeNotice('Alteração cancelada.');});
+
 const musicSearchForm=$('#music-search-form');
 const musicQuery=$('#music-search-query');
 const musicSearchButton=$('#music-search-button');
