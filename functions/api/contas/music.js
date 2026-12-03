@@ -111,7 +111,8 @@ export async function onRequestPost({request,env}) {
     return json(200,{ok:true,music:track});
   } catch(error) {
     console.error('[BBR music] POST:',error);
-    return json(502,{error:'Não foi possível salvar essa música pelo Deezer. Tente novamente.'});
+    const detail=String(error?.message||error||'Erro desconhecido').slice(0,240);
+    return json(502,{error:'Falha ao salvar música: '+detail});
   }
 }
 
