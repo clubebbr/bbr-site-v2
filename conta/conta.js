@@ -1,4 +1,4 @@
-(()=>{'use strict';const $=s=>document.querySelector(s),notice=$('#notice'),card=$('#auth-card'),account=$('#account-card');function message(text,type=''){notice.textContent=text;notice.className='notice '+type;notice.hidden=false}function view(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile)loadSavedMusic();}const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverSave=$('#cover-save'),coverMessage=$('#cover-message');let selectedCover=null,previewUrl=null;
+(()=>{'use strict';const $=s=>document.querySelector(s),notice=$('#notice'),card=$('#auth-card'),account=$('#account-card');function message(text,type=''){notice.textContent=text;notice.className='notice '+type;notice.hidden=false}function view(name){const tabs=$('.tabs');if(tabs)tabs.hidden=name.startsWith('reset-');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';$('#reset-request-form').hidden=name!=='reset-request';$('#reset-confirm-form').hidden=name!=='reset-confirm';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile)loadSavedMusic();}const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverSave=$('#cover-save'),coverMessage=$('#cover-message');let selectedCover=null,previewUrl=null;
 coverFile.addEventListener('change',()=>{selectedCover=coverFile.files?.[0]||null;coverSave.disabled=true;coverMessage.textContent='';if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;if(!selectedCover){coverPreview.hidden=true;return}if(!['image/jpeg','image/png','image/webp'].includes(selectedCover.type)||selectedCover.size>5*1024*1024){selectedCover=null;coverFile.value='';coverPreview.hidden=true;coverMessage.textContent='Escolha JPG, PNG ou WebP com no máximo 5 MB.';return}previewUrl=URL.createObjectURL(selectedCover);coverPreview.src=previewUrl;coverPreview.hidden=false;coverSave.disabled=false;});
 coverSave.addEventListener('click',async()=>{if(!selectedCover)return;coverSave.disabled=true;coverMessage.textContent='Enviando capa...';try{const data=new FormData();data.append('cover',selectedCover);const r=await fetch('/api/contas/cover',{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível salvar a capa.');coverMessage.textContent='Capa salva! Ela já está disponível no perfil público.';coverFile.value='';selectedCover=null;coverSave.disabled=true;}catch(err){coverMessage.textContent=err.message;coverSave.disabled=false;}});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('login',{email:f.get('email'),password:f.get('password')});showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#register-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(f.get('password')!==f.get('confirm'))return message('As senhas não coincidem.','error');const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('register',{invite:f.get('invite').trim(),email:f.get('email'),password:f.get('password')});e.currentTarget.reset();showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#logout').addEventListener('click',async()=>{try{await api('logout',{})}catch{}account.hidden=true;card.hidden=false;$('#login-form').reset();view('login')});const inviteCode=new URLSearchParams(location.search).get('convite');if(inviteCode){$('#register-form [name=invite]').value=inviteCode;view('register');history.replaceState({},'', '/conta/')}api('session').then(d=>{if(d.user)showAccount(d.user)}).catch(()=>{});
@@ -132,5 +132,40 @@ musicRemove.addEventListener('click',async()=>{
   }finally{
     musicRemove.disabled=false;
   }
+});
+
+$('#forgot-password').addEventListener('click',()=>{const email=$('#login-form [name=email]').value.trim();$('#reset-request-form [name=email]').value=email;view('reset-request')});
+$('#back-to-login-request').addEventListener('click',()=>view('login'));
+$('#back-to-login-confirm').addEventListener('click',()=>view('login'));
+$('#reset-request-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=new FormData(e.currentTarget).get('email').trim();
+  const btn=e.currentTarget.querySelector('button[type=submit]');
+  btn.disabled=true;btn.textContent='Enviando...';
+  try{
+    await api('password-reset/request',{email});
+    $('#reset-confirm-form [name=email]').value=email;
+    view('reset-confirm');
+    message('Se esse e-mail estiver cadastrado, enviaremos um código de recuperação. Confira também a caixa de spam.','success');
+  }catch(err){message(err.message,'error')}
+  finally{btn.disabled=false;btn.textContent='Enviar código'}
+});
+$('#reset-confirm-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=new FormData(e.currentTarget);
+  const password=f.get('password'),confirm=f.get('confirm');
+  if(password!==confirm){message('As senhas não coincidem.','error');return}
+  const btn=e.currentTarget.querySelector('button[type=submit]');
+  btn.disabled=true;btn.textContent='Salvando...';
+  try{
+    await api('password-reset/confirm',{email:f.get('email'),code:f.get('code').trim(),password});
+    const email=f.get('email');
+    e.currentTarget.reset();
+    $('#login-form [name=email]').value=email;
+    $('#login-form [name=password]').value='';
+    view('login');
+    message('Senha redefinida com sucesso! Entre com sua nova senha.','success');
+  }catch(err){message(err.message,'error')}
+  finally{btn.disabled=false;btn.textContent='Redefinir senha'}
 });
 })();
