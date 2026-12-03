@@ -28,3 +28,12 @@
 @media(max-width:520px){.music-editor{padding:12px}.music-result,.music-current{grid-template-columns:42px minmax(0,1fr);gap:8px}.music-result img,.music-current img{width:42px;height:42px}.music-result-actions{grid-column:1/-1;justify-content:flex-start}.music-current .music-remove{grid-column:1/-1;width:100%}.music-search-row .primary{padding:0 10px}}
 
 .forgot-link{justify-self:center;border:0;background:transparent;color:#dcb5ff;font-family:inherit;font-size:.78rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 8px}.forgot-link:hover{color:#fff}#reset-request-form h2,#reset-confirm-form h2{margin:0;font-size:1.05rem}#reset-confirm-form input[name=code]{text-align:center;font-size:1.25rem;letter-spacing:.35em;font-weight:800}
+
+/* Alteração de e-mail da conta. */
+.email-editor{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.13);display:grid;gap:12px}
+.email-editor h3{font-size:.95rem;margin:0}
+.email-editor .form-view{gap:12px}
+.email-editor .primary{margin:0}
+.email-editor .help{overflow-wrap:anywhere}
+.email-editor .help.success{color:#9ce9bd}
+.email-editor .help.error{color:#ffb0bd}
