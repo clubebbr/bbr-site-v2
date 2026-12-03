@@ -141,17 +141,16 @@
     try {
       const player = await getJson(API + '/players/' + encodeURIComponent(tag));
       const isBinhoProfile = cleanTag(player.tag || tag) === '2JU9CUC';
-      const binhoCustom = byId('profile-binho-custom');
-      if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
       result.style.removeProperty('--profile-cover-image');
-      result.classList.toggle('profile-has-cover', isBinhoProfile);
+      result.style.removeProperty('--profile-cover-position');
+      result.classList.remove('profile-has-cover');
       // Busca uma capa pública opcional para qualquer membro que tenha conta BBR.
       fetch('/api/contas/cover?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
         .then(response => {
           if (!response.ok) return;
           const coverPosition = response.headers.get('X-BBR-Cover-Position');
-          if (coverPosition !== null) result.style.setProperty('--profile-cover-position', 'center ' + coverPosition + '%');
           if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
+          if (coverPosition !== null) result.style.setProperty('--profile-cover-position', 'center ' + coverPosition + '%');
           result.style.setProperty('--profile-cover-image', 'url("/api/contas/cover?tag=' + encodeURIComponent(tag) + '&v=' + Date.now() + '")');
           result.classList.add('profile-has-cover');
         }).catch(() => {});
