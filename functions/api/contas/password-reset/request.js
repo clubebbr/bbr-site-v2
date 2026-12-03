@@ -1,4 +1,4 @@
-import {json,normEmail,digest,randomToken} from './_utils.js';
+import {json,normEmail,digest} from './_utils.js';
 
 const genericMessage='Se esse e-mail estiver cadastrado, enviaremos um código de recuperação.';
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
@@ -9,7 +9,7 @@ export async function onRequestPost({request,env}){
   if(!env.RESEND_API_KEY)return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const email=normEmail(body.email);
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
+  if(!/^\S+@\S+\.\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
 
   try{
     const emailHash=await digest(email+'|bbr-password-reset');
