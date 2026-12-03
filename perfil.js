@@ -62,11 +62,9 @@
       clearTimeout(timeout);
     }
   }
-  let pendingMusicGestureCleanup = null;
   async function loadProfileMusic(tag) {
     const container=byId('profile-binho-music');
     const audio=byId('profile-binho-audio');
-    if (pendingMusicGestureCleanup) pendingMusicGestureCleanup();
     if(container)container.hidden=true;
     if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
     try{
@@ -86,37 +84,15 @@
       audio.load();
       byId('profile-binho-store-link')?.remove();
       container.hidden=false;
-
-      const status=byId('profile-binho-status');
-      const clearPendingGesture=()=>{
-        document.removeEventListener('pointerdown',onFirstInteraction,true);
-        document.removeEventListener('keydown',onFirstInteraction,true);
-        pendingMusicGestureCleanup=null;
-      };
-      const onFirstInteraction=event=>{
-        // O próprio botão de play já possui seu controle manual.
-        if(event.target?.closest?.('#profile-binho-play'))return;
-        clearPendingGesture();
-        // Chamada diretamente no gesto do usuário para atender às regras do navegador.
-        audio.play().then(()=>{
-          if(status)status.textContent='';
-        }).catch(()=>{
-          if(status)status.textContent='Toque em reproduzir para ouvir a música';
-        });
-      };
-      pendingMusicGestureCleanup=clearPendingGesture;
-
-      // Primeira tentativa: reprodução automática ao abrir o perfil.
+      // Tenta iniciar a prévia automaticamente ao abrir o perfil.
+      // O navegador ainda pode bloquear áudio sem interação; nesse caso, o botão manual continua disponível.
       try {
         await audio.play();
-        clearPendingGesture();
+        const status=byId('profile-binho-status');
         if(status)status.textContent='';
       } catch (_) {
-        // Se o navegador bloquear autoplay com som, tenta novamente no primeiro toque/clique
-        // em qualquer outra área da página, sem exigir o botão de play.
-        if(status)status.textContent='A música começará no primeiro toque na página';
-        document.addEventListener('pointerdown',onFirstInteraction,true);
-        document.addEventListener('keydown',onFirstInteraction,true);
+        const status=byId('profile-binho-status');
+        if(status)status.textContent='Toque em reproduzir para ouvir a música';
       }
     }catch(error){console.warn('[BBR profile music]',error);}
   }
