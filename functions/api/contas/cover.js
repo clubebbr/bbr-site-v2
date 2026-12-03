@@ -1,6 +1,6 @@
-import {json,currentUser,randomToken} from './_utils.js';
+import {json,currentUser} from './_utils.js';
 
-const MAX_BYTES=5*1024*1024;
+const MAX_BYTES=2*1024*1024;
 const allowed=new Map([['image/jpeg','jpg'],['image/png','png'],['image/webp','webp']]);
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
 async function imageType(bytes){
@@ -23,23 +23,45 @@ export async function onRequestGet({request,env}){
 }
 export async function onRequestPost({request,env}){
   if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
-  if(!env.BBR_ACCOUNTS_DB||!env.BBR_PROFILE_COVERS)return json(503,{error:'Armazenamento de capas ainda não configurado no Preview.'});
+  if(!env.BBR_ACCOUNTS_DB||!env.BBR_PROFILE_COVERS)return json(503,{error:'Armazenamento de capas ainda não configurado.'});
   const user=await currentUser(request,env);
   if(!user)return json(401,{error:'Entre na sua conta para alterar a capa.'});
   if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
   let form;try{form=await request.formData()}catch{return json(400,{error:'Envio de imagem inválido.'})}
   const file=form.get('cover');
   if(!(file instanceof File)||!file.size)return json(400,{error:'Selecione uma imagem.'});
-  if(file.size>MAX_BYTES)return json(413,{error:'A imagem deve ter no máximo 5 MB.'});
+  if(file.size>MAX_BYTES)return json(413,{error:'A imagem otimizada deve ter no máximo 2 MB.'});
   const bytes=new Uint8Array(await file.arrayBuffer());
   const type=await imageType(bytes);
   if(!type||file.type!==type)return json(415,{error:'Formato inválido. Use uma imagem JPG, PNG ou WebP.'});
-  const ext=allowed.get(type),key='accounts/'+user.id+'/cover-'+randomToken(12)+'.'+ext;
+  const stableKey='accounts/'+user.id+'/cover';
+  let previous=null,previousObject=null,previousBytes=null;
   try{
-    const previous=await env.BBR_ACCOUNTS_DB.prepare('SELECT cover_key FROM accounts WHERE id=?').bind(user.id).first();
-    await env.BBR_PROFILE_COVERS.put(key,bytes,{httpMetadata:{contentType:type,cacheControl:'public, max-age=300'}});
-    await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=? WHERE id=?').bind(key,user.id).run();
-    if(previous?.cover_key)await env.BBR_PROFILE_COVERS.delete(previous.cover_key);
+    previous=await env.BBR_ACCOUNTS_DB.prepare('SELECT cover_key FROM accounts WHERE id=?').bind(user.id).first();
+    if(previous?.cover_key){
+      previousObject=await env.BBR_PROFILE_COVERS.get(previous.cover_key);
+      if(previousObject)previousBytes=new Uint8Array(await previousObject.arrayBuffer());
+    }
+    await env.BBR_PROFILE_COVERS.put(stableKey,bytes,{httpMetadata:{contentType:type,cacheControl:'public, max-age=300'}});
+    if(previous?.cover_key&&previous.cover_key!==stableKey){
+      try{
+        await env.BBR_PROFILE_COVERS.delete(previous.cover_key);
+      }catch(deleteError){
+        if(previousObject&&previousBytes)await env.BBR_PROFILE_COVERS.put(stableKey,previousBytes,{httpMetadata:previousObject.httpMetadata||{}});
+        else await env.BBR_PROFILE_COVERS.delete(stableKey);
+        throw deleteError;
+      }
+    }
+    try{
+      await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=? WHERE id=?').bind(stableKey,user.id).run();
+    }catch(databaseError){
+      if(previous?.cover_key&&previousBytes)await env.BBR_PROFILE_COVERS.put(previous.cover_key,previousBytes,{httpMetadata:previousObject?.httpMetadata||{}});
+      await env.BBR_PROFILE_COVERS.delete(stableKey);
+      throw databaseError;
+    }
     return json(200,{ok:true});
-  }catch(error){await env.BBR_PROFILE_COVERS.delete(key).catch(()=>{});console.error('[BBR cover] POST:',error);return json(503,{error:'Não foi possível salvar a capa. Tente novamente.'})}
+  }catch(error){
+    console.error('[BBR cover] POST:',error);
+    return json(503,{error:'Não foi possível substituir a capa com segurança. A capa anterior foi preservada; tente novamente.'});
+  }
 }
