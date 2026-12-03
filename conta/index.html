@@ -40,6 +40,21 @@
   <button class="primary" id="cover-save" type="button" disabled>Salvar capa</button>
   <p class="help" id="cover-message" role="status"></p>
 </section>
+<section class="music-editor" id="music-editor" hidden>
+  <h3>Música do perfil</h3>
+  <p class="help">Pesquise pelo nome da música ou artista, ouça a prévia e escolha uma faixa para aparecer no seu perfil público. Cada perfil pode ter uma música.</p>
+  <form id="music-search-form" class="music-search-row">
+    <input id="music-search-query" type="search" placeholder="Nome da música ou artista..." maxlength="100" autocomplete="off" required>
+    <button class="primary" id="music-search-button" type="submit">Pesquisar</button>
+  </form>
+  <p class="music-message" id="music-message" role="status" aria-live="polite" hidden></p>
+  <div class="music-current" id="music-current" hidden>
+    <img id="music-current-art" alt="">
+    <div><strong id="music-current-title"></strong><span id="music-current-artist"></span><small>Música selecionada para seu perfil</small></div>
+    <button class="music-remove" id="music-remove" type="button">Remover</button>
+  </div>
+  <div class="music-results" id="music-results" aria-live="polite"></div>
+</section>
 <button class="secondary" id="logout" type="button">Sair da conta</button>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
