@@ -121,9 +121,9 @@ musicSearchForm.addEventListener('submit',async event=>{
       artist.textContent=track.artist+(track.explicit?' • Conteúdo explícito':'');
       info.append(title,artist);
       const attribution=document.createElement('small');
-      attribution.textContent='Prévia de 30 segundos fornecida pela iTunes · ';
+      attribution.textContent='Prévia de 30 segundos fornecida pelo Deezer · ';
       const storeLink=document.createElement('a');
-      storeLink.href=track.trackUrl;storeLink.target='_blank';storeLink.rel='noopener noreferrer';storeLink.textContent='Ver na Apple Music';
+      storeLink.href=track.trackUrl;storeLink.target='_blank';storeLink.rel='noopener noreferrer';storeLink.textContent='Ver no Deezer';
       attribution.append(storeLink);info.append(attribution);
       const actions=document.createElement('div');
       actions.className='music-result-actions';
