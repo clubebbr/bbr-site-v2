@@ -7,7 +7,7 @@
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
     <link rel="stylesheet" href="style.css?v=profile-menu-direita-20261201">
-    <link rel="stylesheet" href="perfil.css?v=player-compact-20261201">
+    <link rel="stylesheet" href="perfil.css?v=music-profile-preview-20261202">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -178,21 +178,21 @@
         <section id="profile-binho-custom" class="profile-binho-custom" hidden aria-label="Personalização do perfil Binho">
             <div class="profile-binho-cover" role="img" aria-label="Capa personalizada do perfil Binho"></div>
         </section>
-            <div class="profile-binho-music" id="profile-binho-music" hidden>
+        <div class="profile-binho-music" id="profile-binho-music" hidden>
             <div class="profile-binho-player">
-                <div class="profile-binho-disc" aria-hidden="true"><span>♪</span></div>
+                <div class="profile-binho-disc" aria-hidden="true"><img id="profile-binho-art" alt=""></div>
                 <div class="profile-binho-track">
+                    <strong id="profile-binho-title">Música do perfil</strong>
+                    <span id="profile-binho-artist"></span>
                     <div class="profile-binho-progress-row">
                         <span id="profile-binho-current">0:00</span>
-                        <input id="profile-binho-progress" class="profile-binho-progress" type="range" min="0" max="100" value="0" aria-label="Progresso da música">
-                        <span id="profile-binho-duration">0:00</span>
+                        <input id="profile-binho-progress" class="profile-binho-progress" type="range" min="0" max="30" value="0" aria-label="Progresso da prévia">
+                        <span id="profile-binho-duration">0:30</span>
                     </div>
                 </div>
                 <button class="profile-binho-play" id="profile-binho-play" type="button" aria-label="Reproduzir música" title="Reproduzir">▶</button>
             </div>
-            <audio id="profile-binho-audio" preload="metadata">
-                <source src="https://raw.githubusercontent.com/clubebbr/bbr-site-v2/main/imagens/player-perfil-binho.mp3.mp3" type="audio/mpeg">
-            </audio>
+            <audio id="profile-binho-audio" preload="none"></audio>
         </div>
         <div class="profile-panel profile-identity-panel">
             <div class="profile-identity">
@@ -255,7 +255,7 @@
     </main>
 
     <script src="script.js?v=profile-menu-direita-20261201"></script>
-    <script src="perfil.js?v=player-compact-20261201"></script>
+    <script src="perfil.js?v=music-profile-preview-20261202"></script>
     <!-- Modal de Membros do Clube -->
 <div id="club-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: #1e1e2e; padding: 24px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; color: white; position: relative;">

@@ -384,3 +384,11 @@
     #perfil .profile-binho-progress-row span { font-size: .52rem; }
     #perfil .profile-binho-progress { height: 2px; }
 }
+
+
+/* Identificação da faixa escolhida pelo próprio membro. */
+#perfil .profile-binho-disc{overflow:hidden}
+#perfil .profile-binho-disc img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#perfil .profile-binho-track{gap:2px;justify-content:center}
+#perfil .profile-binho-track strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#perfil .profile-binho-track>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

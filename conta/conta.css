@@ -2,3 +2,38 @@
 .account-item .permission-state{margin:10px 0 2px;color:#d9c1ed;font-size:.75rem;font-weight:700;letter-spacing:.04em}.account-item button{border-radius:8px;padding:8px 12px;font-size:.75rem;font-weight:700;cursor:pointer}.account-item .permission-on{border:1px solid rgba(255,120,140,.35);background:rgba(151,35,58,.12);color:#ffb0bd}.account-item .permission-off{border:1px solid rgba(94,222,158,.35);background:rgba(35,151,92,.12);color:#a9f0ca}.account-item button:disabled{opacity:.55;cursor:wait}
 
 .cover-editor{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.13);display:grid;gap:10px}.cover-editor[hidden]{display:none}.cover-editor h3{font-size:.95rem;margin:0}.cover-file-label{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:rgba(157,78,221,.18);color:#f2e5ff;font-size:.82rem;font-weight:700;cursor:pointer}.cover-editor input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.cover-preview{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.cover-editor .primary{margin:0}.cover-editor .help{min-height:1em}
+
+
+/* Pesquisa e seleção de música do perfil (Preview). */
+.music-editor{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.13);display:grid;gap:12px}
+.music-editor[hidden]{display:none}
+.music-editor h3{font-size:.95rem;margin:0}
+.music-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.music-search-row input{min-width:0;width:100%;height:44px;border:1px solid rgba(208,172,239,.22);border-radius:9px;padding:0 12px;background:rgba(8,4,17,.38);color:#fff;font:inherit;font-size:.84rem;outline:none}
+.music-search-row input:focus{border-color:#c28af0;box-shadow:0 0 0 3px rgba(151,80,205,.16)}
+.music-search-row .primary{width:auto;min-height:44px;margin:0;padding:0 15px;font-size:.8rem}
+.music-message{margin:0;color:#dcb5ff;font-size:.78rem;line-height:1.5}
+.music-results{display:grid;gap:8px;max-height:390px;overflow:auto}
+.music-result,.music-current{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.16);min-width:0}
+.music-result img,.music-current img{width:48px;height:48px;object-fit:cover;border-radius:7px;background:rgba(255,255,255,.06)}
+.music-result-info,.music-current>div{min-width:0;display:grid;gap:3px}
+.music-result-info strong,.music-current strong{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-result-info span,.music-current span{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-current small{font-size:.65rem;color:#b9a8ca}
+.music-result-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.music-result-actions button,.music-remove{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:rgba(157,78,221,.16);color:#f2e5ff;font:inherit;font-size:.68rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.music-result-actions button:disabled,.music-remove:disabled{opacity:.55;cursor:wait}
+.music-result-actions .music-select{background:linear-gradient(110deg,#8d3dca,#64259d);border-color:transparent}
+.music-remove{border-color:rgba(255,120,140,.3);background:rgba(151,35,58,.12);color:#ffb0bd}
+@media(max-width:520px){.music-editor{padding:12px}.music-result,.music-current{grid-template-columns:42px minmax(0,1fr);gap:8px}.music-result img,.music-current img{width:42px;height:42px}.music-result-actions{grid-column:1/-1;justify-content:flex-start}.music-current .music-remove{grid-column:1/-1;width:100%}.music-search-row .primary{padding:0 10px}}
+
+.forgot-link{justify-self:center;border:0;background:transparent;color:#dcb5ff;font-family:inherit;font-size:.78rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 8px}.forgot-link:hover{color:#fff}#reset-request-form h2,#reset-confirm-form h2{margin:0;font-size:1.05rem}#reset-confirm-form input[name=code]{text-align:center;font-size:1.25rem;letter-spacing:.35em;font-weight:800}
+
+/* Alteração de e-mail da conta. */
+.email-editor{margin:20px 0;padding:16px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.13);display:grid;gap:12px}
+.email-editor h3{font-size:.95rem;margin:0}
+.email-editor .form-view{gap:12px}
+.email-editor .primary{margin:0}
+.email-editor .help{overflow-wrap:anywhere}
+.email-editor .help.success{color:#9ce9bd}
+.email-editor .help.error{color:#ffb0bd}

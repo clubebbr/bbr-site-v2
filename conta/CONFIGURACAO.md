@@ -24,3 +24,11 @@ O preview visual pode ser carregado sem banco, mas o cadastro/login real exige c
 3. No D1 `bbr-contas-preview`, executar uma única vez o arquivo `conta/migrations/002_profile_cover.sql`.
 4. A rota `/api/contas/cover` permite upload somente com sessão válida e `can_customize_profile=1`. Aceita JPG, PNG e WebP de até 5 MB, valida a assinatura do arquivo e grava a imagem no R2. A capa pública é exibida no perfil do jogador pela tag.
 5. Depois de configurar o binding e aplicar a migration, testar primeiro com a conta de Preview autorizada. Não configurar o binding nem executar a migration no banco/ambiente Production antes de aprovação.
+
+
+## Música do perfil (Preview)
+- A página da conta permite pesquisar faixas no catálogo público do Deezer e ouvir a prévia disponibilizada pelo próprio serviço.
+- O membro com permissão de personalização pode salvar uma faixa por conta ou removê-la.
+- O banco guarda somente o ID da faixa e seus metadados; a URL assinada da prévia é consultada novamente ao abrir o perfil, pois expira.
+- A tabela `account_profile_music` é criada automaticamente pela Function na primeira consulta. Também existe a migration opcional `003_profile_music.sql` para criação manual antecipada.
+- A integração está limitada à prévia de 30 segundos. Os Termos do Deezer para Desenvolvedores exigem aprovação do aplicativo antes de disponibilizar uma aplicação online; manter esta integração apenas no Preview até obter essa aprovação.
