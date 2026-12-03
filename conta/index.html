@@ -73,6 +73,21 @@
   </div>
   <div class="music-results" id="music-results" aria-live="polite"></div>
 </section>
+<section class="email-editor" id="email-editor">
+  <h3>Alterar e-mail da conta</h3>
+  <p class="help">Seu e-mail atual é <strong id="current-account-email"></strong>. Informe um novo endereço e confirme o código enviado para ele.</p>
+  <form id="email-change-request-form" class="form-view">
+    <label>Novo e-mail<input name="email" type="email" autocomplete="email" placeholder="seunovoemail@exemplo.com" required maxlength="190"></label>
+    <button class="primary" type="submit">Enviar código de confirmação</button>
+  </form>
+  <form id="email-change-confirm-form" class="form-view" hidden>
+    <p class="help" id="email-change-destination"></p>
+    <label>Código de 6 dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></label>
+    <button class="primary" type="submit">Confirmar novo e-mail</button>
+    <button class="forgot-link" id="email-change-cancel" type="button">Cancelar</button>
+  </form>
+  <p class="help" id="email-change-message" role="status" aria-live="polite"></p>
+</section>
 <button class="secondary" id="logout" type="button">Sair da conta</button>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
