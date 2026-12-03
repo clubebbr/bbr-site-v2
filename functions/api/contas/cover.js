@@ -18,7 +18,7 @@ export async function onRequestGet({request,env}){
     if(!row?.cover_key)return new Response('Not found',{status:404});
     const object=await env.BBR_PROFILE_COVERS.get(row.cover_key);
     if(!object)return new Response('Not found',{status:404});
-    return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Content-Disposition':'inline'}});
+    return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Content-Disposition':'inline','X-BBR-Cover-Position':String(row.cover_position??50),'Access-Control-Expose-Headers':'X-BBR-Cover-Position'}});
   }catch(error){console.error('[BBR cover] GET:',error);return new Response('Unavailable',{status:503})}
 }
 export async function onRequestPost({request,env}){
@@ -34,6 +34,7 @@ export async function onRequestPost({request,env}){
   const bytes=new Uint8Array(await file.arrayBuffer());
   const type=await imageType(bytes);
   if(!type||file.type!==type)return json(415,{error:'Formato inválido. Use uma imagem JPG, PNG ou WebP.'});
+  const position=Math.max(0,Math.min(100,Number(form.get('position')??50)||0));
   const stableKey='accounts/'+user.id+'/cover';
   let previous=null,previousObject=null,previousBytes=null;
   try{
@@ -52,7 +53,7 @@ export async function onRequestPost({request,env}){
       }
     }
     try{
-      await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=? WHERE id=?').bind(stableKey,user.id).run();
+      await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=?,cover_position=? WHERE id=?').bind(stableKey,position,user.id).run();
     }catch(databaseError){
       if(previous?.cover_key&&previousBytes){
         await env.BBR_PROFILE_COVERS.put(previous.cover_key,previousBytes,{httpMetadata:previousObject?.httpMetadata||{}});
@@ -67,4 +68,19 @@ export async function onRequestPost({request,env}){
     console.error('[BBR cover] POST:',error);
     return json(503,{error:'Não foi possível substituir a capa com segurança. A capa anterior foi preservada; tente novamente.'});
   }
+}
+
+export async function onRequestDelete({request,env}){
+  if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
+  if(!env.BBR_ACCOUNTS_DB||!env.BBR_PROFILE_COVERS)return json(503,{error:'Armazenamento de capas ainda não configurado.'});
+  const user=await currentUser(request,env);
+  if(!user)return json(401,{error:'Entre na sua conta para excluir a capa.'});
+  if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
+  try{
+    const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT cover_key FROM accounts WHERE id=?').bind(user.id).first();
+    if(!row?.cover_key)return json(404,{error:'Esta conta não possui uma capa salva.'});
+    await env.BBR_PROFILE_COVERS.delete(row.cover_key);
+    await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=NULL,cover_position=50 WHERE id=?').bind(user.id).run();
+    return json(200,{ok:true});
+  }catch(error){console.error('[BBR cover] DELETE:',error);return json(503,{error:'Não foi possível excluir a capa. Tente novamente.'})}
 }
