@@ -81,6 +81,17 @@
       else if(art){art.hidden=true;art.removeAttribute('src');}
       audio.src=music.previewUrl;
       audio.load();
+      let storeLink=byId('profile-binho-store-link');
+      if(!storeLink){
+        storeLink=document.createElement('a');
+        storeLink.id='profile-binho-store-link';
+        storeLink.className='profile-binho-store-link';
+        storeLink.target='_blank';
+        storeLink.rel='noopener noreferrer';
+        container.append(storeLink);
+      }
+      storeLink.href=music.trackUrl||'https://music.apple.com/';
+      storeLink.textContent='Prévia de 30 segundos fornecida pela iTunes · Ver na Apple Music';
       container.hidden=false;
     }catch(error){console.warn('[BBR profile music]',error);}
   }
@@ -330,6 +341,7 @@
         if (durationTime) durationTime.textContent = clock(audio.duration);
       });
       audio.addEventListener('timeupdate', () => {
+        if(audio.currentTime>=30){audio.pause();audio.currentTime=0;}
         progress.value = String(audio.currentTime || 0);
         if (currentTime) currentTime.textContent = clock(audio.currentTime);
       });
