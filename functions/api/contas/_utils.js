@@ -1,0 +1,12 @@
+export const json=(status,data,extra={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'same-origin',...extra}});
+export const clean=v=>typeof v==='string'?v.trim():'';
+export const normEmail=v=>clean(v).toLowerCase();
+export const normTag=v=>clean(v).replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+export async function digest(v){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+export function randomToken(bytes=32){const a=crypto.getRandomValues(new Uint8Array(bytes));return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+export async function passwordHash(password,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+export function cookieToken(request){const c=request.headers.get('Cookie')||'';const m=c.match(/(?:^|;\s*)bbr_account_session=([A-Za-z0-9_-]+)/);return m?.[1]||''}
+export const sessionCookie=token=>`bbr_account_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
+export const clearCookie='bbr_account_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
+export async function currentUser(request,env){if(!env.BBR_ACCOUNTS_DB)return null;const token=cookieToken(request);if(!token)return null;const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT a.id,a.email,a.player_name,a.player_tag,a.status,a.can_customize_profile FROM account_sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.status=? LIMIT 1').bind(await digest(token),new Date().toISOString(),'active').first();return row||null}
+export async function adminOK(request,env){const expected=env.BBR_ACCOUNTS_ADMIN_KEY||'',got=request.headers.get('X-BBR-Accounts-Admin-Key')||'';if(expected.length<24||!got||got.length>512)return false;const a=await digest(expected+'|bbr-admin'),b=await digest(got+'|bbr-admin');let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}

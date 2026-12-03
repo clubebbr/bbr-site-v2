@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Conta BBR | Acesso exclusivo</title>
+<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="/imagens/logobbrbranco.png" alt="BBR"><span>BBR <small>ÁREA DE MEMBROS</small></span></a><a class="back" href="/">Voltar ao site ↗</a></header>
+<main class="wrap">
+<section class="intro"><span class="eyebrow">ACESSO PRIVADO</span><h1>Sua conta <em>BBR</em></h1><p>Um espaço exclusivo para membros convidados da comunidade.</p></section>
+<section class="auth-card" id="auth-card">
+<div class="tabs" role="tablist"><button class="tab active" data-view="login" type="button">Entrar</button><button class="tab" data-view="register" type="button">Criar conta</button></div>
+<div id="notice" class="notice" role="status" hidden></div>
+<form id="login-form" class="form-view">
+<label>E-mail<input name="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com" required maxlength="190"></label>
+<label>Senha<input name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required minlength="10"></label>
+<button class="primary" type="submit">Entrar na minha conta</button>
+<p class="help">O acesso é privado. É necessário ter recebido um convite de um administrador da BBR.</p>
+</form>
+<form id="register-form" class="form-view" hidden>
+<label>Código do convite<input name="invite" autocomplete="one-time-code" placeholder="Cole o código recebido" required maxlength="100"></label>
+<label>E-mail autorizado<input name="email" type="email" autocomplete="email" placeholder="O e-mail informado no convite" required maxlength="190"></label>
+<label>Criar senha<input name="password" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres" required minlength="10"></label>
+<label>Confirmar senha<input name="confirm" type="password" autocomplete="new-password" placeholder="Digite a senha novamente" required minlength="10"></label>
+<button class="primary" type="submit">Criar minha conta</button>
+<p class="help">O cadastro só será aceito com um convite válido, ainda não utilizado e emitido para este e-mail.</p>
+</form>
+</section>
+<section class="account-card" id="account-card" hidden>
+<div class="account-head"><div class="avatar">BBR</div><div><span class="eyebrow">CONTA CONECTADA</span><h2 id="account-email"></h2><p id="account-player"></p></div></div>
+<div class="account-status"><span class="dot"></span> Conta ativa <span class="tag" id="account-tag"></span></div>
+<p class="help" id="account-permission"></p>
+<section class="cover-editor" id="cover-editor" hidden>
+  <h3>Personalizar capa do perfil</h3>
+  <p class="help">Escolha uma imagem JPG, PNG ou WebP de até 5 MB. A capa ficará visível no perfil público do jogador.</p>
+  <label class="cover-file-label" for="cover-file">Escolher imagem</label>
+  <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp">
+  <img id="cover-preview" class="cover-preview" alt="Prévia da nova capa" hidden>
+  <button class="primary" id="cover-save" type="button" disabled>Salvar capa</button>
+  <p class="help" id="cover-message" role="status"></p>
+</section>
+<button class="secondary" id="logout" type="button">Sair da conta</button>
+</section>
+<footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
+</main>
+<script src="/conta/conta.js?v=2"></script>
+</body></html>

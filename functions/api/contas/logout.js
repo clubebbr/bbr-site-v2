@@ -1,0 +1,1 @@
+import {json,cookieToken,digest,clearCookie} from './_utils.js';export async function onRequestPost({request,env}){if(env.BBR_ACCOUNTS_DB){const token=cookieToken(request);if(token)try{await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_sessions WHERE token_hash=?').bind(await digest(token)).run()}catch{}}return json(200,{ok:true},{'set-cookie':clearCookie})}
