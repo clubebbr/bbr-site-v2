@@ -91,13 +91,13 @@ export async function onRequestGet({request,env}) {
 export async function onRequestPost({request,env}) {
   if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
   if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Sistema de contas ainda não configurado.'});
-  const user=await currentUser(request,env);
-  if(!user)return json(401,{error:'Entre na sua conta para escolher uma música.'});
-  if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
-  let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
-  const trackId=clean(String(body.trackId||''));
-  if(!/^\d{1,20}$/.test(trackId))return json(400,{error:'Selecione uma música válida.'});
   try {
+    const user=await currentUser(request,env);
+    if(!user)return json(401,{error:'Entre na sua conta para escolher uma música.'});
+    if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
+    let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
+    const trackId=clean(String(body.trackId||''));
+    if(!/^\d{1,20}$/.test(trackId))return json(400,{error:'Selecione uma música válida.'});
     const track=await deezerTrack(trackId);
     await ensureMusicTable(env.BBR_ACCOUNTS_DB);
     await env.BBR_ACCOUNTS_DB.prepare(`INSERT INTO account_profile_music
