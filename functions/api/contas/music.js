@@ -17,9 +17,10 @@ async function ensureMusicTable(db) {
     track_url TEXT,
     preview_url TEXT,
     provider TEXT NOT NULL DEFAULT 'deezer',
+    created_at TEXT NOT NULL DEFAULT '',
     updated_at TEXT NOT NULL
   )`).run();
-  for(const [column,definition] of [['preview_url','TEXT'],['provider',"TEXT NOT NULL DEFAULT 'deezer'"]]){
+  for(const [column,definition] of [['preview_url','TEXT'],['provider',"TEXT NOT NULL DEFAULT 'deezer'"],['created_at',"TEXT NOT NULL DEFAULT ''"]]){
     try { await db.prepare('ALTER TABLE account_profile_music ADD COLUMN '+column+' '+definition).run(); }
     catch(error) { if(!/duplicate column name/i.test(String(error?.message||error)))throw error; }
   }
@@ -101,13 +102,13 @@ export async function onRequestPost({request,env}) {
     const track=await deezerTrack(trackId);
     await ensureMusicTable(env.BBR_ACCOUNTS_DB);
     await env.BBR_ACCOUNTS_DB.prepare(`INSERT INTO account_profile_music
-      (account_id,track_id,title,artist,artwork_url,track_url,preview_url,provider,updated_at)
-      VALUES (?,?,?,?,?,?,?,'deezer',?)
+      (account_id,track_id,title,artist,artwork_url,track_url,preview_url,provider,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,'deezer',?,?)
       ON CONFLICT(account_id) DO UPDATE SET
       track_id=excluded.track_id,title=excluded.title,artist=excluded.artist,
       artwork_url=excluded.artwork_url,track_url=excluded.track_url,
       preview_url=excluded.preview_url,provider='deezer',updated_at=excluded.updated_at`)
-      .bind(user.id,track.trackId,track.title,track.artist,track.artworkUrl,track.trackUrl,track.previewUrl,new Date().toISOString()).run();
+      .bind(user.id,track.trackId,track.title,track.artist,track.artworkUrl,track.trackUrl,track.previewUrl,new Date().toISOString(),new Date().toISOString()).run();
     return json(200,{ok:true,music:track});
   } catch(error) {
     console.error('[BBR music] POST:',error);
