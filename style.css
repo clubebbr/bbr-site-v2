@@ -1679,3 +1679,14 @@ body.profile-player-route .header {
 @media(max-width:768px){.header{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:10px;padding:10px 14px}.nav-account-avatar{order:2;margin-left:auto;width:38px;height:38px;flex-basis:38px}.profile-mobile-menu-toggle{order:3}.logo-container{min-width:0}.nav-tabs{width:min(310px,86vw)}}
 
 .nav-account-avatar svg{width:23px;height:23px;display:block}
+
+
+/* Alinha o avatar da conta imediatamente ao lado do botão do menu no celular. */
+@media (max-width: 768px) {
+    .header > .profile-mobile-menu-toggle {
+        margin-left: 0 !important;
+    }
+    .header > .nav-account-avatar {
+        margin-left: auto;
+    }
+}
