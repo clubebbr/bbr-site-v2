@@ -14,7 +14,7 @@ export async function onRequestGet({request,env}){
   const tag=(new URL(request.url).searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!tag)return new Response('Not found',{status:404});
   try{
-    const row=await env.BBR_ACCOUNTS_DB.prepare("SELECT cover_key FROM accounts WHERE player_tag=? AND status='active' LIMIT 1").bind(tag).first();
+    const row=await env.BBR_ACCOUNTS_DB.prepare("SELECT cover_key,cover_position FROM accounts WHERE player_tag=? AND status='active' LIMIT 1").bind(tag).first();
     if(!row?.cover_key)return new Response('Not found',{status:404});
     const object=await env.BBR_PROFILE_COVERS.get(row.cover_key);
     if(!object)return new Response('Not found',{status:404});
