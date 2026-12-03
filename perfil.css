@@ -392,3 +392,18 @@
 #perfil .profile-binho-track{gap:2px;justify-content:center}
 #perfil .profile-binho-track strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #perfil .profile-binho-track>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* No celular, o player ocupa seu próprio espaço e não cobre foto ou identificação. */
+@media (max-width: 768px) {
+    #perfil .profile-binho-music {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        width: min(100%, 355px);
+        margin: 0 auto 12px;
+        box-sizing: border-box;
+    }
+}
