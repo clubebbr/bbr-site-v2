@@ -21,7 +21,7 @@ export async function onRequestPost({request,env}){
   if(!user)return json(401,{error:'Sua sessão expirou. Entre novamente.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const code=typeof body.code==='string'?body.code.trim():'';
-  if(!/^\\d{6}$/.test(code))return json(400,{error:'Informe o código de 6 dígitos.'});
+  if(!/^\d{6}$/.test(code))return json(400,{error:'Informe o código de 6 dígitos.'});
   try{
     await ensureTable(env.BBR_ACCOUNTS_DB);
     const pending=await env.BBR_ACCOUNTS_DB.prepare('SELECT new_email,code_hash,expires_at,attempts FROM account_email_changes WHERE account_id=? LIMIT 1').bind(user.id).first();
