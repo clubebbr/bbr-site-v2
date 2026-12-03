@@ -80,9 +80,20 @@
       if(music.artworkUrl)setImage('profile-binho-art',music.artworkUrl);
       else if(art){art.hidden=true;art.removeAttribute('src');}
       audio.src=music.previewUrl;
+      audio.autoplay=true;
       audio.load();
       byId('profile-binho-store-link')?.remove();
       container.hidden=false;
+      // Tenta iniciar a prévia automaticamente ao abrir o perfil.
+      // O navegador ainda pode bloquear áudio sem interação; nesse caso, o botão manual continua disponível.
+      try {
+        await audio.play();
+        const status=byId('profile-binho-status');
+        if(status)status.textContent='';
+      } catch (_) {
+        const status=byId('profile-binho-status');
+        if(status)status.textContent='Toque em reproduzir para ouvir a música';
+      }
     }catch(error){console.warn('[BBR profile music]',error);}
   }
   async function lookup(event) {
