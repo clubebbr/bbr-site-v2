@@ -328,13 +328,13 @@
         } else audio.pause();
       });
       audio.addEventListener('play', () => {
-        playButton.textContent = 'Ⅱ';
+        playButton.classList.add('is-playing');
         playButton.setAttribute('aria-label', 'Pausar música');
         playButton.title = 'Pausar';
         disc?.classList.add('is-playing');
       });
       audio.addEventListener('pause', () => {
-        playButton.textContent = '▶';
+        playButton.classList.remove('is-playing');
         playButton.setAttribute('aria-label', 'Reproduzir música');
         playButton.title = 'Reproduzir';
         disc?.classList.remove('is-playing');
