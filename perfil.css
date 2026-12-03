@@ -427,3 +427,22 @@
         padding-top: 68px;
     }
 }
+
+
+/* Ícones vetoriais do player: aparência consistente em iOS, Android e desktop. */
+#perfil .profile-binho-play {
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#perfil .profile-binho-play-icon,
+#perfil .profile-binho-pause-icon {
+    display: block;
+    width: 15px;
+    height: 15px;
+    flex: none;
+}
+#perfil .profile-binho-pause-icon { display: none; }
+#perfil .profile-binho-play.is-playing .profile-binho-play-icon { display: none; }
+#perfil .profile-binho-play.is-playing .profile-binho-pause-icon { display: block; }
