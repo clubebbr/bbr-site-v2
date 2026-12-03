@@ -7,5 +7,6 @@ CREATE TABLE IF NOT EXISTS account_profile_music (
   artist TEXT NOT NULL,
   artwork_url TEXT,
   track_url TEXT,
+  created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
