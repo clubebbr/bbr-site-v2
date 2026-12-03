@@ -56,5 +56,6 @@
 .email-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;color:#f2e5ff;font:inherit;font-size:.9rem;font-weight:700;text-align:left;cursor:pointer}
 .email-toggle span{color:var(--light);font-size:1.2rem}
 #email-change-content{display:grid;gap:12px}
-\n/* Editor de capa com reposicionamento direto por arraste. */
+
+/* Editor de capa com reposicionamento direto por arraste. */
 .cover-preview-frame{width:100%;aspect-ratio:3.2/1;min-height:110px;max-height:190px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25);touch-action:none;cursor:grab;user-select:none}.cover-preview-frame.dragging{cursor:grabbing}.cover-preview-frame .cover-preview{width:100%;height:100%;max-height:none;object-fit:cover;border:0;border-radius:0;pointer-events:none;user-select:none}.cover-drag-hint{margin:-3px 0 0;color:#c1afd1;font-size:.72rem;text-align:center}.cover-feedback{min-height:1em;padding:7px 9px;border-radius:7px;background:rgba(0,0,0,.16)}.cover-feedback.success{color:#9ce9bd}.cover-feedback.error{color:#ffb0bd}
