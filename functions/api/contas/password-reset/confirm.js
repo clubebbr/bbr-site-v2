@@ -9,7 +9,7 @@ export async function onRequestPost({request,env}){
   if(!env.RESEND_API_KEY)return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const email=normEmail(body.email),code=typeof body.code==='string'?body.code.trim():'',password=typeof body.password==='string'?body.password:'';
-  if(!/^\\S+@\\S+\\.\\S+$/.test(email)||email.length>190||!/^\\d{6}$/.test(code))return json(400,{error:'E-mail ou código inválido.'});
+  if(!/^\S+@\S+\.\S+$/.test(email)||email.length>190||!/^\d{6}$/.test(code))return json(400,{error:'E-mail ou código inválido.'});
   if(password.length<10||password.length>200)return json(400,{error:'A nova senha precisa ter entre 10 e 200 caracteres.'});
 
   try{
