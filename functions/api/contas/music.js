@@ -64,7 +64,7 @@ export async function onRequestGet({request,env}) {
     if(url.searchParams.get('mine')==='1') {
       const user=await currentUser(request,env);
       if(!user)return json(401,{error:'Entre na sua conta para consultar sua música.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url FROM account_profile_music WHERE account_id=? AND provider='itunes' LIMIT 1').bind(user.id).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT track_id,title,artist,artwork_url,track_url,preview_url FROM account_profile_music WHERE account_id=? AND provider='itunes' LIMIT 1").bind(user.id).first();
     } else {
       const tag=(url.searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!tag)return json(400,{error:'Informe a tag do jogador.'});
