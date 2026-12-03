@@ -178,21 +178,21 @@
         <section id="profile-binho-custom" class="profile-binho-custom" hidden aria-label="Personalização do perfil Binho">
             <div class="profile-binho-cover" role="img" aria-label="Capa personalizada do perfil Binho"></div>
         </section>
-            <div class="profile-binho-music" id="profile-binho-music" hidden>
+        <div class="profile-binho-music" id="profile-binho-music" hidden>
             <div class="profile-binho-player">
-                <div class="profile-binho-disc" aria-hidden="true"><span>♪</span></div>
+                <div class="profile-binho-disc" aria-hidden="true"><img id="profile-binho-art" alt=""></div>
                 <div class="profile-binho-track">
+                    <strong id="profile-binho-title">Música do perfil</strong>
+                    <span id="profile-binho-artist"></span>
                     <div class="profile-binho-progress-row">
                         <span id="profile-binho-current">0:00</span>
-                        <input id="profile-binho-progress" class="profile-binho-progress" type="range" min="0" max="100" value="0" aria-label="Progresso da música">
-                        <span id="profile-binho-duration">0:00</span>
+                        <input id="profile-binho-progress" class="profile-binho-progress" type="range" min="0" max="30" value="0" aria-label="Progresso da prévia">
+                        <span id="profile-binho-duration">0:30</span>
                     </div>
                 </div>
                 <button class="profile-binho-play" id="profile-binho-play" type="button" aria-label="Reproduzir música" title="Reproduzir">▶</button>
             </div>
-            <audio id="profile-binho-audio" preload="metadata">
-                <source src="https://raw.githubusercontent.com/clubebbr/bbr-site-v2/main/imagens/player-perfil-binho.mp3.mp3" type="audio/mpeg">
-            </audio>
+            <audio id="profile-binho-audio" preload="none"></audio>
         </div>
         <div class="profile-panel profile-identity-panel">
             <div class="profile-identity">
