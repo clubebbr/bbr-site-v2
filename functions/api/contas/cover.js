@@ -47,16 +47,19 @@ export async function onRequestPost({request,env}){
       try{
         await env.BBR_PROFILE_COVERS.delete(previous.cover_key);
       }catch(deleteError){
-        if(previousObject&&previousBytes)await env.BBR_PROFILE_COVERS.put(stableKey,previousBytes,{httpMetadata:previousObject.httpMetadata||{}});
-        else await env.BBR_PROFILE_COVERS.delete(stableKey);
+        await env.BBR_PROFILE_COVERS.delete(stableKey);
         throw deleteError;
       }
     }
     try{
       await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_key=? WHERE id=?').bind(stableKey,user.id).run();
     }catch(databaseError){
-      if(previous?.cover_key&&previousBytes)await env.BBR_PROFILE_COVERS.put(previous.cover_key,previousBytes,{httpMetadata:previousObject?.httpMetadata||{}});
-      await env.BBR_PROFILE_COVERS.delete(stableKey);
+      if(previous?.cover_key&&previousBytes){
+        await env.BBR_PROFILE_COVERS.put(previous.cover_key,previousBytes,{httpMetadata:previousObject?.httpMetadata||{}});
+        if(previous.cover_key!==stableKey)await env.BBR_PROFILE_COVERS.delete(stableKey);
+      }else{
+        await env.BBR_PROFILE_COVERS.delete(stableKey);
+      }
       throw databaseError;
     }
     return json(200,{ok:true});
