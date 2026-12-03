@@ -70,6 +70,7 @@ function initTabs() {
         '/ranking': 'ranking',
         '/ranqueado': 'ranqueada',
         '/clubes': 'clubes',
+        '/buscar': 'perfil',
         '/perfil': 'perfil'
     };
     const pathForTab = {
@@ -77,7 +78,7 @@ function initTabs() {
         ranking: '/membros',
         ranqueada: '/ranqueado',
         clubes: '/clubes',
-        perfil: '/perfil'
+        perfil: '/buscar'
     };
 
     const menuToggle = document.getElementById('profile-mobile-menu-toggle');
