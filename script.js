@@ -133,11 +133,17 @@ function initTabs() {
     }
 
     function activateTab(targetId) {
-        buttons.forEach(button => {
-            button.classList.toggle('active', button.getAttribute('data-tab') === targetId);
-        });
+        const navItems = document.querySelectorAll('.nav-tabs .tab-btn');
+        navItems.forEach(item => item.classList.remove('active'));
+
+        const activeButton = Array.from(buttons).find(button =>
+            button.getAttribute('data-tab') === targetId
+        );
+        if (activeButton) activeButton.classList.add('active');
+
         const homeLink = document.querySelector('.profile-mobile-menu-home');
-        if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
+        if (homeLink && targetId === 'home') homeLink.classList.add('active');
+
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
@@ -170,12 +176,12 @@ function initTabs() {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
             closeProfileMobileMenu();
-            activateTab(targetId);
-            if (targetId === 'perfil') resetProfileSearch();
             const targetPath = pathForTab[targetId] || '/';
             if (window.location.pathname !== targetPath) {
                 window.history.pushState({}, '', targetPath);
             }
+            activateTab(targetId);
+            if (targetId === 'perfil') resetProfileSearch();
         });
     });
 
