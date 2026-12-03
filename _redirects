@@ -4,3 +4,5 @@
 /perfil / 200
 /player/* / 200
 /clube/* / 200
+/conta /conta/index.html 200
+/conta/ /conta/index.html 200

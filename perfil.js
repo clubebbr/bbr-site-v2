@@ -62,6 +62,39 @@
       clearTimeout(timeout);
     }
   }
+  async function loadProfileMusic(tag) {
+    const container=byId('profile-binho-music');
+    const audio=byId('profile-binho-audio');
+    if(container)container.hidden=true;
+    if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+    try{
+      const response=await fetch('/api/contas/music?tag='+encodeURIComponent(tag),{cache:'no-store'});
+      if(!response.ok)return;
+      const data=await response.json();
+      if(cleanTag(byId('profile-tag')?.textContent)!==tag)return;
+      const music=data.music;
+      if(!music?.previewUrl||!audio||!container)return;
+      setText('profile-binho-title',music.title||'Música do perfil');
+      setText('profile-binho-artist',music.artist||'');
+      const art=byId('profile-binho-art');
+      if(music.artworkUrl)setImage('profile-binho-art',music.artworkUrl);
+      else if(art){art.hidden=true;art.removeAttribute('src');}
+      audio.src=music.previewUrl;
+      audio.load();
+      let storeLink=byId('profile-binho-store-link');
+      if(!storeLink){
+        storeLink=document.createElement('a');
+        storeLink.id='profile-binho-store-link';
+        storeLink.className='profile-binho-store-link';
+        storeLink.target='_blank';
+        storeLink.rel='noopener noreferrer';
+        container.append(storeLink);
+      }
+      storeLink.href=music.trackUrl||'https://music.apple.com/';
+      storeLink.textContent='Prévia de 30 segundos fornecida pela iTunes · Ver na Apple Music';
+      container.hidden=false;
+    }catch(error){console.warn('[BBR profile music]',error);}
+  }
   async function lookup(event) {
     event.preventDefault();
     const tag = cleanTag(byId('profile-input').value);
@@ -84,25 +117,20 @@
       const player = await getJson(API + '/players/' + encodeURIComponent(tag));
       const isBinhoProfile = cleanTag(player.tag || tag) === '2JU9CUC';
       const binhoCustom = byId('profile-binho-custom');
-      const musicPlayer = document.querySelector('.profile-binho-music');
       if (binhoCustom) binhoCustom.hidden = !isBinhoProfile;
+      result.style.removeProperty('--profile-cover-image');
       result.classList.toggle('profile-has-cover', isBinhoProfile);
-      if (musicPlayer) musicPlayer.hidden = !isBinhoProfile;
-      const profileAudio = byId('profile-binho-audio');
-      const musicStatus = byId('profile-binho-status');
-      if (profileAudio) {
-        if (isBinhoProfile) {
-          // Tenta iniciar automaticamente; navegadores podem bloquear autoplay com som.
-          profileAudio.play().catch(() => {
-            if (musicStatus) musicStatus.textContent = 'Toque em play para ouvir';
-          });
-        } else {
-          profileAudio.pause();
-          profileAudio.currentTime = 0;
-        }
-      }
+      // Busca uma capa pública opcional para qualquer membro que tenha conta BBR.
+      fetch('/api/contas/cover?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
+        .then(response => {
+          if (!response.ok) return;
+          if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
+          result.style.setProperty('--profile-cover-image', 'url("/api/contas/cover?tag=' + encodeURIComponent(tag) + '")');
+          result.classList.add('profile-has-cover');
+        }).catch(() => {});
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
+      loadProfileMusic(tag);
       const championBadge = byId('profile-ranked-champion');
       if (championBadge) championBadge.hidden = cleanTag(player.tag || tag) !== 'RC0R9LG8';
       setImage('profile-avatar', CDN + '/profile-icons/regular/' + (player.icon?.id || 28000000) + '.png', CDN + '/profile-icons/regular/28000000.png');
@@ -313,6 +341,7 @@
         if (durationTime) durationTime.textContent = clock(audio.duration);
       });
       audio.addEventListener('timeupdate', () => {
+        if(audio.currentTime>=30){audio.pause();audio.currentTime=0;}
         progress.value = String(audio.currentTime || 0);
         if (currentTime) currentTime.textContent = clock(audio.currentTime);
       });
