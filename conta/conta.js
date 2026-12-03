@@ -7,7 +7,7 @@
     const data=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
     if(!response.ok)throw new Error(data.error||'Não foi possível excluir a capa.');
     hasSavedCover=false;coverDelete.hidden=true;coverPreview.hidden=true;coverPreview.removeAttribute('src');selectedCover=null;coverFile.value='';coverSave.disabled=true;
-    coverMessage.textContent='Capa excluída do perfil.';coverPosition.value='50';coverPositionValue.textContent='50%';coverSave.textContent='Salvar capa';
+    coverMessage.textContent='Capa excluída do perfil.';coverPosition.value='50';coverPositionValue.textContent='50%';coverSave.textContent='Salvar capa';coverPosition.value='50';coverPositionValue.textContent='50%';coverSave.textContent='Salvar capa';
   }catch(error){coverMessage.textContent=error.message;}
   finally{coverDelete.disabled=false;}
 });
