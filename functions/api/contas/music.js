@@ -65,11 +65,21 @@ export async function onRequestGet({request,env}) {
     if(url.searchParams.get('mine')==='1') {
       const user=await currentUser(request,env);
       if(!user)return json(401,{error:'Entre na sua conta para consultar sua música.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url FROM account_profile_music WHERE account_id=? LIMIT 1').bind(user.id).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url,provider FROM account_profile_music WHERE account_id=? LIMIT 1').bind(user.id).first();
     } else {
       const tag=(url.searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!tag)return json(400,{error:'Informe a tag do jogador.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url,m.provider FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
+    }
+    if(row&&row.provider==='deezer') {
+      try {
+        const fresh=await deezerTrack(row.track_id);
+        await env.BBR_ACCOUNTS_DB.prepare("UPDATE account_profile_music SET preview_url=?,artwork_url=?,track_url=?,updated_at=? WHERE track_id=? AND provider='deezer'")
+          .bind(fresh.previewUrl,fresh.artworkUrl,fresh.trackUrl,new Date().toISOString(),row.track_id).run();
+        row={...row,preview_url:fresh.previewUrl,artwork_url:fresh.artworkUrl,track_url:fresh.trackUrl};
+      } catch(error) {
+        console.error('[BBR music] Deezer preview refresh:',error);
+      }
     }
     return json(200,{music:row?publicMusic(row):null});
   } catch(error) {
