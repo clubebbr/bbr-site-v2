@@ -96,7 +96,7 @@ export async function onRequestPost({request,env}) {
   if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const trackId=clean(String(body.trackId||''));
-  if(!/^\\d{1,20}$/.test(trackId))return json(400,{error:'Selecione uma música válida.'});
+  if(!/^\d{1,20}$/.test(trackId))return json(400,{error:'Selecione uma música válida.'});
   try {
     const track=await deezerTrack(trackId);
     await ensureMusicTable(env.BBR_ACCOUNTS_DB);
