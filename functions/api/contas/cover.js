@@ -18,7 +18,7 @@ export async function onRequestGet({request,env}){
     if(!row?.cover_key)return new Response('Not found',{status:404});
     const object=await env.BBR_PROFILE_COVERS.get(row.cover_key);
     if(!object)return new Response('Not found',{status:404});
-    return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff','Content-Disposition':'inline','X-BBR-Cover-Position':String(row.cover_position??50),'Access-Control-Expose-Headers':'X-BBR-Cover-Position'}});
+    return new Response(object.body,{headers:{'Content-Type':object.httpMetadata?.contentType||'application/octet-stream','Cache-Control':'no-store, no-cache, must-revalidate, max-age=0','X-Content-Type-Options':'nosniff','Content-Disposition':'inline','X-BBR-Cover-Position':String(row.cover_position??50),'Access-Control-Expose-Headers':'X-BBR-Cover-Position'}});
   }catch(error){console.error('[BBR cover] GET:',error);return new Response('Unavailable',{status:503})}
 }
 export async function onRequestPost({request,env}){
