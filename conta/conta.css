@@ -37,3 +37,12 @@
 .email-editor .help{overflow-wrap:anywhere}
 .email-editor .help.success{color:#9ce9bd}
 .email-editor .help.error{color:#ffb0bd}
+
+
+/* Campo da chave administrativa do painel de convites. */
+#admin-auth{display:grid;gap:14px}
+#admin-auth label{display:grid;gap:9px;color:#eee2f8;font-size:.9rem;font-weight:700}
+#admin-auth input[name="key"]{width:100%;height:54px;padding:0 16px;border:1px solid rgba(208,172,239,.34);border-radius:12px;background:rgba(22,8,38,.72);color:#fff;font-family:inherit;font-size:1rem;letter-spacing:.04em;outline:none;transition:border-color .18s,box-shadow .18s,background .18s}
+#admin-auth input[name="key"]::placeholder{color:#a995bb;letter-spacing:0}
+#admin-auth input[name="key"]:focus{border-color:#c28af0;background:rgba(30,10,50,.9);box-shadow:0 0 0 4px rgba(151,80,205,.2)}
+#admin-auth .primary{min-height:52px;margin:0;font-size:.95rem}
