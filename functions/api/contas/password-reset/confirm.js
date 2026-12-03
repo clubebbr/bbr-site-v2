@@ -1,4 +1,4 @@
-import {json,normEmail,digest,randomToken,passwordHash} from './_utils.js';
+import {json,normEmail,digest,randomToken,passwordHash} from '../_utils.js';
 
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
 function equalConstantTime(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
