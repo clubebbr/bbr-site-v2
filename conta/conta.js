@@ -5,16 +5,26 @@ async function optimizeCover(file){
   const bitmap=await createImageBitmap(file);
   try{
     let scale=Math.min(1,1920/bitmap.width,1080/bitmap.height);
-    for(let attempt=0;attempt<5;attempt++){
-      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      const context=canvas.getContext('2d');context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      for(let quality=.88;quality>=.60;quality-=.07){
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-        if(blob&&blob.type==='image/webp'&&blob.size<=2*1024*1024)return new File([blob],'capa-bbr.webp',{type:'image/webp'});
+    const maxBytes=2*1024*1024;
+    for(let attempt=0;attempt<9;attempt++){
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext('2d');
+      if(!context)throw new Error('Seu navegador não conseguiu processar esta imagem.');
+      context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      for(const type of ['image/webp','image/jpeg']){
+        for(let quality=.88;quality>=.42;quality-=.08){
+          const blob=await new Promise(resolve=>canvas.toBlob(resolve,type,quality));
+          if(blob&&blob.type===type&&blob.size>0&&blob.size<=maxBytes){
+            const extension=type==='image/webp'?'webp':'jpg';
+            return new File([blob],'capa-bbr.'+extension,{type});
+          }
+        }
       }
       scale*=.82;
     }
-    throw new Error('Não foi possível reduzir a imagem para menos de 2 MB. Escolha outra imagem.');
+    throw new Error('Não foi possível reduzir esta imagem para menos de 2 MB. Tente uma imagem com menor resolução.');
   }finally{bitmap.close?.();}
 }
 coverFile.addEventListener('change',async()=>{
