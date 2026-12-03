@@ -139,7 +139,7 @@ function initTabs() {
         const homeLink = document.querySelector('.profile-mobile-menu-home');
         if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
         const myProfileLink = document.getElementById('nav-my-profile-link');
-        if (myProfileLink) myProfileLink.classList.toggle('active', targetId === 'perfil' && /^\\/player\\/[^/]+\\/?$/i.test(window.location.pathname));
+        if (myProfileLink) myProfileLink.classList.toggle('active', targetId === 'perfil' && window.location.pathname.startsWith('/player/'));
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
