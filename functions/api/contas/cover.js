@@ -29,12 +29,19 @@ export async function onRequestPost({request,env}){
   if(!user.can_customize_profile)return json(403,{error:'Sua conta ainda não tem permissão para personalizar o perfil.'});
   let form;try{form=await request.formData()}catch{return json(400,{error:'Envio de imagem inválido.'})}
   const file=form.get('cover');
-  if(!(file instanceof File)||!file.size)return json(400,{error:'Selecione uma imagem.'});
+  const position=Math.max(0,Math.min(100,Number(form.get('position')??50)||0));
+  if(!(file instanceof File)||!file.size){
+    try{
+      const existing=await env.BBR_ACCOUNTS_DB.prepare('SELECT cover_key FROM accounts WHERE id=?').bind(user.id).first();
+      if(!existing?.cover_key)return json(400,{error:'Selecione uma imagem para criar sua capa.'});
+      await env.BBR_ACCOUNTS_DB.prepare('UPDATE accounts SET cover_position=? WHERE id=?').bind(position,user.id).run();
+      return json(200,{ok:true,position});
+    }catch(error){console.error('[BBR cover] position:',error);return json(503,{error:'Não foi possível salvar a posição da capa.'})}
+  }
   if(file.size>MAX_BYTES)return json(413,{error:'A imagem otimizada deve ter no máximo 2 MB.'});
   const bytes=new Uint8Array(await file.arrayBuffer());
   const type=await imageType(bytes);
   if(!type||file.type!==type)return json(415,{error:'Formato inválido. Use uma imagem JPG, PNG ou WebP.'});
-  const position=Math.max(0,Math.min(100,Number(form.get('position')??50)||0));
   const stableKey='accounts/'+user.id+'/cover';
   let previous=null,previousObject=null,previousBytes=null;
   try{
