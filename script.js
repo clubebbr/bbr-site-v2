@@ -13,6 +13,7 @@ let clubChart = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     initTabs();
+    initAccountNavigation();
     initSearch();
     initHomeMemberSearch();
     loadDashboardData();
@@ -26,6 +27,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+async function initAccountNavigation() {
+    const avatarLink = document.getElementById('nav-account-avatar');
+    const profileLink = document.getElementById('nav-my-profile-link');
+    if (!avatarLink || !profileLink) return;
+    try {
+        const response = await fetch('/api/contas/session', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        const user = data.user;
+        if (!user) return;
+        const tag = String(user.player_tag || '').replace(/^#/, '').toUpperCase();
+        const target = tag ? '/player/' + encodeURIComponent(tag) : '/conta/';
+        avatarLink.href = target;
+        avatarLink.classList.add('is-connected');
+        profileLink.href = target;
+        profileLink.textContent = 'Meu Perfil';
+        if (tag) {
+            try {
+                const playerResponse = await fetch('https://bbr-brawl-stars.onrender.com/api/players/' + encodeURIComponent(tag));
+                if (playerResponse.ok) {
+                    const player = await playerResponse.json();
+                    const iconId = player.icon?.id || 28000000;
+                    const image = document.createElement('img');
+                    image.src = 'https://cdn.brawlify.com/profile-icons/regular/' + iconId + '.png';
+                    image.alt = '';
+                    image.loading = 'lazy';
+                    avatarLink.replaceChildren(image);
+                    avatarLink.setAttribute('aria-label', 'Abrir meu perfil');
+                }
+            } catch (_) {}
+        }
+    } catch (_) {}
+}
+
 function initTabs() {
     const buttons = document.querySelectorAll('button.tab-btn');
     const contents = document.querySelectorAll('.tab-content');
@@ -35,14 +70,14 @@ function initTabs() {
         '/ranking': 'ranking',
         '/ranqueado': 'ranqueada',
         '/clubes': 'clubes',
-        '/perfil': 'perfil'
+        '/buscar': 'perfil'
     };
     const pathForTab = {
         home: '/',
         ranking: '/membros',
         ranqueada: '/ranqueado',
         clubes: '/clubes',
-        perfil: '/perfil'
+        perfil: '/buscar'
     };
 
     const menuToggle = document.getElementById('profile-mobile-menu-toggle');
@@ -89,6 +124,7 @@ function initTabs() {
 
     function routeInfo() {
         const path = window.location.pathname.replace(/\/$/, '') || '/';
+        if (path === '/perfil') { window.history.replaceState({}, '', '/buscar'); return { tab: 'perfil' }; }
         const playerMatch = path.match(/^\/player\/([^/]+)$/i);
         const clubMatch = path.match(/^\/clube\/([^/]+)$/i);
         if (playerMatch) return { tab: 'perfil', playerTag: decodeURIComponent(playerMatch[1]) };

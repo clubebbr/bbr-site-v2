@@ -125,6 +125,8 @@
       fetch('/api/contas/cover?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
         .then(response => {
           if (!response.ok) return;
+          const coverPosition = response.headers.get('X-BBR-Cover-Position');
+          if (coverPosition !== null) result.style.setProperty('--profile-cover-position', 'center ' + coverPosition + '%');
           if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
           result.style.setProperty('--profile-cover-image', 'url("/api/contas/cover?tag=' + encodeURIComponent(tag) + '")');
           result.classList.add('profile-has-cover');

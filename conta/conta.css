@@ -46,3 +46,13 @@
 #admin-auth input[name="key"]::placeholder{color:#a995bb;letter-spacing:0}
 #admin-auth input[name="key"]:focus{border-color:#c28af0;background:rgba(30,10,50,.9);box-shadow:0 0 0 4px rgba(151,80,205,.2)}
 #admin-auth .primary{min-height:52px;margin:0;font-size:.95rem}
+
+
+.cover-position-label{display:flex;justify-content:space-between;gap:10px;color:#eee2f8;font-size:.78rem;font-weight:600}
+.cover-position-label span{color:var(--light);font-variant-numeric:tabular-nums}
+.cover-position{width:100%;accent-color:#b56be8;cursor:pointer}
+.cover-delete{min-height:42px;border:1px solid rgba(255,120,140,.35);border-radius:9px;background:rgba(151,35,58,.13);color:#ffb0bd;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.cover-delete:disabled{opacity:.55;cursor:wait}
+.email-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:transparent;color:#f2e5ff;font:inherit;font-size:.9rem;font-weight:700;text-align:left;cursor:pointer}
+.email-toggle span{color:var(--light);font-size:1.2rem}
+#email-change-content{display:grid;gap:12px}

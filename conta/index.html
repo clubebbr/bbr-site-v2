@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Conta BBR | Acesso exclusivo</title>
-<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=music-profile-cover-2mb-20261203">
+<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=cover-position-delete-email-collapse-20261203">
 </head>
 <body>
 <header class="top"><a class="brand" href="/"><img src="/imagens/logobbrbranco.png" alt="BBR"><span>BBR <small>ÁREA DE MEMBROS</small></span></a><a class="back" href="/">Voltar ao site ↗</a></header>
@@ -54,8 +54,11 @@
   <p class="help">Escolha uma imagem JPG, PNG ou WebP. Ela será otimizada automaticamente para até 2 MB e ficará visível no perfil público do jogador.</p>
   <label class="cover-file-label" for="cover-file">Escolher imagem</label>
   <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp">
-  <img id="cover-preview" class="cover-preview" alt="Prévia da nova capa" hidden>
+  <img id="cover-preview" class="cover-preview" alt="Prévia da capa" hidden>
+  <label class="cover-position-label" for="cover-position">Posição vertical da capa <span id="cover-position-value">50%</span></label>
+  <input id="cover-position" class="cover-position" type="range" min="0" max="100" value="50" step="1" aria-label="Ajustar posição vertical da capa">
   <button class="primary" id="cover-save" type="button" disabled>Salvar capa</button>
+  <button class="cover-delete" id="cover-delete" type="button" hidden>Excluir capa atual</button>
   <p class="help" id="cover-message" role="status"></p>
 </section>
 <section class="music-editor" id="music-editor" hidden>
@@ -74,6 +77,8 @@
   <div class="music-results" id="music-results" aria-live="polite"></div>
 </section>
 <section class="email-editor" id="email-editor">
+  <button class="email-toggle" id="email-toggle" type="button" aria-expanded="false" aria-controls="email-change-content">Alterar e-mail <span aria-hidden="true">＋</span></button>
+  <div id="email-change-content" hidden>
   <h3>Alterar e-mail da conta</h3>
   <p class="help">Seu e-mail atual é <strong id="current-account-email"></strong>. Informe um novo endereço e confirme o código enviado para ele.</p>
   <form id="email-change-request-form" class="form-view">
@@ -87,10 +92,11 @@
     <button class="forgot-link" id="email-change-cancel" type="button">Cancelar</button>
   </form>
   <p class="help" id="email-change-message" role="status" aria-live="polite"></p>
+  </div>
 </section>
 <button class="secondary" id="logout" type="button">Sair da conta</button>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
 </main>
-<script src="/conta/conta.js?v=cover-compression-fallback-20261203"></script>
+<script src="/conta/conta.js?v=cover-position-delete-email-collapse-20261203"></script>
 </body></html>

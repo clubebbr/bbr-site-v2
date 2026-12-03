@@ -1,4 +1,31 @@
-(()=>{'use strict';const $=s=>document.querySelector(s),notice=$('#notice'),card=$('#auth-card'),account=$('#account-card');function message(text,type=''){notice.textContent=text;notice.className='notice '+type;notice.hidden=false}function view(name){const tabs=$('.tabs');if(tabs)tabs.hidden=name.startsWith('reset-');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';$('#reset-request-form').hidden=name!=='reset-request';$('#reset-confirm-form').hidden=name!=='reset-confirm';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{const detail=raw.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);throw new Error('Servidor respondeu '+r.status+' sem JSON'+(detail?': '+detail:''))}if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#current-account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile)loadSavedMusic();}const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverSave=$('#cover-save'),coverMessage=$('#cover-message');let selectedCover=null,previewUrl=null;
+(()=>{'use strict';const $=s=>document.querySelector(s),notice=$('#notice'),card=$('#auth-card'),account=$('#account-card');function message(text,type=''){notice.textContent=text;notice.className='notice '+type;notice.hidden=false}function view(name){const tabs=$('.tabs');if(tabs)tabs.hidden=name.startsWith('reset-');coverDelete.addEventListener('click',async()=>{
+  if(!hasSavedCover)return;
+  if(!confirm('Tem certeza de que deseja excluir sua capa? Essa ação não pode ser desfeita.'))return;
+  coverDelete.disabled=true;coverMessage.textContent='Excluindo capa...';
+  try{
+    const response=await fetch('/api/contas/cover',{method:'DELETE',credentials:'same-origin',cache:'no-store'});
+    const data=await response.json().catch(()=>({error:'Resposta inválida do servidor.'}));
+    if(!response.ok)throw new Error(data.error||'Não foi possível excluir a capa.');
+    hasSavedCover=false;coverDelete.hidden=true;coverPreview.hidden=true;coverPreview.removeAttribute('src');selectedCover=null;coverFile.value='';coverSave.disabled=true;
+    coverMessage.textContent='Capa excluída do perfil.';coverPosition.value='50';coverPositionValue.textContent='50%';coverSave.textContent='Salvar capa';coverPosition.value='50';coverPositionValue.textContent='50%';coverSave.textContent='Salvar capa';
+  }catch(error){coverMessage.textContent=error.message;}
+  finally{coverDelete.disabled=false;}
+});
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';$('#reset-request-form').hidden=name!=='reset-request';$('#reset-confirm-form').hidden=name!=='reset-confirm';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{const detail=raw.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);throw new Error('Servidor respondeu '+r.status+' sem JSON'+(detail?': '+detail:''))}if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#current-account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile){loadSavedMusic();api('session').then(data=>{if(data.user)loadSavedCover(data.user)}).catch(()=>{});} }const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverSave=$('#cover-save'),coverMessage=$('#cover-message'),coverPosition=$('#cover-position'),coverPositionValue=$('#cover-position-value'),coverDelete=$('#cover-delete');let selectedCover=null,previewUrl=null,hasSavedCover=false;
+async function loadSavedCover(user){
+  if(!user.has_cover)return;
+  hasSavedCover=true;coverDelete.hidden=false;
+  coverPreview.src='/api/contas/cover?tag='+encodeURIComponent(user.player_tag||'')+'&v='+Date.now();
+  coverPreview.style.objectPosition='center '+(Number(user.cover_position??50))+'%';
+  coverPosition.value=String(Number(user.cover_position??50));coverPositionValue.textContent=coverPosition.value+'%';
+  coverPreview.hidden=false;
+}
+coverPosition.addEventListener('input',()=>{
+  const value=Number(coverPosition.value);coverPositionValue.textContent=value+'%';
+  coverPreview.style.objectPosition='center '+value+'%';
+  coverSave.disabled=!(selectedCover||hasSavedCover);
+  coverSave.textContent=selectedCover?'Salvar capa':'Salvar posição';
+});
 async function optimizeCover(file){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Escolha uma imagem JPG, PNG ou WebP.');
   if(file.size>20*1024*1024)throw new Error('A imagem original deve ter no máximo 20 MB.');
@@ -30,19 +57,21 @@ async function optimizeCover(file){
 coverFile.addEventListener('change',async()=>{
   const original=coverFile.files?.[0]||null;selectedCover=null;coverSave.disabled=true;coverMessage.textContent='';
   if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;
-  if(!original){coverPreview.hidden=true;return}
+  if(!original){coverPreview.hidden=!hasSavedCover;coverSave.disabled=!hasSavedCover;coverSave.textContent='Salvar posição';return}
   coverPreview.hidden=true;coverMessage.textContent='Otimizando imagem...';
   try{
-    selectedCover=await optimizeCover(original);previewUrl=URL.createObjectURL(selectedCover);coverPreview.src=previewUrl;coverPreview.hidden=false;
+    selectedCover=await optimizeCover(original);previewUrl=URL.createObjectURL(selectedCover);coverPreview.src=previewUrl;coverPreview.style.objectPosition='center '+coverPosition.value+'%';coverPreview.hidden=false;
     coverMessage.textContent='Imagem otimizada para '+(selectedCover.size/1024/1024).toFixed(2)+' MB.';coverSave.disabled=false;
   }catch(error){coverFile.value='';coverMessage.textContent=error.message;}
 });
-coverSave.addEventListener('click',async()=>{if(!selectedCover)return;coverSave.disabled=true;coverMessage.textContent='Enviando capa...';try{const data=new FormData();data.append('cover',selectedCover);const r=await fetch('/api/contas/cover',{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível salvar a capa.');coverMessage.textContent='Capa salva! A anterior foi substituída e excluída do armazenamento.';coverFile.value='';selectedCover=null;coverSave.disabled=true;}catch(err){coverMessage.textContent=err.message;coverSave.disabled=false;}});
+coverSave.addEventListener('click',async()=>{if(!selectedCover&&!hasSavedCover)return;coverSave.disabled=true;coverMessage.textContent=selectedCover?'Enviando capa...':'Salvando posição...';try{const data=new FormData();if(selectedCover)data.append('cover',selectedCover);data.append('position',coverPosition.value);const r=await fetch('/api/contas/cover',{method:'POST',body:data,credentials:'same-origin',cache:'no-store'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor.'}));if(!r.ok)throw new Error(d.error||'Não foi possível salvar a capa.');coverMessage.textContent=selectedCover?'Capa salva! A imagem escolhida continua na prévia para você ajustar a posição.':'Posição da capa atualizada!';hasSavedCover=true;coverDelete.hidden=false;selectedCover=null;coverSave.disabled=true;coverSave.textContent='Salvar posição';}catch(err){coverMessage.textContent=err.message;coverSave.disabled=false;}});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('login',{email:f.get('email'),password:f.get('password')});showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#register-form').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const f=new FormData(form);if(f.get('password')!==f.get('confirm'))return message('As senhas não coincidem.','error');const btn=e.currentTarget.querySelector('button');btn.disabled=true;try{const d=await api('register',{invite:f.get('invite').trim(),email:f.get('email'),password:f.get('password')});form.reset();showAccount(d.user)}catch(err){message(err.message,'error')}finally{btn.disabled=false}});$('#logout').addEventListener('click',async()=>{try{await api('logout',{})}catch{}account.hidden=true;card.hidden=false;$('#login-form').reset();view('login')});const inviteCode=new URLSearchParams(location.search).get('convite');if(inviteCode){$('#register-form [name=invite]').value=inviteCode;view('register');history.replaceState({},'', '/conta/')}api('session').then(d=>{if(d.user)showAccount(d.user)}).catch(()=>{});
 const emailChangeRequest=$('#email-change-request-form');
 const emailChangeConfirm=$('#email-change-confirm-form');
 const emailChangeMessage=$('#email-change-message');
 const emailChangeCurrent=$('#current-account-email');
+const emailToggle=$('#email-toggle'),emailContent=$('#email-change-content');
+emailToggle.addEventListener('click',()=>{const open=emailContent.hidden;emailContent.hidden=!open;emailToggle.setAttribute('aria-expanded',String(open));emailToggle.querySelector('span').textContent=open?'−':'＋';});
 let pendingNewEmail='';
 function emailChangeNotice(text,type=''){emailChangeMessage.textContent=text;emailChangeMessage.className='help '+type;}
 emailChangeRequest.addEventListener('submit',async event=>{
