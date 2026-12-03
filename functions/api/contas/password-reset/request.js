@@ -1,4 +1,4 @@
-import {json,normEmail,digest} from './_utils.js';
+import {json,normEmail,digest} from '../_utils.js';
 
 const genericMessage='Se esse e-mail estiver cadastrado, enviaremos um código de recuperação.';
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
