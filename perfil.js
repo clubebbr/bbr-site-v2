@@ -286,7 +286,9 @@
     if (clubModal) clubModal.style.display = 'none';
     const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
     if (tabButton) tabButton.click();
-    history.pushState({}, '', '/player/' + encodeURIComponent(clean));
+    // O clique na aba Perfil já cria a entrada /perfil no histórico. Substituí-la
+    // pela rota do jogador evita que o botão Voltar pare primeiro em Buscar Jogador.
+    history.replaceState({}, '', '/player/' + encodeURIComponent(clean));
     // Atualiza o estado da rota para ativar o menu mobile também na navegação interna.
     window.dispatchEvent(new PopStateEvent('popstate'));
     input.value = '#' + clean;
