@@ -133,13 +133,15 @@ function initTabs() {
     }
 
     function activateTab(targetId) {
+        const isPlayerProfileRoute = window.location.pathname.startsWith('/player/');
         buttons.forEach(button => {
-            button.classList.toggle('active', button.getAttribute('data-tab') === targetId);
+            const isCurrentTab = button.getAttribute('data-tab') === targetId;
+            button.classList.toggle('active', isCurrentTab && !(targetId === 'perfil' && isPlayerProfileRoute));
         });
         const homeLink = document.querySelector('.profile-mobile-menu-home');
         if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
         const myProfileLink = document.getElementById('nav-my-profile-link');
-        if (myProfileLink) myProfileLink.classList.toggle('active', targetId === 'perfil' && window.location.pathname.startsWith('/player/'));
+        if (myProfileLink) myProfileLink.classList.toggle('active', targetId === 'perfil' && isPlayerProfileRoute);
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
@@ -172,12 +174,12 @@ function initTabs() {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
             closeProfileMobileMenu();
-            activateTab(targetId);
-            if (targetId === 'perfil') resetProfileSearch();
             const targetPath = pathForTab[targetId] || '/';
             if (window.location.pathname !== targetPath) {
                 window.history.pushState({}, '', targetPath);
             }
+            activateTab(targetId);
+            if (targetId === 'perfil') resetProfileSearch();
         });
     });
 
