@@ -133,15 +133,17 @@ function initTabs() {
     }
 
     function activateTab(targetId) {
-        const isPlayerProfileRoute = window.location.pathname.startsWith('/player/');
-        buttons.forEach(button => {
-            const isCurrentTab = button.getAttribute('data-tab') === targetId;
-            button.classList.toggle('active', isCurrentTab && !(targetId === 'perfil' && isPlayerProfileRoute));
-        });
+        const navItems = document.querySelectorAll('.nav-tabs .tab-btn');
+        navItems.forEach(item => item.classList.remove('active'));
+
+        const activeButton = Array.from(buttons).find(button =>
+            button.getAttribute('data-tab') === targetId
+        );
+        if (activeButton) activeButton.classList.add('active');
+
         const homeLink = document.querySelector('.profile-mobile-menu-home');
-        if (homeLink) homeLink.classList.toggle('active', targetId === 'home');
-        const myProfileLink = document.getElementById('nav-my-profile-link');
-        if (myProfileLink) myProfileLink.classList.toggle('active', targetId === 'perfil' && isPlayerProfileRoute);
+        if (homeLink && targetId === 'home') homeLink.classList.add('active');
+
         contents.forEach(content => {
             content.classList.toggle('active', content.id === targetId);
         });
