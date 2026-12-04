@@ -56,7 +56,7 @@ async function fetchRender(path, env) {
   const base = String(env.RENDER_API_BASE || "https://bbr-brawl-stars.onrender.com").replace(/\/$/, "");
   const response = await fetch(base + path, {
     headers: { "Accept": "application/json" },
-    signal: AbortSignal.timeout(55000)
+    signal: AbortSignal.timeout(180000)
   });
   if (!response.ok) throw new Error(`Render respondeu HTTP ${response.status} em ${path}`);
   return response.json();
