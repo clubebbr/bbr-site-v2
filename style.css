@@ -1704,6 +1704,11 @@ body.profile-player-route .header {
 
 
 /* Navbar minimalista unificada (desktop e mobile). */
+/* Corrige o empilhamento: o menu fica acima do backdrop, apesar de estar dentro do header. */
+.header { position: sticky !important; z-index: 100003 !important; }
+.header .nav-tabs { z-index: 100005 !important; }
+.nav-drawer-backdrop { z-index: 100001 !important; }
+
 .logo-container { display: none !important; }
 .header {
     display: flex !important;
