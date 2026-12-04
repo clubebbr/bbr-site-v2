@@ -1701,3 +1701,203 @@ body.profile-player-route .header {
         cursor: pointer;
     }
 }
+
+
+/* Navbar minimalista unificada (desktop e mobile). */
+.logo-container { display: none !important; }
+.header {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 10px 22px !important;
+}
+.header > .profile-mobile-menu-toggle {
+    order: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(220,190,255,.35) !important;
+    border-radius: 11px !important;
+    background: rgba(117,0,214,.16) !important;
+    color: #fff !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+}
+.profile-mobile-menu-toggle svg { width: 23px; height: 23px; display: block; }
+.nav-account-group {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-left: auto;
+    min-width: 0;
+}
+.nav-account-label {
+    color: var(--text-sub, #d8c6e8);
+    font-size: .78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.header > .nav-account-group > .nav-account-avatar {
+    order: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    pointer-events: auto !important;
+}
+.nav-account-avatar svg { width: 23px; height: 23px; display: block; }
+.nav-tabs {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    z-index: 100002 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+    width: min(330px, 88vw) !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 82px 17px 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    background: linear-gradient(180deg, #260044, #19002f) !important;
+    border-right: 1px solid rgba(174,99,255,.4) !important;
+    border-left: 0 !important;
+    box-shadow: 14px 0 38px rgba(0,0,0,.35) !important;
+    transform: translateX(-105%) !important;
+    transition: transform .24s ease, visibility .24s ease !important;
+    visibility: hidden !important;
+}
+body.profile-mobile-menu-open .nav-tabs {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+}
+body.home-mobile-route .nav-tabs,
+body.profile-player-route .nav-tabs {
+    left: 0 !important;
+    right: auto !important;
+}
+.nav-tabs .tab-btn,
+.nav-tabs .tab-btn:visited {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 13px !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-height: 49px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    padding: 11px 13px !important;
+    border: 1px solid transparent !important;
+    border-radius: 11px !important;
+    color: #e7d8f5 !important;
+    background: transparent !important;
+    text-align: left !important;
+    text-decoration: none !important;
+    font-size: .92rem !important;
+    font-weight: 600 !important;
+}
+.nav-tabs .tab-btn svg {
+    display: block;
+    flex: 0 0 21px;
+    width: 21px;
+    height: 21px;
+    color: #d6b2f4;
+}
+.nav-tabs .tab-btn:hover,
+.nav-tabs .tab-btn.active {
+    color: #fff !important;
+    background: rgba(117,0,214,.34) !important;
+    border-color: rgba(205,158,245,.22) !important;
+    box-shadow: none !important;
+}
+.nav-tabs .tab-btn.active svg { color: #fff; }
+.nav-tabs .profile-mobile-menu-close {
+    position: absolute !important;
+    top: 18px !important;
+    right: 17px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    border: 1px solid rgba(220,190,255,.35) !important;
+    border-radius: 10px !important;
+    background: rgba(117,0,214,.22) !important;
+    color: #fff !important;
+    cursor: pointer !important;
+}
+.nav-tabs .profile-mobile-menu-close svg { width: 19px; height: 19px; }
+.nav-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100001;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: rgba(5,0,12,.68);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .22s ease, visibility .22s ease;
+    cursor: default;
+}
+body.profile-mobile-menu-open .nav-drawer-backdrop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.header > .profile-mobile-menu-toggle:focus-visible,
+.header > .nav-account-group > .nav-account-avatar:focus-visible,
+.nav-tabs .tab-btn:focus-visible,
+.nav-tabs .profile-mobile-menu-close:focus-visible {
+    outline: 2px solid #dfb3ff !important;
+    outline-offset: 3px !important;
+}
+@media (max-width: 768px) {
+    .header { padding: 9px 14px !important; }
+    .header > .profile-mobile-menu-toggle {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        height: 42px !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .nav-account-group { gap: 7px; }
+    .nav-account-label { font-size: .74rem; }
+    .header > .nav-account-group > .nav-account-avatar {
+        flex-basis: 39px !important;
+        width: 39px !important;
+        height: 39px !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .nav-tabs, .nav-drawer-backdrop { transition: none !important; }
+}
