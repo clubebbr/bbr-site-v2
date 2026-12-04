@@ -256,8 +256,21 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(refreshCache(env).catch(error => {
-      console.error("Falha no Cron da BBR API:", error);
+    ctx.waitUntil(refreshCache(env).then(result => {
+      console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
+    }).catch(async error => {
+      console.error("Falha no Cron da BBR API:", error?.stack || error?.message || String(error));
+      try {
+        await cacheValue(env, "meta:last-refresh", {
+          updatedAt: new Date().toISOString(),
+          total: 0,
+          succeeded: 0,
+          failed: 1,
+          fatalError: String(error?.message || error)
+        }, 86400);
+      } catch (cacheError) {
+        console.error("Falha ao registrar diagnóstico do Cron:", cacheError?.message || String(cacheError));
+      }
     }));
   }
 };
