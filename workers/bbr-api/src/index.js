@@ -25,7 +25,19 @@ function json(data, status = 200, extraHeaders = {}) {
 
 function corsHeaders(request) {
   const origin = request.headers.get("Origin");
-  return origin === ALLOWED_ORIGIN
+  let allowed = origin === ALLOWED_ORIGIN;
+
+  // Permite previews HTTPS do Cloudflare Pages sem abrir CORS para outros sites.
+  if (!allowed && origin) {
+    try {
+      const parsed = new URL(origin);
+      allowed = parsed.protocol === "https:" && parsed.hostname.endsWith(".pages.dev");
+    } catch (_) {
+      allowed = false;
+    }
+  }
+
+  return allowed
     ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" }
     : {};
 }
