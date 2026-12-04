@@ -1,3 +1,5 @@
+const BBR_API_BASE = 'https://bbr-api.clubebrawlersbrasil.workers.dev/v1';
+
 const BBR_CLUBS = [
     '#882UJP9GR',
     '#CQYU8RQP',
@@ -59,7 +61,7 @@ async function initAccountNavigation() {
 
         try {
             const playerResponse = await fetch(
-                'https://bbr-brawl-stars.onrender.com/api/players/' + encodeURIComponent(tag),
+                BBR_API_BASE + '/players/' + encodeURIComponent(tag),
                 { cache: 'no-store' }
             );
             if (!playerResponse.ok) return;
@@ -226,7 +228,7 @@ async function verMembrosDoClube(tag) {
         listEl.innerHTML = '<p>Carregando membros...</p>';
         modal.style.display = 'flex';
 
-        const response = await fetch(`https://bbr-brawl-stars.onrender.com/api/club/${cleanTag}`);
+        const response = await fetch(`${BBR_API_BASE}/clubs/${cleanTag}`);
         if (!response.ok) throw new Error('Clube não encontrado');
         
         const clubData = await response.json();
@@ -279,7 +281,7 @@ async function verMembrosDoClube(tag) {
 async function fetchClubData(tag) {
     try {
         const cleanTag = tag.replace('#', '');
-        const res = await fetch(`https://bbr-brawl-stars.onrender.com/api/club/${cleanTag}`);
+        const res = await fetch(`${BBR_API_BASE}/clubs/${cleanTag}`);
         if (!res.ok) return null;
         return await res.json();
     } catch (err) {
@@ -1080,7 +1082,7 @@ async function loadRankedRanking() {
     if (!tbody) return;
 
     try {
-        const response = await fetch('https://bbr-brawl-stars.onrender.com/api/ranked');
+        const response = await fetch(BBR_API_BASE + '/ranked');
 
         if (!response.ok) {
             throw new Error('Erro ao consultar a Ranqueada');

@@ -1,0 +1,18 @@
+name = "bbr-api"
+main = "workers/bbr-api/src/index.js"
+compatibility_date = "2026-12-04"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "BBR_API_CACHE"
+id = "6d3d3a70e88e462fb07462c2e5c7b74f"
+
+[vars]
+SUPERCELL_API_BASE = "https://bsproxy.royaleapi.dev"
+
+# Configure these as Worker secrets in Cloudflare:
+# SUPERCELL_API_KEY
+# BBR_REFRESH_SECRET
+# BBR_INGEST_SECRET (optional)

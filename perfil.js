@@ -2,7 +2,7 @@
 /* Perfil de Jogador BBR — isolado dos rankings existentes. */
 (() => {
   'use strict';
-  const API = 'https://bbr-brawl-stars.onrender.com/api';
+  const API = 'https://bbr-api.clubebrawlersbrasil.workers.dev/v1';
   const CDN = 'https://cdn.brawlify.com';
   const trophyIcon = 'imagens/icon_trophy.png';
   const clubIcon = 'imagens/club.png';
@@ -280,7 +280,7 @@
       // Clube e cargo são enriquecimentos opcionais: não atrasam o perfil.
       if (club?.tag) {
         try {
-          const clubData = await getJson(API + '/club/' + encodeURIComponent(cleanTag(club.tag)));
+          const clubData = await getJson(API + '/clubs/' + encodeURIComponent(cleanTag(club.tag)));
           setText('profile-club-members', fmt((clubData.members || []).length));
           setText('profile-club-trophies', fmt(clubData.trophies));
           const member = (clubData.members || []).find(m => cleanTag(m.tag) === tag);
