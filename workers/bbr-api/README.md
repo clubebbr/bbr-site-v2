@@ -67,7 +67,13 @@ As rotas de ingestão opcional exigem `BBR_INGEST_SECRET` e recebem `{"data": {}
 
 ## Migração da V2
 
-A V2 ainda não foi alterada para consumir o Worker. Primeiro precisamos implantar e validar esta API isoladamente. Depois, em outra etapa e com aprovação, substituiremos as chamadas da V1 na V2 e testaremos em preview antes de publicar.
+A integração está em validação na branch `feature/bbr-v2-worker-api` e no PR em rascunho #79.
+
+- `script.js` consulta os sete clubes, membros, ranking ranqueado e avatar pelo Worker.
+- `perfil.js` consulta jogadores, clubes e ranking pelas rotas `/v1/players`, `/v1/clubs` e `/v1/ranked`.
+- O Worker permite CORS para o domínio oficial e para previews HTTPS do Cloudflare Pages.
+
+A integração ainda não foi publicada em `main`. O Preview precisa ser testado antes de qualquer merge ou publicação.
 
 ## Recursos protegidos
 
