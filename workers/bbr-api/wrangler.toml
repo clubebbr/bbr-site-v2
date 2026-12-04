@@ -2,11 +2,16 @@ name = "bbr-api"
 main = "src/index.js"
 compatibility_date = "2026-12-04"
 
-# Criar o namespace KV antes do primeiro deploy e substituir o ID abaixo.
+[triggers]
+crons = ["*/15 * * * *"]
+
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"
 id = "SUBSTITUIR_PELO_ID_DO_KV"
 
-# Segredos necessários:
-# wrangler secret put BBR_INGEST_SECRET
-# Não colocar chaves ou tokens neste arquivo.
+[vars]
+RENDER_API_BASE = "https://bbr-brawl-stars.onrender.com"
+
+# Configurar no ambiente Cloudflare como secrets:
+# BBR_REFRESH_SECRET
+# BBR_INGEST_SECRET (opcional, para ingestão externa)
