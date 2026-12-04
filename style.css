@@ -1690,3 +1690,14 @@ body.profile-player-route .header {
         margin-left: auto;
     }
 }
+
+
+/* Mantém o atalho do perfil clicável mesmo quando o header não recebe eventos no mobile. */
+@media (max-width: 768px) {
+    body.profile-player-route .header > .nav-account-avatar {
+        position: relative;
+        z-index: 100002;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+}
