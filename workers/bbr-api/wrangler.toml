@@ -7,7 +7,7 @@ crons = ["*/15 * * * *"]
 
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"
-id = "SUBSTITUIR_PELO_ID_DO_KV"
+id = "6d3d3a70e88e462fb07462c2e5c7b74f"
 
 [vars]
 SUPERCELL_API_BASE = "https://bsproxy.royaleapi.dev"
