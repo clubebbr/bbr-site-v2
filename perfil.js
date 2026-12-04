@@ -192,6 +192,9 @@
       setText('profile-exp', fmt(player.expLevel));
       setText('profile-solo', fmt(player.soloVictories));
       setText('profile-duo', fmt(player.duoVictories));
+      const victoryCounts = [player['3vs3Victories'], player.soloVictories, player.duoVictories].map(Number);
+      const totalVictories = victoryCounts.every(Number.isFinite) ? victoryCounts.reduce((sum, count) => sum + count, 0) : null;
+      setText('profile-total-victories', totalVictories === null ? 'Não disponível' : fmt(totalVictories));
       setText('profile-brawlers-count', Array.isArray(player.brawlers) ? fmt(player.brawlers.length) : 'Não disponível');
       setText('profile-skins-count', 'Consultando...');
       // Consulta independente: falhas do provedor de skins nao afetam o perfil.
