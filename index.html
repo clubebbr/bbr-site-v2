@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
-    <link rel="stylesheet" href="style.css?v=mobile-avatar-click-fix-20261204">
+    <link rel="stylesheet" href="style.css?v=navbar-minimal-unified-preview-20261204">
     <link rel="stylesheet" href="perfil.css?v=ios-play-icon-20261203">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
@@ -14,23 +14,46 @@
 <body>
 
     <header class="header">
-<div class="logo-container">
-    <a href="index.html" class="logo-link" aria-label="Página inicial BBR"><img src="imagens/logobbrbranco.png" alt="Logo BBR" class="site-logo"></a>
-    <h1><a href="index.html" class="logo-link">BBR <span>Brawl Stars</span></a></h1>
-</div>
-        <a class="nav-account-avatar" id="nav-account-avatar" href="/conta/" aria-label="Entrar na conta ou abrir meu perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="currentColor"/></svg></a>
-        <button class="profile-mobile-menu-toggle" id="profile-mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="site-nav-tabs" aria-expanded="false"><span aria-hidden="true">☰</span></button>
-        <nav class="nav-tabs" id="site-nav-tabs">
-            <button class="profile-mobile-menu-close" id="profile-mobile-menu-close" type="button" aria-label="Fechar menu">×</button>
-            <a class="tab-btn profile-mobile-menu-home" href="https://clubebbr.com">Início</a>
-            <button class="tab-btn" data-tab="ranking">Membros</button>
-            <button class="tab-btn" data-tab="ranqueada">Ranqueado</button>
-            <button class="tab-btn" data-tab="clubes">Clubes</button>
-            <button class="tab-btn" data-tab="perfil">Buscar Jogador</button>
-            <a class="tab-btn nav-my-account-link" id="nav-my-account-link" href="https://clubebbr.com/conta/">Minha conta</a>
-            <a class="tab-btn" href="https://clubebbr.com/awards/">BBR AWARDS 2026</a>
+        <button class="profile-mobile-menu-toggle" id="profile-mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="site-nav-tabs" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="nav-account-group">
+            <span class="nav-account-label">Minha conta</span>
+            <a class="nav-account-avatar" id="nav-account-avatar" href="/conta/" aria-label="Entrar na conta ou abrir meu perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="currentColor"/></svg>
+            </a>
+        </div>
+        <nav class="nav-tabs" id="site-nav-tabs" aria-label="Navegação principal">
+            <button class="profile-mobile-menu-close" id="profile-mobile-menu-close" type="button" aria-label="Fechar menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <a class="tab-btn profile-mobile-menu-home" href="/" data-tab="home">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                <span>Início</span>
+            </a>
+            <a class="tab-btn" href="/clubes" data-tab="clubes">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M12 9v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <span>Clubes</span>
+            </a>
+            <a class="tab-btn" href="/membros" data-tab="ranking">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                <span>Membros</span>
+            </a>
+            <a class="tab-btn" href="/ranqueado" data-tab="ranqueada">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Ranqueado</span>
+            </a>
+            <a class="tab-btn" href="/buscar" data-tab="perfil">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>Buscar Jogador</span>
+            </a>
+            <a class="tab-btn nav-awards-link" href="/awards">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>BBR Awards</span>
+            </a>
         </nav>
     </header>
+    <button class="nav-drawer-backdrop" id="nav-drawer-backdrop" type="button" aria-label="Fechar menu"></button>
 
     <main class="content-container">
         
