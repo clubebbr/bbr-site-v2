@@ -38,7 +38,11 @@ function corsHeaders(request) {
   }
 
   return allowed
-    ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" }
+    ? {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Expose-Headers": "X-BBR-Data-Updated",
+        "Vary": "Origin"
+      }
     : {};
 }
 
