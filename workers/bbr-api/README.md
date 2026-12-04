@@ -59,7 +59,7 @@ Corpo:
 
 1. Criar namespace KV exclusivo para a BBR API.
 2. Substituir o ID de exemplo em `wrangler.toml`.
-3. Criar o Worker `bbr-api) e fazer deploy a partir desta pasta.
+3. Criar o Worker `bbr-api` e fazer deploy a partir desta pasta.
 4. Configurar o secret `BBR_REFRESH_SECRET`.
 5. Ativar o Cron Trigger de 15 minutos.
 6. Testar `/health`, `/internal/refresh` e as três rotas de leitura.
