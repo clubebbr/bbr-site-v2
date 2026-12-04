@@ -10,8 +10,9 @@ binding = "BBR_API_CACHE"
 id = "SUBSTITUIR_PELO_ID_DO_KV"
 
 [vars]
-RENDER_API_BASE = "https://bbr-brawl-stars.onrender.com"
+SUPERCELL_API_BASE = "https://bsproxy.royaleapi.dev"
 
-# Configurar no ambiente Cloudflare como secrets:
+# Configurar como secrets no Cloudflare Worker:
+# SUPERCELL_API_KEY
 # BBR_REFRESH_SECRET
-# BBR_INGEST_SECRET (opcional, para ingestão externa)
+# BBR_INGEST_SECRET (opcional)
