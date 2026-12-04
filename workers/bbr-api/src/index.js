@@ -1,5 +1,6 @@
 const TAG_PATTERN = /^[0289PYLQGRJCUV]{3,15}$/;
 const ALLOWED_ORIGIN = "https://clubebbr.com";
+const DEFAULT_PROXY_BASE = "https://bsproxy.royaleapi.dev";
 const BBR_CLUB_TAGS = [
   "882UJP9GR",
   "CQYU8RQP",
@@ -52,43 +53,113 @@ async function readCached(env, key) {
   });
 }
 
-async function fetchRender(path, env) {
-  const base = String(env.RENDER_API_BASE || "https://bbr-brawl-stars.onrender.com").replace(/\/$/, "");
+async function fetchSupercell(path, env) {
+  if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não configurada.");
+  const base = String(env.SUPERCELL_API_BASE || DEFAULT_PROXY_BASE).replace(/\/$/, "");
   const response = await fetch(base + path, {
-    headers: { "Accept": "application/json" },
-    signal: AbortSignal.timeout(180000)
+    headers: {
+      "Authorization": `Bearer ${env.SUPERCELL_API_KEY}`,
+      "Accept": "application/json"
+    },
+    signal: AbortSignal.timeout(20000)
   });
-  if (!response.ok) throw new Error(`Render respondeu HTTP ${response.status} em ${path}`);
+  if (!response.ok) {
+    const error = new Error(`Proxy da API Brawl Stars respondeu HTTP ${response.status} em ${path}`);
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
+}
+
+async function fetchClub(tag, env) {
+  return fetchSupercell(`/v1/clubs/%23${tag}`, env);
+}
+
+async function fetchPlayer(tag, env) {
+  return fetchSupercell(`/v1/players/%23${tag}`, env);
+}
+
+async function buildRankedRanking(club, env) {
+  const members = Array.isArray(club?.members) ? club.members : [];
+  const ranking = [];
+  const errors = [];
+
+  for (let i = 0; i < members.length; i += 3) {
+    const batch = members.slice(i, i + 3);
+    const results = await Promise.allSettled(batch.map(async member => {
+      const tag = normalizeTag(member.tag);
+      const player = await fetchPlayer(tag, env);
+      await cacheValue(env, `player:${tag}`, player, 3600);
+      return {
+        tag: player.tag,
+        name: player.name,
+        iconId: player.icon?.id || 28000000,
+        clubName: club.name,
+        rankedElo: Number(player.rankedElo || 0),
+        rankedRank: player.rankedRank,
+        rankedRankName: player.rankedRankName,
+        rankedSeasonId: player.rankedSeasonId ?? null,
+        highestSeasonRankedElo: player.highestSeasonRankedElo ?? null
+      };
+    }));
+
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") ranking.push(result.value);
+      else errors.push(batch[index]?.tag || "unknown");
+    });
+  }
+
+  ranking.sort((a, b) => b.rankedElo - a.rankedElo);
+  return {
+    updatedAt: new Date().toISOString(),
+    totalPlayers: members.length,
+    loadedPlayers: ranking.length,
+    failedPlayers: errors.length,
+    complete: errors.length === 0,
+    ranking
+  };
 }
 
 async function refreshCache(env) {
   if (!env.BBR_API_CACHE) throw new Error("KV BBR_API_CACHE não está configurado.");
+  if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
 
-  const jobs = BBR_CLUB_TAGS.map(async tag => {
-    const data = await fetchRender(`/api/club/${tag}`, env);
+  const clubJobs = BBR_CLUB_TAGS.map(async tag => {
+    const data = await fetchClub(tag, env);
     await cacheValue(env, `club:${tag}`, data, 1200);
-    return { type: "club", tag, ok: true };
+    return { type: "club", tag, ok: true, data };
   });
+  const clubResults = await Promise.allSettled(clubJobs);
+  const summary = clubResults.map((result, index) => result.status === "fulfilled"
+    ? { type: "club", tag: BBR_CLUB_TAGS[index], ok: true }
+    : { type: "club", tag: BBR_CLUB_TAGS[index], ok: false, error: String(result.reason?.message || result.reason) });
 
-  jobs.push((async () => {
-    const data = await fetchRender("/api/ranked", env);
-    await cacheValue(env, "ranked:esports", data, 1800);
-    return { type: "ranked", ok: true, complete: data.complete !== false };
-  })());
+  const esportsResult = clubResults[0];
+  if (esportsResult?.status === "fulfilled") {
+    try {
+      const ranked = await buildRankedRanking(esportsResult.value.data, env);
+      if (ranked.complete) {
+        await cacheValue(env, "ranked:esports", ranked, 1800);
+        summary.push({ type: "ranked", ok: true, totalPlayers: ranked.totalPlayers });
+      } else {
+        summary.push({ type: "ranked", ok: false, error: "Ranking parcial; cache anterior preservado.", loadedPlayers: ranked.loadedPlayers, totalPlayers: ranked.totalPlayers });
+      }
+    } catch (error) {
+      summary.push({ type: "ranked", ok: false, error: String(error.message || error) });
+    }
+  } else {
+    summary.push({ type: "ranked", ok: false, error: "Não foi possível obter o clube ESPORTS para montar o ranking." });
+  }
 
-  const results = await Promise.allSettled(jobs);
-  const summary = results.map((result, index) => result.status === "fulfilled"
-    ? result.value
-    : { type: index < BBR_CLUB_TAGS.length ? "club" : "ranked", tag: BBR_CLUB_TAGS[index], ok: false, error: String(result.reason?.message || result.reason) });
-
-  return {
+  const result = {
     updatedAt: new Date().toISOString(),
     total: summary.length,
     succeeded: summary.filter(item => item.ok).length,
     failed: summary.filter(item => !item.ok).length,
     results: summary
   };
+  await cacheValue(env, "meta:last-refresh", result, 86400);
+  return result;
 }
 
 async function ingest(request, env, key) {
@@ -143,16 +214,23 @@ export default {
           "X-BBR-Data-Updated": cached.updatedAt || "unknown"
         });
         try {
-          const player = await fetchRender(`/api/players/${tag}`, env);
+          const player = await fetchPlayer(tag, env);
           await cacheValue(env, `player:${tag}`, player, 3600);
           return json(player, 200, headers);
         } catch (error) {
-          return json({ error: "Não foi possível carregar o jogador.", detail: String(error.message || error) }, 502, headers);
+          const status = error.status === 404 ? 404 : 502;
+          return json({ error: status === 404 ? "Jogador não encontrado." : "Não foi possível consultar o jogador na API." }, status, headers);
         }
       }
 
       if (path === "/v1/ranked") return withHeaders(await readCached(env, "ranked:esports"), headers);
-      if (path === "/health") return json({ ok: true, service: "bbr-api", cacheConfigured: Boolean(env.BBR_API_CACHE) }, 200, headers);
+      if (path === "/health") return json({
+        ok: true,
+        service: "bbr-api",
+        cacheConfigured: Boolean(env.BBR_API_CACHE),
+        supercellKeyConfigured: Boolean(env.SUPERCELL_API_KEY),
+        provider: "RoyaleAPI Brawl Stars proxy"
+      }, 200, headers);
       return json({ error: "Rota não encontrada." }, 404, headers);
     }
 
@@ -178,7 +256,9 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(refreshCache(env));
+    ctx.waitUntil(refreshCache(env).catch(error => {
+      console.error("Falha no Cron da BBR API:", error);
+    }));
   }
 };
 
