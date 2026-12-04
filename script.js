@@ -83,7 +83,7 @@ async function initAccountNavigation() {
 }
 
 function initTabs() {
-    const buttons = document.querySelectorAll('button.tab-btn');
+    const buttons = document.querySelectorAll('.nav-tabs .tab-btn[data-tab]');
     const contents = document.querySelectorAll('.tab-content');
     const routeToTab = {
         '/': 'home',
@@ -103,6 +103,7 @@ function initTabs() {
 
     const menuToggle = document.getElementById('profile-mobile-menu-toggle');
     const menuClose = document.getElementById('profile-mobile-menu-close');
+    const menuBackdrop = document.getElementById('nav-drawer-backdrop');
 
     function closeProfileMobileMenu() {
         document.body.classList.remove('profile-mobile-menu-open');
@@ -120,6 +121,7 @@ function initTabs() {
     }
 
     if (menuClose) menuClose.addEventListener('click', closeProfileMobileMenu);
+    if (menuBackdrop) menuBackdrop.addEventListener('click', closeProfileMobileMenu);
 
     if (menuToggle) {
         menuToggle.addEventListener('click', () => {
