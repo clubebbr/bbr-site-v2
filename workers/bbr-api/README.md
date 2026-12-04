@@ -31,7 +31,7 @@ O Cron Trigger executa a cada 15 minutos:
 
 - Os sete clubes BBR são atualizados e armazenados no KV por 20 minutos.
 - O ranking ranqueado do BBR | ESPORTS é reconstruído consultando os membros do clube e guardado por 30 minutos.
-- Os perfis de jogadores consultados durante o ranking também são guardados por 1 hora.
+- Os perfis de jogadores consultados durante o ranking são guardados no KV por 5 minutos.
 - Consultas individuais de jogadores são guardadas por 5 minutos.
 - Se uma atualização falhar ou o ranking vier incompleto, o cache válido anterior é preservado.
 
