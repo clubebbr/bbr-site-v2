@@ -1,78 +1,74 @@
-# BBR API — Worker isolado
+# BBR API — Cloudflare Worker
 
-Esta API fica isolada da aplicação Pages atual e usa um namespace KV exclusivo.
+API independente da V1 antiga do Render. O Worker consulta a API oficial do Brawl Stars por meio do proxy público da RoyaleAPI e armazena os resultados no Cloudflare KV.
 
 ## Estado e garantias
 
-- Código em branch separada: `feature/bbr-api-cloudflare`.
+- Código isolado na branch `feature/bbr-api-cloudflare`.
 - Não está conectado ao domínio `clubebbr.com`.
 - Não altera as Pages Functions existentes.
 - Não acessa nem modifica D1, R2, contas, Awards, punições ou skins.
-- Não chama a API da Supercell diretamente.
-- Não contém chave da Supercell.
-- A API antiga do Render permanece como origem de dados nesta primeira fase.
+- Não consulta nem depende da V1 antiga (`bbr-brawl-stars.onrender.com`).
+- Não contém a chave da Supercell no repositório.
+- Nenhuma publicação em produção foi feita.
 
-## Como a atualização funciona
+## Como a comunicação com a Supercell funciona
 
-O Cron Trigger executa a cada 15 minutos e consulta a API atual do Render:
+A API oficial exige que a chave seja usada a partir de IPs autorizados. Para evitar VPS e IP fixo próprio, esta implementação usa o proxy de Brawl Stars documentado pela RoyaleAPI:
 
-- Os sete clubes BBR são guardados no KV por 20 minutos.
-- O ranking ranqueado é guardado por 30 minutos.
-- Jogadores são consultados no Render na primeira solicitação e guardados por 1 hora.
-- Uma falha de atualização não apaga os dados válidos que já estão no KV.
+- Proxy: `https://bsproxy.royaleapi.dev`
+- IP indicado para autorizar na chave da Supercell: `45.79.218.79`
+- A chave continua guardada como secret do Worker.
+- O Cloudflare Worker chama o proxy; a RoyaleAPI encaminha a consulta à Supercell.
 
-Isso mantém o Render aquecido com consultas programadas, reduzindo a chance de o primeiro visitante encontrar o serviço adormecido. A API pública de leitura passa a responder pelo KV depois que o Worker estiver implantado e configurado.
+Documentação: https://docs.royaleapi.com/proxy
 
-## Rotas de leitura
+**Dependência externa:** a consulta passa pelo serviço de proxy da RoyaleAPI. É uma solução sem custo de hospedagem adicional, mas depende da disponibilidade e das regras desse serviço. Não é um proxy operado pela BBR nem pela Supercell.
+
+## Atualização e cache
+
+O Cron Trigger executa a cada 15 minutos:
+
+- Os sete clubes BBR são atualizados e armazenados no KV por 20 minutos.
+- O ranking ranqueado do BBR | ESPORTS é reconstruído consultando os membros do clube e guardado por 30 minutos.
+- Os perfis de jogadores consultados durante o ranking também são guardados por 1 hora.
+- Consultas individuais de jogadores são guardadas por 1 hora.
+- Se uma atualização falhar ou o ranking vier incompleto, o cache válido anterior é preservado.
+
+O ranking mantém o formato utilizado pela V1: `updatedAt`, `totalPlayers`, `loadedPlayers`, `failedPlayers`, `complete` e `ranking`.
+
+## Rotas públicas
 
 - `GET /v1/clubs/:tag`
 - `GET /v1/players/:tag`
 - `GET /v1/ranked`
 - `GET /health`
 
-As rotas devolvem os mesmos objetos JSON recebidos do Render para facilitar a integração futura do frontend.
+As respostas de clube e jogador preservam o JSON da API oficial. O ranking reproduz o formato que a V1 entregava para o site.
 
-## Rota de atualização manual
+## Rotas privadas
 
-- `POST /internal/refresh`
-
-Exige `Authorization: Bearer <BBR_REFRESH_SECRET>`. A rota atualiza os sete clubes e o ranking.
-
-## Rotas privadas de ingestão opcional
-
-Todas exigem `Authorization: Bearer <BBR_INGEST_SECRET>`.
-
+- `POST /internal/refresh` — exige `Authorization: Bearer <BBR_REFRESH_SECRET>`.
 - `POST /internal/cache/club/:tag`
 - `POST /internal/cache/player/:tag`
 - `POST /internal/cache/ranked/esports`
 
-Corpo:
+As rotas de ingestão opcional exigem `BBR_INGEST_SECRET` e recebem `{"data": {}, "ttlSeconds": 900}`.
 
-```json
-{
-  "data": {},
-  "ttlSeconds": 900
-}
-```
+## Configuração necessária no Cloudflare
 
-## Configuração pendente no Cloudflare
+1. Criar um namespace KV exclusivo para esta API.
+2. Substituir `SUBSTITUIR_PELO_ID_DO_KV` em `wrangler.toml` pelo ID real.
+3. Criar a chave da API no portal oficial da Supercell e autorizar o IP `45.79.218.79`.
+4. Adicionar a chave como secret `SUPERCELL_API_KEY` no Worker. Nunca enviar a chave pelo chat ou colocá-la no GitHub.
+5. Criar `BBR_REFRESH_SECRET` como secret.
+6. Fazer deploy do Worker e ativar o Cron Trigger de 15 minutos.
+7. Testar `/health`, executar `POST /internal/refresh` e conferir as três rotas públicas.
 
-1. Criar namespace KV exclusivo para a BBR API.
-2. Substituir o ID de exemplo em `wrangler.toml`.
-3. Criar o Worker `bbr-api` e fazer deploy a partir desta pasta.
-4. Configurar o secret `BBR_REFRESH_SECRET`.
-5. Ativar o Cron Trigger de 15 minutos.
-6. Testar `/health`, `/internal/refresh` e as três rotas de leitura.
+## Migração da V2
 
-O segredo de atualização deve ser aleatório, longo e guardado apenas nos secrets do Worker.
+A V2 ainda não foi alterada para consumir o Worker. Primeiro precisamos implantar e validar esta API isoladamente. Depois, em outra etapa e com aprovação, substituiremos as chamadas da V1 na V2 e testaremos em preview antes de publicar.
 
-## Importante sobre a Supercell
+## Recursos protegidos
 
-A API oficial da Supercell restringe a chave por IP autorizado. Nesta etapa o Worker consulta o Render, que já possui a chave e faz as chamadas à Supercell. Assim não é necessário expor a chave nem criar um novo coletor com IP fixo. Uma migração futura para um coletor independente exigirá planejar a saída IP autorizada.
-
-## Limites
-
-- O Worker não substitui o Render ainda: ele cria cache persistente e reduz chamadas repetidas.
-- A primeira carga após o KV vazio depende da API atual do Render.
-- A V2 ainda não foi alterada para consumir estas rotas.
-- Nenhuma configuração do domínio de produção foi alterada.
+Este Worker usa somente seu namespace KV. Não modifica os bancos D1 de contas, Awards ou punições; não modifica o R2 de capas; não altera Pages Functions, sistema de skins ou dados de perfil.
