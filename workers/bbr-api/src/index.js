@@ -64,7 +64,8 @@ async function fetchSupercell(path, env) {
     signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) {
-    const error = new Error(`Proxy da API Brawl Stars respondeu HTTP ${response.status} em ${path}`);
+    const responseBody = (await response.text()).slice(0, 600);
+    const error = new Error(`Proxy da API Brawl Stars respondeu HTTP ${response.status} em ${path}: ${responseBody || "sem corpo de resposta"}`);
     error.status = response.status;
     throw error;
   }
