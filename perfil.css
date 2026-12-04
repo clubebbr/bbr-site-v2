@@ -441,7 +441,7 @@
     height: 25px;
     object-fit: contain;
 }
-#perfil .profile-current-rank-card .profile-current-rank-display {
+#perfil .profile-rank-card .profile-current-rank-display {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -476,7 +476,7 @@
     line-height: 1.3;
 }
 @media(max-width:420px) {
-    #perfil .profile-current-rank-card .profile-current-rank-display { gap: 9px; }
+    #perfil .profile-rank-card .profile-current-rank-display { gap: 9px; }
     #perfil .profile-current-rank-display > img { flex-basis: 52px; width: 52px; height: 52px; }
     #perfil .profile-current-rank-info strong { font-size: 1.35rem; }
     #perfil .profile-current-rank-info span { font-size: .75rem; }
