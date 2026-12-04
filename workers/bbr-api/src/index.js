@@ -102,7 +102,7 @@ async function buildRankedRanking(club, env) {
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
       const player = await fetchPlayer(tag, env);
-      await cacheValue(env, `player:${tag}`, player, 3600);
+      await cacheValue(env, `player:${tag}`, player, 300);
       return {
         tag: player.tag,
         name: player.name,
@@ -228,7 +228,7 @@ export default {
         });
         try {
           const player = await fetchPlayer(tag, env);
-          await cacheValue(env, `player:${tag}`, player, 3600);
+          await cacheValue(env, `player:${tag}`, player, 300);
           return json(player, 200, headers);
         } catch (error) {
           const status = error.status === 404 ? 404 : 502;
