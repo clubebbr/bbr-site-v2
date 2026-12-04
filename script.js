@@ -11,6 +11,7 @@ const BBR_CLUBS = [
 ];
 
 let clubChart = null;
+let trophyRankingUpdatedAt = null;
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -283,6 +284,14 @@ async function fetchClubData(tag) {
         const cleanTag = tag.replace('#', '');
         const res = await fetch(`${BBR_API_BASE}/clubs/${cleanTag}`);
         if (!res.ok) return null;
+
+        const updatedAt = res.headers.get('X-BBR-Data-Updated');
+        const updatedTime = updatedAt ? Date.parse(updatedAt) : NaN;
+        const currentTime = trophyRankingUpdatedAt ? Date.parse(trophyRankingUpdatedAt) : NaN;
+        if (Number.isFinite(updatedTime) && (!Number.isFinite(currentTime) || updatedTime < currentTime)) {
+            trophyRankingUpdatedAt = updatedAt;
+        }
+
         return await res.json();
     } catch (err) {
         return null;
@@ -290,6 +299,7 @@ async function fetchClubData(tag) {
 }
 
 async function loadDashboardData() {
+    trophyRankingUpdatedAt = null;
     const clubGrid = document.getElementById('club-grid');
     
     if (clubGrid) clubGrid.innerHTML = '<p class="subtext">Carregando clubes...</p>';
@@ -368,6 +378,17 @@ allMembers.push({
     });
 
     renderRanking(allMembers);
+    const trophyUpdated = document.getElementById('ranking-updated');
+    if (trophyUpdated) {
+        if (trophyRankingUpdatedAt) {
+            const date = new Date(trophyRankingUpdatedAt);
+            trophyUpdated.textContent = 'Última atualização: ' + date.toLocaleString('pt-BR', {
+                timeZone: 'America/Sao_Paulo'
+            });
+        } else {
+            trophyUpdated.textContent = 'Horário de atualização indisponível.';
+        }
+    }
     renderHomeMemberSearch();
     renderHomeDashboard();
     if (rankedMembers.length) renderRankedRanking();
