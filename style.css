@@ -1923,22 +1923,36 @@ body.profile-mobile-menu-open .nav-drawer-backdrop {
     .home-ranking-grid .home-fame-card { order: 4; grid-column: auto; grid-row: auto; }
 }
 
-/* Ranking de troféus: deixa explícito que a tabela pode ser deslizada no celular. */
+/* Ranking de troféus: tabela compacta para exibir todas as colunas no celular. */
 @media (max-width: 600px) {
     #ranking .table-card {
-        position: relative;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
+        padding: 8px 6px;
+        overflow-x: hidden;
     }
-    #ranking .table-card::before {
-        content: "Deslize para o lado para ver Clube e Troféus  →";
-        display: block;
-        padding: 0 2px 9px;
-        color: #c9a9e5;
-        font-size: .7rem;
-        font-weight: 600;
-        text-align: right;
-        white-space: nowrap;
+    #ranking .data-table {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+    #ranking .data-table th,
+    #ranking .data-table td {
+        padding: 8px 3px;
+        font-size: clamp(.62rem, 2.45vw, .76rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #ranking .data-table th:nth-child(1),
+    #ranking .data-table td:nth-child(1) { width: 8%; text-align: center; }
+    #ranking .data-table th:nth-child(2),
+    #ranking .data-table td:nth-child(2) { width: 38%; }
+    #ranking .data-table th:nth-child(3),
+    #ranking .data-table td:nth-child(3) { width: 29%; }
+    #ranking .data-table th:nth-child(4),
+    #ranking .data-table td:nth-child(4) { width: 25%; text-align: right; }
+    #ranking .data-table .ranking-avatar {
+        width: 22px;
+        height: 22px;
+        margin-right: 3px;
+        vertical-align: middle;
     }
 }
