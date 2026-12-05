@@ -38,13 +38,18 @@
     const v = Number(elo);
     const starts = [0,250,500,750,1000,1250,1500,2000,2500,3000,3500,4000,4500,5000,5500,6000,6750,7500,8250,9250,10250,11250];
     const names = ['Bronze','Prata','Ouro','Diamante','Mítica','Lendária','Mestres','Pro'];
+    const bases = ['bronze','silver','gold','diamond','mythic','legendary','masters','pro'];
     let index = 0;
     for (let i = 0; i < starts.length; i++) if (v >= starts[i]) index = i;
-    const name = names[Math.min(names.length - 1, Math.floor(index / 3))];
+    const division = Math.min(names.length - 1, Math.floor(index / 3));
+    const tierId = 58000000 + index;
     const roman = ['I','II','III'][index % 3];
-    const bases = ['bronze','silver','gold','diamond','mythic','legendary','masters','pro'];
-    const base = bases[Math.min(bases.length - 1, Math.floor(index / 3))];
-    return { name: name + (index < 18 ? ' ' + roman : ''), src: 'imagens/ranked-' + base + '.webp' };
+    return {
+      name: names[division] + (index < 18 ? ' ' + roman : ''),
+      src: 'https://raw.githubusercontent.com/Brawlify/CDN/master/ranked/tiered/' + tierId + '.png',
+      fallback: 'https://cdn.brawlify.com/ranked/tiered/' + tierId + '.png',
+      divisionFallback: 'imagens/ranked-' + bases[division] + '.webp'
+    };
   }
   const roleName = role => ({president:'Presidente',vicepresident:'Vice-presidente',senior:'Perito',member:'Membro'})[String(role || '').toLowerCase().replace(/[^a-z]/g,'')] || 'Membro';
   async function getJson(url) {
@@ -283,8 +288,16 @@
         const info = rankInfo(elo);
         setText(prefix + '-rank-name', info?.name || 'Divisão não disponível');
         const img = byId(prefix + '-rank-icon');
-        if (info) setImage(prefix + '-rank-icon', info.src);
-        else img.hidden = true;
+        if (info) {
+          setImage(prefix + '-rank-icon', info.src, info.fallback);
+          const rankImage = byId(prefix + '-rank-icon');
+          rankImage.addEventListener('error', () => {
+            if (rankImage.src === info.fallback) {
+              rankImage.onerror = null;
+              rankImage.src = info.divisionFallback;
+            }
+          }, { once: true });
+        } else img.hidden = true;
       }
       result.hidden = false;
       message.hidden = true;
