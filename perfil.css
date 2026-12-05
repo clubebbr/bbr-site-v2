@@ -481,3 +481,20 @@
     #perfil .profile-current-rank-info strong { font-size: 1.35rem; }
     #perfil .profile-current-rank-info span { font-size: .75rem; }
 }
+
+
+/* Ranqueada no perfil: mantém emblema e pontuação na mesma linha em celulares estreitos. */
+@media (max-width: 420px) {
+    #perfil .profile-rank-card .profile-current-rank-display { gap: 6px; }
+    #perfil .profile-current-rank-display > img {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+    }
+    #perfil .profile-current-rank-info { min-width: 0; }
+    #perfil .profile-current-rank-info strong {
+        white-space: nowrap;
+        font-size: clamp(.92rem, 4vw, 1.12rem);
+        letter-spacing: -.025em;
+    }
+}
