@@ -340,7 +340,8 @@ export default {
         }
       }
 
-      if (path === "/v1/ranked") return withHeaders(await readCached(env, "ranked:esports"), headers);\n      if (path === "/v1/fame") return withHeaders(await readCached(env, "fame:ranking"), headers);
+      if (path === "/v1/ranked") return withHeaders(await readCached(env, "ranked:esports"), headers);
+      if (path === "/v1/fame") return withHeaders(await readCached(env, "fame:ranking"), headers);
       if (path === "/health") return json({
         ok: true,
         service: "bbr-api",
