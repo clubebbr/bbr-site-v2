@@ -92,6 +92,100 @@ async function fetchPlayer(tag, env) {
   return fetchSupercell(`/v1/players/%23${tag}`, env);
 }
 
+function getFamePoints(player) {
+  const raw = player?.fame ?? player?.famePoints ?? player?.totalFame ?? null;
+  if (raw && typeof raw === "object") {
+    const value = raw.points ?? raw.value ?? raw.total ?? raw.progress;
+    return value === null || value === undefined || value === "" ? null : Number(value);
+  }
+  return raw === null || raw === undefined || raw === "" ? null : Number(raw);
+}
+
+function getFameTier(points) {
+  if (!Number.isFinite(points) || points < 0) return null;
+  const thresholds = [
+    [449100, "STARR FORCE FAME III"], [374100, "STARR FORCE FAME II"], [299100, "STARR FORCE FAME I"],
+    [249100, "ALIEN FAME III"], [199100, "ALIEN FAME II"], [149100, "ALIEN FAME I"],
+    [129100, "METEORIC FAME III"], [109100, "METEORIC FAME II"], [89100, "METEORIC FAME I"],
+    [77100, "SOLAR FAME III"], [65100, "SOLAR FAME II"], [53100, "SOLAR FAME I"],
+    [45100, "SATURNIAN FAME III"], [37100, "SATURNIAN FAME II"], [29100, "SATURNIAN FAME I"],
+    [24600, "MARTIAN FAME III"], [20100, "MARTIAN FAME II"], [15600, "MARTIAN FAME I"],
+    [12400, "LUNAR FAME III"], [9200, "LUNAR FAME II"], [6000, "LUNAR FAME I"],
+    [4000, "GLOBAL FAME III"], [2000, "GLOBAL FAME II"], [0, "GLOBAL FAME I"]
+  ];
+  return thresholds.find(([minimum]) => points >= minimum)?.[1] || "GLOBAL FAME I";
+}
+
+async function buildFameClubRanking(club, env) {
+  const members = Array.isArray(club?.members) ? club.members : [];
+  const ranking = [];
+  const errors = [];
+  for (let i = 0; i < members.length; i += 3) {
+    const batch = members.slice(i, i + 3);
+    const results = await Promise.allSettled(batch.map(async member => {
+      const tag = normalizeTag(member.tag);
+      const player = await fetchPlayer(tag, env);
+      await cacheValue(env, `player:${tag}`, player, 300);
+      const fame = getFamePoints(player);
+      if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
+      return {
+        tag: player.tag || member.tag,
+        name: player.name || member.name || "Jogador",
+        iconId: player.icon?.id || 28000000,
+        clubName: club.name || "Clube BBR",
+        fame,
+        fameTier: getFameTier(fame)
+      };
+    }));
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") ranking.push(result.value);
+      else errors.push(batch[index]?.tag || "unknown");
+    });
+  }
+  return {
+    updatedAt: new Date().toISOString(),
+    clubTag: club.tag,
+    totalPlayers: members.length,
+    loadedPlayers: ranking.length,
+    failedPlayers: errors.length,
+    complete: errors.length === 0 && ranking.length === members.length,
+    ranking
+  };
+}
+
+async function refreshFameRanking(env, clubResults) {
+  const rawRotation = await env.BBR_API_CACHE.get("fame:rotation");
+  const rotation = Number.isInteger(Number(rawRotation)) ? Number(rawRotation) % BBR_CLUB_TAGS.length : 0;
+  const clubResult = clubResults[rotation];
+  if (clubResult?.status === "fulfilled") {
+    const club = clubResult.value.data;
+    try {
+      const fameClub = await buildFameClubRanking(club, env);
+      if (fameClub.complete) {
+        await cacheValue(env, `fame:club:${BBR_CLUB_TAGS[rotation]}`, fameClub, 86400);
+        await env.BBR_API_CACHE.put("fame:rotation", String((rotation + 1) % BBR_CLUB_TAGS.length));
+      }
+    } catch (error) {
+      console.error("Falha ao atualizar fama do clube:", BBR_CLUB_TAGS[rotation], error?.message || String(error));
+    }
+  }
+
+  const clubRankings = await Promise.all(BBR_CLUB_TAGS.map(tag => env.BBR_API_CACHE.get(`fame:club:${tag}`, "json")));
+  const available = clubRankings.filter(value => value && Array.isArray(value.data?.ranking));
+  const ranking = available.flatMap(value => value.data.ranking);
+  const totalPlayers = clubRankings.reduce((sum, value) => sum + Number(value?.data?.totalPlayers || 0), 0);
+  const result = {
+    updatedAt: new Date().toISOString(),
+    totalPlayers,
+    loadedPlayers: ranking.length,
+    complete: available.length === BBR_CLUB_TAGS.length && ranking.length === totalPlayers,
+    clubsUpdated: available.length,
+    ranking: ranking.sort((a, b) => b.fame - a.fame)
+  };
+  await cacheValue(env, "fame:ranking", result, 86400);
+  return result;
+}
+
 async function buildRankedRanking(club, env) {
   const members = Array.isArray(club?.members) ? club.members : [];
   const ranking = [];
@@ -163,6 +257,9 @@ async function refreshCache(env) {
   } else {
     summary.push({ type: "ranked", ok: false, error: "Não foi possível obter o clube ESPORTS para montar o ranking." });
   }
+
+  const fameResult = await refreshFameRanking(env, clubResults);
+  summary.push({ type: "fame", ok: fameResult.loadedPlayers > 0, totalPlayers: fameResult.totalPlayers, loadedPlayers: fameResult.loadedPlayers, clubsUpdated: fameResult.clubsUpdated });
 
   const result = {
     updatedAt: new Date().toISOString(),
@@ -236,7 +333,7 @@ export default {
         }
       }
 
-      if (path === "/v1/ranked") return withHeaders(await readCached(env, "ranked:esports"), headers);
+      if (path === "/v1/ranked") return withHeaders(await readCached(env, "ranked:esports"), headers);\n      if (path === "/v1/fame") return withHeaders(await readCached(env, "fame:ranking"), headers);
       if (path === "/health") return json({
         ok: true,
         service: "bbr-api",
