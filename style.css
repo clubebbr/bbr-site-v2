@@ -1956,3 +1956,11 @@ body.profile-mobile-menu-open .nav-drawer-backdrop {
         vertical-align: middle;
     }
 }
+
+/* Evita a quebra do título do ranking ranqueado em telas pequenas. */
+@media (max-width: 600px) {
+    #ranqueada > h2 {
+        white-space: nowrap;
+        font-size: clamp(0.82rem, 3.8vw, 1.15rem);
+    }
+}
