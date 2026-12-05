@@ -1911,3 +1911,34 @@ body.profile-mobile-menu-open .nav-drawer-backdrop {
 @media (prefers-reduced-motion: reduce) {
     .nav-tabs, .nav-drawer-backdrop { transition: none !important; }
 }
+
+
+/* BBR — ordem dos rankings de Skins e Fama na página inicial. */
+@media (min-width: 701px) {
+    .home-ranking-grid .home-skins-card { grid-column: 1; grid-row: 2; }
+    .home-ranking-grid .home-fame-card { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 700px) {
+    .home-ranking-grid .home-skins-card { order: 3; grid-column: auto; grid-row: auto; }
+    .home-ranking-grid .home-fame-card { order: 4; grid-column: auto; grid-row: auto; }
+}
+
+/* Ranking de troféus: deixa explícito que a tabela pode ser deslizada no celular. */
+@media (max-width: 600px) {
+    #ranking .table-card {
+        position: relative;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+    #ranking .table-card::before {
+        content: "Deslize para o lado para ver Clube e Troféus  →";
+        display: block;
+        padding: 0 2px 9px;
+        color: #c9a9e5;
+        font-size: .7rem;
+        font-weight: 600;
+        text-align: right;
+        white-space: nowrap;
+    }
+}
