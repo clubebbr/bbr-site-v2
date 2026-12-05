@@ -959,8 +959,8 @@ async function loadHomeFame() {
         if (updatedLabel) {
             const updated = data.updatedAt ? new Date(data.updatedAt) : null;
             updatedLabel.textContent = updated && !Number.isNaN(updated.getTime())
-                ? 'Dados atualizados em ' + updated.toLocaleString('pt-BR') + ' • atualização automática'
-                : 'Atualização automática pelo sistema da BBR.';
+                ? 'Última atualização: ' + updated.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+                : 'Última atualização indisponível.';
         }
     } catch (error) {
         console.error('Erro ao carregar TOP 5 de fama:', error);
