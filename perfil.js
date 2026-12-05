@@ -62,6 +62,17 @@
       clearTimeout(timeout);
     }
   }
+  // Encerra a reprodução ao sair do perfil, sem remover a música cadastrada.
+  window.BBR_stopProfileMusic = () => {
+    const audio = byId('profile-binho-audio');
+    if (!audio) return;
+    audio.pause();
+    try { audio.currentTime = 0; } catch (_) {}
+    const progress = byId('profile-binho-progress');
+    const currentTime = byId('profile-binho-current');
+    if (progress) progress.value = '0';
+    if (currentTime) currentTime.textContent = '0:00';
+  };
   async function loadProfileMusic(tag) {
     const container=byId('profile-binho-music');
     const audio=byId('profile-binho-audio');
