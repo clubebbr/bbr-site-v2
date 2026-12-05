@@ -597,11 +597,16 @@ function renderRankingView() {
             ][index];
 
             card.append(
-                rankingText('div', 'podium-place', [
-                    '🥇 1º LUGAR',
-                    '🥈 2º LUGAR',
-                    '🥉 3º LUGAR'
-                ][index]),
+                (() => {
+                    const place = rankingText('div', 'podium-place', [
+                        '🥇 1º LUGAR',
+                        '🥈 2º LUGAR',
+                        '🥉 3º LUGAR'
+                    ][index]);
+                    const movementIndicator = createRankMovementIndicator(player);
+                    if (movementIndicator) place.appendChild(movementIndicator);
+                    return place;
+                })(),
 
 Object.assign(document.createElement('img'), {
     src: `https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png`,
