@@ -186,7 +186,9 @@ async function refreshFameRanking(env, clubResults) {
     clubsUpdated: available.length,
     ranking: ranking.sort((a, b) => b.fame - a.fame)
   };
-  await cacheValue(env, "fame:ranking", result, 86400);
+  // Só publica o ranking quando os sete clubes tiverem dados completos.
+  // Se a atualização ainda estiver em andamento, preserva o último ranking válido.
+  if (result.complete) await cacheValue(env, "fame:ranking", result, 86400);
   return result;
 }
 
