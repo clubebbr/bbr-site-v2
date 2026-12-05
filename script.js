@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHomeMemberSearch();
     loadDashboardData();
     loadRankedRanking();
+    window.setInterval(loadHomeFame, 5 * 60 * 1000);
     const clubModal = document.getElementById('club-modal');
     if (clubModal) {
         clubModal.addEventListener('click', (event) => {
@@ -892,10 +893,95 @@ async function loadHomeSkins(members) {
     }
 }
 
+let homeFameLoadInProgress = false;
+
+function renderHomeFame(data, members) {
+    const container = document.getElementById('home-fame-top');
+    if (!container) return;
+    const byTag = new Map((Array.isArray(members) ? members : []).map(member => [normalizePlayerTag(member.tag), member]));
+    const ranked = (Array.isArray(data?.ranking) ? data.ranking : [])
+        .map(item => ({ item, member: byTag.get(normalizePlayerTag(item.tag)) || item }))
+        .filter(entry => Number.isFinite(Number(entry.item.fame)) && Number(entry.item.fame) >= 0)
+        .sort((a, b) => Number(b.item.fame) - Number(a.item.fame))
+        .slice(0, 5);
+
+    container.replaceChildren();
+    if (!ranked.length) {
+        const empty = document.createElement('p');
+        empty.className = 'home-loading';
+        empty.textContent = 'O ranking de fama aparecerá assim que os dados dos clubes forem atualizados.';
+        container.appendChild(empty);
+        return;
+    }
+
+    ranked.forEach(({ item, member }, index) => {
+        const row = document.createElement('div');
+        row.className = 'home-top-row home-fame-row';
+        const place = document.createElement('span');
+        place.className = 'home-top-place home-place-' + (index + 1);
+        place.textContent = ['1º', '2º', '3º', '4º', '5º'][index];
+        const avatar = document.createElement('img');
+        avatar.className = 'home-top-avatar';
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (member.iconId || item.iconId || 28000000) + '.png';
+        avatar.alt = '';
+        const identity = document.createElement('div');
+        identity.className = 'home-top-identity';
+        identity.appendChild(createPlayerProfileLink({ ...member, tag: item.tag, name: item.name || member.name }, 'home-player-link'));
+        const detail = document.createElement('span');
+        detail.className = 'home-top-detail';
+        detail.textContent = item.clubName || member.clubName || '';
+        identity.appendChild(detail);
+        const scoreWrap = document.createElement('div');
+        scoreWrap.className = 'home-fame-score-wrap';
+        const score = document.createElement('strong');
+        score.className = 'home-fame-score';
+        score.textContent = Number(item.fame).toLocaleString('pt-BR');
+        const tier = document.createElement('span');
+        tier.className = 'home-fame-tier';
+        tier.textContent = item.fameTier || 'Fama não identificada';
+        scoreWrap.append(score, tier);
+        row.append(place, avatar, identity, scoreWrap);
+        container.appendChild(row);
+    });
+}
+
+async function loadHomeFame() {
+    const container = document.getElementById('home-fame-top');
+    if (!container || homeFameLoadInProgress) return;
+    homeFameLoadInProgress = true;
+    const updatedLabel = document.getElementById('home-fame-updated');
+    try {
+        const response = await fetch(BBR_API_BASE + '/fame', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Ranking de fama indisponível');
+        const data = await response.json();
+        if (!Array.isArray(data.ranking)) throw new Error('Resposta inválida');
+        renderHomeFame(data, rankingMembers);
+        if (updatedLabel) {
+            const updated = data.updatedAt ? new Date(data.updatedAt) : null;
+            updatedLabel.textContent = updated && !Number.isNaN(updated.getTime())
+                ? 'Dados atualizados em ' + updated.toLocaleString('pt-BR') + ' • atualização automática'
+                : 'Atualização automática pelo sistema da BBR.';
+        }
+    } catch (error) {
+        console.error('Erro ao carregar TOP 5 de fama:', error);
+        if (!container.children.length || container.querySelector('.home-loading')) {
+            container.replaceChildren();
+            const empty = document.createElement('p');
+            empty.className = 'home-loading';
+            empty.textContent = 'Não foi possível carregar o ranking de fama agora.';
+            container.appendChild(empty);
+        }
+        if (updatedLabel) updatedLabel.textContent = 'O ranking será atualizado quando os dados estiverem disponíveis.';
+    } finally {
+        homeFameLoadInProgress = false;
+    }
+}
+
 function renderHomeDashboard() {
     renderHomeTopList('home-trophy-top', rankingMembers, 'trophies', 'Troféus');
     renderHomeTopList('home-ranked-top', rankedMembers, 'rankedElo', 'Pontos ranqueados');
     loadHomeSkins(rankingMembers);
+    loadHomeFame();
 }
 
 function renderChart(labels, data) {
