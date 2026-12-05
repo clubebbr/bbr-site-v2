@@ -46,9 +46,8 @@
     const roman = ['I','II','III'][index % 3];
     return {
       name: names[division] + (index < 18 ? ' ' + roman : ''),
-      src: 'https://raw.githubusercontent.com/Brawlify/CDN/master/ranked/tiered/' + tierId + '.png',
-      fallback: 'https://cdn.brawlify.com/ranked/tiered/' + tierId + '.png',
-      divisionFallback: 'imagens/ranked-' + bases[division] + '.webp'
+      src: 'https://cdn.brawlify.com/ranked/tiered/' + tierId + '.png',
+      fallback: 'imagens/ranked-' + bases[division] + '.webp'
     };
   }
   const roleName = role => ({president:'Presidente',vicepresident:'Vice-presidente',senior:'Perito',member:'Membro'})[String(role || '').toLowerCase().replace(/[^a-z]/g,'')] || 'Membro';
@@ -288,16 +287,8 @@
         const info = rankInfo(elo);
         setText(prefix + '-rank-name', info?.name || 'Divisão não disponível');
         const img = byId(prefix + '-rank-icon');
-        if (info) {
-          setImage(prefix + '-rank-icon', info.src, info.fallback);
-          const rankImage = byId(prefix + '-rank-icon');
-          rankImage.addEventListener('error', () => {
-            if (rankImage.src === info.fallback) {
-              rankImage.onerror = null;
-              rankImage.src = info.divisionFallback;
-            }
-          }, { once: true });
-        } else img.hidden = true;
+        if (info) setImage(prefix + '-rank-icon', info.src, info.fallback);
+        else img.hidden = true;
       }
       result.hidden = false;
       message.hidden = true;
