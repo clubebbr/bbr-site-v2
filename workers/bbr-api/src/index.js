@@ -104,16 +104,16 @@ function getFamePoints(player) {
 function getFameTier(points) {
   if (!Number.isFinite(points) || points < 0) return null;
   const thresholds = [
-    [449100, "STARR FORCE FAME III"], [374100, "STARR FORCE FAME II"], [299100, "STARR FORCE FAME I"],
-    [249100, "ALIEN FAME III"], [199100, "ALIEN FAME II"], [149100, "ALIEN FAME I"],
-    [129100, "METEORIC FAME III"], [109100, "METEORIC FAME II"], [89100, "METEORIC FAME I"],
-    [77100, "SOLAR FAME III"], [65100, "SOLAR FAME II"], [53100, "SOLAR FAME I"],
-    [45100, "SATURNIAN FAME III"], [37100, "SATURNIAN FAME II"], [29100, "SATURNIAN FAME I"],
-    [24600, "MARTIAN FAME III"], [20100, "MARTIAN FAME II"], [15600, "MARTIAN FAME I"],
-    [12400, "LUNAR FAME III"], [9200, "LUNAR FAME II"], [6000, "LUNAR FAME I"],
-    [4000, "GLOBAL FAME III"], [2000, "GLOBAL FAME II"], [0, "GLOBAL FAME I"]
+    [449100, "Starr Force III"], [374100, "Starr Force II"], [299100, "Starr Force I"],
+    [249100, "Alien III"], [199100, "Alien II"], [149100, "Alien I"],
+    [129100, "Meteoric III"], [109100, "Meteoric II"], [89100, "Meteoric I"],
+    [77100, "Solar III"], [65100, "Solar II"], [53100, "Solar I"],
+    [45100, "Saturnian III"], [37100, "Saturnian II"], [29100, "Saturnian I"],
+    [24600, "Martian III"], [20100, "Martian II"], [15600, "Martian I"],
+    [12400, "Lunar III"], [9200, "Lunar II"], [6000, "Lunar I"],
+    [4000, "Global III"], [2000, "Global II"], [0, "Global I"]
   ];
-  return thresholds.find(([minimum]) => points >= minimum)?.[1] || "GLOBAL FAME I";
+  return thresholds.find(([minimum]) => points >= minimum)?.[1] || "Global I";
 }
 
 async function buildFameClubRanking(club, env) {
