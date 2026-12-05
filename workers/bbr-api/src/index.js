@@ -174,8 +174,12 @@ async function refreshFameRanking(env, clubResults) {
   const available = clubRankings.filter(value => value && Array.isArray(value.data?.ranking));
   const ranking = available.flatMap(value => value.data.ranking);
   const totalPlayers = clubRankings.reduce((sum, value) => sum + Number(value?.data?.totalPlayers || 0), 0);
+  const oldestUpdate = available
+    .map(value => Date.parse(value.updatedAt || value.data.updatedAt))
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b)[0];
   const result = {
-    updatedAt: new Date().toISOString(),
+    updatedAt: oldestUpdate ? new Date(oldestUpdate).toISOString() : new Date().toISOString(),
     totalPlayers,
     loadedPlayers: ranking.length,
     complete: available.length === BBR_CLUB_TAGS.length && ranking.length === totalPlayers,
