@@ -46,8 +46,8 @@
     const roman = ['I','II','III'][index % 3];
     return {
       name: names[division] + (index < 18 ? ' ' + roman : ''),
-      src: 'https://cdn.brawlify.com/ranked/tiered/' + tierId + '.png',
-      fallback: 'imagens/ranked-' + bases[division] + '.webp'
+      src: 'https://raw.githubusercontent.com/Brawlify/CDN/master/ranked/tiered/' + tierId + '.png',
+      fallback: 'https://cdn.brawlify.com/ranked/tiered/' + tierId + '.png'
     };
   }
   const roleName = role => ({president:'Presidente',vicepresident:'Vice-presidente',senior:'Perito',member:'Membro'})[String(role || '').toLowerCase().replace(/[^a-z]/g,'')] || 'Membro';
