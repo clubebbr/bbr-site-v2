@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHomeMemberSearch();
     loadDashboardData();
     loadRankedRanking();
+    window.setInterval(loadHomeFame, 5 * 60 * 1000);
     const clubModal = document.getElementById('club-modal');
     if (clubModal) {
         clubModal.addEventListener('click', (event) => {
