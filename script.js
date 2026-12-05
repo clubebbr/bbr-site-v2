@@ -979,7 +979,8 @@ async function loadHomeFame() {
 function renderHomeDashboard() {
     renderHomeTopList('home-trophy-top', rankingMembers, 'trophies', 'Troféus');
     renderHomeTopList('home-ranked-top', rankedMembers, 'rankedElo', 'Pontos ranqueados');
-    loadHomeSkins(rankingMembers);\n    loadHomeFame();
+    loadHomeSkins(rankingMembers);
+    loadHomeFame();
 }
 
 function renderChart(labels, data) {
