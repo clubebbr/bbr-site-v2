@@ -123,6 +123,7 @@ function initTabs() {
         const route = routeInfo();
         syncProfileMobileMenu(route);
         activateTab(route.tab);
+        if (!route.playerTag && typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
         if (route.tab === 'perfil' && !route.playerTag) resetProfileSearch();
         if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
             window.verMembrosDoClube('#' + route.clubTag.replace(/^#/, ''));
@@ -134,6 +135,7 @@ function initTabs() {
             e.preventDefault();
             const targetId = btn.getAttribute('data-tab');
             closeProfileMobileMenu();
+            if (targetId !== 'perfil' && typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
             activateTab(targetId);
             if (targetId === 'perfil') resetProfileSearch();
             const targetPath = pathForTab[targetId] || '/';
@@ -147,6 +149,7 @@ function initTabs() {
     window.addEventListener('popstate', applyCurrentRoute);
 }
 async function verMembrosDoClube(tag) {
+    if (typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
     const cleanTag = tag.replace('#', '');
     const clubPath = '/clube/' + encodeURIComponent(cleanTag.toUpperCase());
     if (window.location.pathname !== clubPath) {
