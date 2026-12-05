@@ -124,8 +124,9 @@ async function buildFameClubRanking(club, env) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
-      const player = await fetchPlayer(tag, env);
-      await cacheValue(env, `player:${tag}`, player, 300);
+      const cachedPlayer = await env.BBR_API_CACHE.get(`player:${tag}`, "json");
+      const player = cachedPlayer?.data || await fetchPlayer(tag, env);
+      if (!cachedPlayer?.data) await cacheValue(env, `player:${tag}`, player, 300);
       const fame = getFamePoints(player);
       if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
       return {
