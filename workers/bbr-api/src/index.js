@@ -218,8 +218,6 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
   const clubTag = BBR_CLUB_TAGS[rotation];
   const clubResult = clubResults[rotation];
 
-  // Avança a rotação mesmo quando um clube ou algum jogador falha.
-  // Assim, um problema pontual não deixa os demais seis clubes bloqueados.
   try {
     if (clubResult?.status === "fulfilled") {
       const club = clubResult.value.data;
@@ -256,8 +254,6 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
     }
   } catch (error) {
     console.error("Falha ao atualizar fama do clube:", clubTag, error?.message || String(error));
-  } finally {
-    // A rotação é calculada pelo horário do Cron; nenhuma gravação KV é necessária.
   }
 
   const clubRankings = await Promise.all(
