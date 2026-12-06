@@ -156,40 +156,87 @@ async function buildFameClubRanking(club, env) {
 
 async function refreshFameRanking(env, clubResults) {
   const rawRotation = await env.BBR_API_CACHE.get("fame:rotation");
-  const rotation = Number.isInteger(Number(rawRotation)) ? Number(rawRotation) % BBR_CLUB_TAGS.length : 0;
+  const parsedRotation = Number.parseInt(rawRotation, 10);
+  const rotation = Number.isInteger(parsedRotation)
+    ? ((parsedRotation % BBR_CLUB_TAGS.length) + BBR_CLUB_TAGS.length) % BBR_CLUB_TAGS.length
+    : 0;
+  const clubTag = BBR_CLUB_TAGS[rotation];
   const clubResult = clubResults[rotation];
-  if (clubResult?.status === "fulfilled") {
-    const club = clubResult.value.data;
-    try {
-      const fameClub = await buildFameClubRanking(club, env);
-      if (fameClub.complete) {
-        await cacheValue(env, `fame:club:${BBR_CLUB_TAGS[rotation]}`, fameClub, 86400);
-        await env.BBR_API_CACHE.put("fame:rotation", String((rotation + 1) % BBR_CLUB_TAGS.length));
+
+  // Avança a rotação mesmo quando um clube ou algum jogador falha.
+  // Assim, um problema pontual não deixa os demais seis clubes bloqueados.
+  try {
+    if (clubResult?.status === "fulfilled") {
+      const club = clubResult.value.data;
+      const fresh = await buildFameClubRanking(club, env);
+      const cacheKey = `fame:club:${clubTag}`;
+      const previous = await env.BBR_API_CACHE.get(cacheKey, "json");
+      const currentTags = new Set(
+        (Array.isArray(club?.members) ? club.members : []).map(member => normalizeTag(member.tag))
+      );
+      const merged = new Map();
+
+      // Mantém os dados anteriores apenas para membros que ainda pertencem ao clube.
+      for (const player of previous?.data?.ranking || []) {
+        const tag = normalizeTag(player.tag);
+        if (currentTags.has(tag)) merged.set(tag, player);
       }
-    } catch (error) {
-      console.error("Falha ao atualizar fama do clube:", BBR_CLUB_TAGS[rotation], error?.message || String(error));
+      for (const player of fresh.ranking) merged.set(normalizeTag(player.tag), player);
+
+      const ranking = [...merged.values()].sort((a, b) => b.fame - a.fame);
+      const clubData = {
+        ...fresh,
+        loadedPlayers: ranking.length,
+        failedPlayers: Math.max(0, fresh.totalPlayers - ranking.length),
+        complete: ranking.length === fresh.totalPlayers,
+        ranking
+      };
+
+      // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
+      if (ranking.length > 0) {
+        await cacheValue(env, cacheKey, clubData, 604800);
+      }
+    } else {
+      console.error("Não foi possível obter o clube para atualizar fama:", clubTag);
     }
+  } catch (error) {
+    console.error("Falha ao atualizar fama do clube:", clubTag, error?.message || String(error));
+  } finally {
+    await env.BBR_API_CACHE.put(
+      "fame:rotation",
+      String((rotation + 1) % BBR_CLUB_TAGS.length)
+    );
   }
 
-  const clubRankings = await Promise.all(BBR_CLUB_TAGS.map(tag => env.BBR_API_CACHE.get(`fame:club:${tag}`, "json")));
+  const clubRankings = await Promise.all(
+    BBR_CLUB_TAGS.map(tag => env.BBR_API_CACHE.get(`fame:club:${tag}`, "json"))
+  );
   const available = clubRankings.filter(value => value && Array.isArray(value.data?.ranking));
   const ranking = available.flatMap(value => value.data.ranking);
-  const totalPlayers = clubRankings.reduce((sum, value) => sum + Number(value?.data?.totalPlayers || 0), 0);
+  const totalPlayers = clubRankings.reduce(
+    (sum, value) => sum + Number(value?.data?.totalPlayers || 0), 0
+  );
+  const loadedPlayers = ranking.length;
   const oldestUpdate = available
     .map(value => Date.parse(value.updatedAt || value.data.updatedAt))
     .filter(Number.isFinite)
     .sort((a, b) => a - b)[0];
+
   const result = {
     updatedAt: oldestUpdate ? new Date(oldestUpdate).toISOString() : new Date().toISOString(),
     totalPlayers,
-    loadedPlayers: ranking.length,
-    complete: available.length === BBR_CLUB_TAGS.length && ranking.length === totalPlayers,
+    loadedPlayers,
+    complete: available.length === BBR_CLUB_TAGS.length &&
+      clubRankings.every(value => value?.data?.complete === true) &&
+      loadedPlayers === totalPlayers,
     clubsUpdated: available.length,
+    clubsTotal: BBR_CLUB_TAGS.length,
     ranking: ranking.sort((a, b) => b.fame - a.fame)
   };
-  // Só publica o ranking quando os sete clubes tiverem dados completos.
-  // Se a atualização ainda estiver em andamento, preserva o último ranking válido.
-  if (result.complete) await cacheValue(env, "fame:ranking", result, 86400);
+
+  // Publica o melhor ranking disponível. A coleta continua clube a clube
+  // e substitui o resultado parcial conforme novos dados chegam.
+  if (loadedPlayers > 0) await cacheValue(env, "fame:ranking", result, 604800);
   return result;
 }
 
