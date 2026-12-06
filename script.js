@@ -1253,6 +1253,52 @@ function isRankedSponsor(player) {
         RANKED_SPONSOR_TAG.replace('#', '').toUpperCase();
 }
 
+
+function createRankMovementIndicator(player) {
+    if (player.isNewToRanking) {
+        const badge = document.createElement('span');
+        badge.className = 'ranked-movement ranked-movement-new';
+        badge.textContent = 'NOVO';
+        badge.setAttribute('aria-label', 'Novo no ranking');
+        return badge;
+    }
+    const movement = Number(player.rankMovement);
+    if (player.rankMovement === null || player.rankMovement === undefined ||
+        player.rankMovement === '' || !Number.isFinite(movement)) return null;
+    const indicator = document.createElement('span');
+    indicator.className = 'ranked-movement ' +
+        (movement > 0 ? 'ranked-movement-up' : movement < 0 ? 'ranked-movement-down' : 'ranked-movement-same');
+    indicator.setAttribute('aria-label', movement > 0
+        ? 'Subiu ' + movement + (movement === 1 ? ' posição' : ' posições')
+        : movement < 0
+            ? 'Desceu ' + Math.abs(movement) + (Math.abs(movement) === 1 ? ' posição' : ' posições')
+            : 'Permaneceu na mesma posição');
+    indicator.title = indicator.getAttribute('aria-label');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', movement > 0
+        ? 'M12 19V5 M5 12l7-7 7 7'
+        : movement < 0
+            ? 'M12 5v14 M19 12l-7 7-7-7'
+            : 'M5 12h14');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2.4');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    indicator.appendChild(svg);
+    if (movement !== 0) {
+        const amount = document.createElement('span');
+        amount.textContent = String(Math.abs(movement));
+        indicator.appendChild(amount);
+    }
+    return indicator;
+}
+
 function renderRankedRanking() {
     const tbody = document.getElementById('ranked-tbody');
     const podium = document.getElementById('ranked-podium');
@@ -1288,11 +1334,16 @@ function renderRankedRanking() {
 
 
             card.append(
-                rankingText('div', 'podium-place', [
-                    '🥇 1º LUGAR',
-                    '🥈 2º LUGAR',
-                    '🥉 3º LUGAR'
-                ][index]),
+                (() => {
+                    const place = rankingText('div', 'podium-place', [
+                        '🥇 1º LUGAR',
+                        '🥈 2º LUGAR',
+                        '🥉 3º LUGAR'
+                    ][index]);
+                    const movementIndicator = createRankMovementIndicator(player);
+                    if (movementIndicator) place.appendChild(movementIndicator);
+                    return place;
+                })(),
                 avatar,
                 (() => {
                     const name = rankingText('div', 'podium-name', '');
@@ -1354,9 +1405,11 @@ function renderRankedRanking() {
         const sponsor = isRankedSponsor(player);
         if (sponsor) tr.classList.add('ranked-sponsor-row');
 
-        const position = rankingText(
-            'td', '', '#' + (index + 1)
-        );
+        const position = document.createElement('td');
+        position.className = 'ranked-position-cell';
+        position.appendChild(document.createTextNode('#' + (index + 1)));
+        const movementIndicator = createRankMovementIndicator(player);
+        if (movementIndicator) position.appendChild(movementIndicator);
 
         const name = document.createElement('td');
 

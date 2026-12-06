@@ -253,6 +253,28 @@ async function refreshCache(env) {
     try {
       const ranked = await buildRankedRanking(esportsResult.value.data, env);
       if (ranked.complete) {
+        // Compara com a última classificação completa da mesma temporada.
+        const previousRanked = await env.BBR_API_CACHE.get("ranked:esports", "json");
+        const previousRanking = previousRanked?.data?.ranking;
+        const currentSeasonId = String(ranked.ranking[0]?.rankedSeasonId ?? "");
+        const previousSeasonId = String(previousRanking?.[0]?.rankedSeasonId ?? "");
+        const hasComparableSnapshot = Array.isArray(previousRanking) &&
+          previousRanking.length > 0 &&
+          currentSeasonId !== "" &&
+          currentSeasonId === previousSeasonId;
+        const previousPositions = new Map(
+          (hasComparableSnapshot ? previousRanking : []).map((player, index) => [
+            normalizeTag(player.tag), index + 1
+          ])
+        );
+        ranked.ranking.forEach((player, index) => {
+          const previousPosition = hasComparableSnapshot
+            ? previousPositions.get(normalizeTag(player.tag))
+            : undefined;
+          player.previousPosition = previousPosition ?? null;
+          player.rankMovement = previousPosition == null ? null : previousPosition - (index + 1);
+          player.isNewToRanking = hasComparableSnapshot && previousPosition == null;
+        });
         await cacheValue(env, "ranked:esports", ranked, 1800);
         summary.push({ type: "ranked", ok: true, totalPlayers: ranked.totalPlayers });
       } else {
