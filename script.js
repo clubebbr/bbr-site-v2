@@ -159,6 +159,12 @@ function initTabs() {
         return { tab: routeToTab[path] || 'ranking' };
     }
 
+    function scrollPageToTop() {
+        // A navegação entre abas usa pushState e não recarrega o documento.
+        // Portanto, reposiciona a nova página no início explicitamente.
+        window.scrollTo(0, 0);
+    }
+
     function activateTab(targetId) {
         const navItems = document.querySelectorAll('.nav-tabs .tab-btn');
         navItems.forEach(item => item.classList.remove('active'));
@@ -210,12 +216,16 @@ function initTabs() {
                 window.history.pushState({}, '', targetPath);
             }
             activateTab(targetId);
+            scrollPageToTop();
             if (targetId === 'perfil') resetProfileSearch();
         });
     });
 
     applyCurrentRoute();
-    window.addEventListener('popstate', applyCurrentRoute);
+    window.addEventListener('popstate', () => {
+        applyCurrentRoute();
+        scrollPageToTop();
+    });
 }
 async function verMembrosDoClube(tag) {
     if (typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
