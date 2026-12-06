@@ -91,8 +91,8 @@ async function writeTransientCache(key, data, ttlSeconds = 300) {
   }
 }
 
-async function fetchCachedPlayer(tag, env, ttlSeconds = 5400) {
-  const key = `player:${tag}`;
+async function fetchCachedPlayer(tag, env, ttlSeconds = 300, cacheNamespace = "player") {
+  const key = `${cacheNamespace}:${tag}`;
   const cached = await readTransientCache(key);
   if (cached) return cached;
   const player = await fetchPlayer(tag, env);
@@ -184,7 +184,7 @@ async function buildFameClubRanking(club, env) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
-      const player = await fetchCachedPlayer(tag, env, 5400);
+      const player = await fetchCachedPlayer(tag, env, 5400, "fame-player");
       const fame = getFamePoints(player);
       if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
       return {
