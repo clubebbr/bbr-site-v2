@@ -1968,17 +1968,53 @@ body.profile-mobile-menu-open .nav-drawer-backdrop {
 /* Navbar: atalho Início à esquerda e menu lateral à direita. */
 .header > .nav-home-shortcut {
     order: 0 !important;
+    position: relative;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    flex: 0 0 42px !important;
-    width: 42px !important;
-    height: 42px !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
     margin: 0 auto 0 0 !important;
     color: #fff !important;
     text-decoration: none !important;
+    border: 1px solid rgba(190, 132, 255, .28);
+    border-radius: 14px;
+    background: linear-gradient(145deg, rgba(153, 76, 255, .2), rgba(94, 43, 153, .1));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 12px rgba(0,0,0,.14);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .2s ease, color .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.nav-home-shortcut svg { width: 24px; height: 24px; display: block; }
+.nav-home-shortcut svg {
+    width: 25px;
+    height: 25px;
+    display: block;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.28));
+    transition: transform .2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .header > .nav-home-shortcut:hover {
+        color: #fff !important;
+        border-color: rgba(210, 170, 255, .85);
+        background: linear-gradient(145deg, #a855f7, #7136c7);
+        box-shadow: 0 0 0 3px rgba(168,85,247,.16), 0 7px 20px rgba(116,48,190,.38), inset 0 1px 0 rgba(255,255,255,.2);
+        transform: translateY(-2px);
+    }
+    .nav-home-shortcut:hover svg { transform: scale(1.08); }
+}
+.header > .nav-home-shortcut:active {
+    transform: scale(.92);
+    background: linear-gradient(145deg, #8b3fe0, #5d2aa8);
+    box-shadow: 0 0 0 3px rgba(168,85,247,.2), inset 0 2px 5px rgba(0,0,0,.2);
+}
+.header > .nav-home-shortcut:focus-visible {
+    outline: 2px solid #d8b4fe;
+    outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .header > .nav-home-shortcut,
+    .nav-home-shortcut svg { transition: none; }
+}
 .header > .profile-mobile-menu-toggle {
     order: 2 !important;
     margin-left: auto !important;
