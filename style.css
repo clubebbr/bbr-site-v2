@@ -1964,3 +1964,63 @@ body.profile-mobile-menu-open .nav-drawer-backdrop {
         font-size: clamp(0.82rem, 3.8vw, 1.15rem);
     }
 }
+
+/* Navbar: atalho Início à esquerda e menu lateral à direita. */
+.header > .nav-home-shortcut {
+    order: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 auto 0 0 !important;
+    color: #fff !important;
+    text-decoration: none !important;
+}
+.nav-home-shortcut svg { width: 24px; height: 24px; display: block; }
+.header > .profile-mobile-menu-toggle {
+    order: 2 !important;
+    margin-left: auto !important;
+}
+.header > .nav-account-group { display: none !important; }
+
+/* O drawer desliza pela direita. */
+.nav-tabs {
+    left: auto !important;
+    right: 0 !important;
+    border-right: 0 !important;
+    border-left: 1px solid rgba(174,99,255,.4) !important;
+    box-shadow: -14px 0 38px rgba(0,0,0,.35) !important;
+    transform: translateX(105%) !important;
+}
+body.home-mobile-route .nav-tabs,
+body.profile-player-route .nav-tabs {
+    left: auto !important;
+    right: 0 !important;
+}
+body.profile-mobile-menu-open .nav-tabs {
+    transform: translateX(0) !important;
+}
+.nav-tabs .profile-mobile-menu-close {
+    left: 17px !important;
+    right: auto !important;
+}
+@media (max-width: 768px) {
+    .header {
+        justify-content: space-between !important;
+        padding: 9px 14px !important;
+    }
+    .header > .nav-home-shortcut {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        height: 42px !important;
+        margin-right: auto !important;
+    }
+    .header > .profile-mobile-menu-toggle {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        height: 42px !important;
+        margin-left: auto !important;
+    }
+}
