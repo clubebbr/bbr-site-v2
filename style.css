@@ -2135,3 +2135,28 @@ body.profile-mobile-menu-open .nav-tabs {
     .header > .nav-home-shortcut svg,
     .header > .profile-mobile-menu-toggle svg { transition: none !important; }
 }
+
+
+/* Centraliza verticalmente os atalhos da navbar mobile no centro da barra. */
+@media (max-width: 768px) {
+    body.home-mobile-route .header {
+        height: 64px !important;
+        min-height: 64px !important;
+        padding: 0 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        align-content: center !important;
+        flex-wrap: nowrap !important;
+        line-height: normal !important;
+    }
+    body.home-mobile-route .header > .nav-home-shortcut,
+    body.home-mobile-route .header > .profile-mobile-menu-toggle {
+        align-self: center !important;
+        position: relative !important;
+        top: 0 !important;
+        bottom: auto !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        transform-origin: center center !important;
+    }
+}
