@@ -65,6 +65,66 @@ async function readCached(env, key) {
   });
 }
 
+function transientCacheRequest(key) {
+  return new Request(`https://bbr-transient-cache.internal/${encodeURIComponent(key)}`);
+}
+
+async function readTransientCache(key) {
+  try {
+    const response = await caches.default.match(transientCacheRequest(key));
+    return response ? await response.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function writeTransientCache(key, data, ttlSeconds = 300) {
+  try {
+    await caches.default.put(transientCacheRequest(key), new Response(JSON.stringify(data), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": `public, max-age=${ttlSeconds}`
+      }
+    }));
+  } catch (error) {
+    console.warn("Não foi possível atualizar o cache temporário:", key, error?.message || String(error));
+  }
+}
+
+async function fetchCachedPlayer(tag, env, ttlSeconds = 5400) {
+  const key = `player:${tag}`;
+  const cached = await readTransientCache(key);
+  if (cached) return cached;
+  const player = await fetchPlayer(tag, env);
+  await writeTransientCache(key, player, ttlSeconds);
+  return player;
+}
+
+async function fetchCachedClub(tag, env, ttlSeconds = 300) {
+  const key = `club:${tag}`;
+  const cached = await readTransientCache(key);
+  if (cached) return cached;
+  const club = await fetchClub(tag, env);
+  await writeTransientCache(key, club, ttlSeconds);
+  return club;
+}
+
+function comparableCacheData(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const { updatedAt, ...rest } = value;
+  return rest;
+}
+
+async function cacheValueIfChanged(env, key, data, ttlSeconds) {
+  const previous = await env.BBR_API_CACHE.get(key, "json");
+  if (previous && JSON.stringify(comparableCacheData(previous.data)) ===
+      JSON.stringify(comparableCacheData(data))) {
+    return false;
+  }
+  await cacheValue(env, key, data, ttlSeconds);
+  return true;
+}
+
 async function fetchSupercell(path, env) {
   if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não configurada.");
   const base = String(env.SUPERCELL_API_BASE || DEFAULT_PROXY_BASE).replace(/\/$/, "");
@@ -124,9 +184,7 @@ async function buildFameClubRanking(club, env) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
-      const cachedPlayer = await env.BBR_API_CACHE.get(`player:${tag}`, "json");
-      const player = cachedPlayer?.data || await fetchPlayer(tag, env);
-      if (!cachedPlayer?.data) await cacheValue(env, `player:${tag}`, player, 300);
+      const player = await fetchCachedPlayer(tag, env, 5400);
       const fame = getFamePoints(player);
       if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
       return {
@@ -154,12 +212,9 @@ async function buildFameClubRanking(club, env) {
   };
 }
 
-async function refreshFameRanking(env, clubResults) {
-  const rawRotation = await env.BBR_API_CACHE.get("fame:rotation");
-  const parsedRotation = Number.parseInt(rawRotation, 10);
-  const rotation = Number.isInteger(parsedRotation)
-    ? ((parsedRotation % BBR_CLUB_TAGS.length) + BBR_CLUB_TAGS.length) % BBR_CLUB_TAGS.length
-    : 0;
+async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) {
+  // A rotação é determinística pelo horário do Cron e não precisa consumir KV.
+  const rotation = Math.floor(Number(scheduledTime) / 900000) % BBR_CLUB_TAGS.length;
   const clubTag = BBR_CLUB_TAGS[rotation];
   const clubResult = clubResults[rotation];
 
@@ -194,7 +249,7 @@ async function refreshFameRanking(env, clubResults) {
 
       // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
       if (ranking.length > 0) {
-        await cacheValue(env, cacheKey, clubData, 604800);
+        await cacheValueIfChanged(env, cacheKey, clubData, 604800);
       }
     } else {
       console.error("Não foi possível obter o clube para atualizar fama:", clubTag);
@@ -202,10 +257,7 @@ async function refreshFameRanking(env, clubResults) {
   } catch (error) {
     console.error("Falha ao atualizar fama do clube:", clubTag, error?.message || String(error));
   } finally {
-    await env.BBR_API_CACHE.put(
-      "fame:rotation",
-      String((rotation + 1) % BBR_CLUB_TAGS.length)
-    );
+    // A rotação é calculada pelo horário do Cron; nenhuma gravação KV é necessária.
   }
 
   const clubRankings = await Promise.all(
@@ -236,7 +288,7 @@ async function refreshFameRanking(env, clubResults) {
 
   // Publica o melhor ranking disponível. A coleta continua clube a clube
   // e substitui o resultado parcial conforme novos dados chegam.
-  if (loadedPlayers > 0) await cacheValue(env, "fame:ranking", result, 604800);
+  if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result, 604800);
   return result;
 }
 
@@ -250,7 +302,6 @@ async function buildRankedRanking(club, env) {
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
       const player = await fetchPlayer(tag, env);
-      await cacheValue(env, `player:${tag}`, player, 300);
       return {
         tag: player.tag,
         name: player.name,
@@ -281,13 +332,13 @@ async function buildRankedRanking(club, env) {
   };
 }
 
-async function refreshCache(env, updateDailyIndicators = false) {
+async function refreshCache(env, updateDailyIndicators = false, scheduledTime = Date.now()) {
   if (!env.BBR_API_CACHE) throw new Error("KV BBR_API_CACHE não está configurado.");
   if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
 
   const clubJobs = BBR_CLUB_TAGS.map(async tag => {
     const data = await fetchClub(tag, env);
-    await cacheValue(env, `club:${tag}`, data, 1200);
+    await writeTransientCache(`club:${tag}`, data, 900);
     return { type: "club", tag, ok: true, data };
   });
   const clubResults = await Promise.allSettled(clubJobs);
@@ -377,7 +428,7 @@ async function refreshCache(env, updateDailyIndicators = false) {
           player.isNewToRanking = Boolean(movement?.isNewToRanking);
         });
 
-        await cacheValue(env, "ranked:esports", ranked, 1800);
+        await cacheValueIfChanged(env, "ranked:esports", ranked, 86400);
         summary.push({
           type: "ranked",
           ok: true,
@@ -394,7 +445,7 @@ async function refreshCache(env, updateDailyIndicators = false) {
     summary.push({ type: "ranked", ok: false, error: "Não foi possível obter o clube ESPORTS para montar o ranking." });
   }
 
-  const fameResult = await refreshFameRanking(env, clubResults);
+  const fameResult = await refreshFameRanking(env, clubResults, scheduledTime);
   summary.push({ type: "fame", ok: fameResult.loadedPlayers > 0, totalPlayers: fameResult.totalPlayers, loadedPlayers: fameResult.loadedPlayers, clubsUpdated: fameResult.clubsUpdated });
 
   const result = {
@@ -404,7 +455,6 @@ async function refreshCache(env, updateDailyIndicators = false) {
     failed: summary.filter(item => !item.ok).length,
     results: summary
   };
-  await cacheValue(env, "meta:last-refresh", result, 86400);
   return result;
 }
 
@@ -446,23 +496,27 @@ export default {
       if (match) {
         const tag = normalizeTag(decodeURIComponent(match[1]));
         if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
-        return withHeaders(await readCached(env, `club:${tag}`), headers);
+        try {
+          const club = await fetchCachedClub(tag, env, 300);
+          return json(club, 200, {
+            ...headers,
+            "Cache-Control": "public, max-age=60, s-maxage=60"
+          });
+        } catch (error) {
+          return json({ error: "Não foi possível consultar o clube na API." }, 502, headers);
+        }
       }
 
       match = path.match(/^\/v1\/players\/([^/]+)$/);
       if (match) {
         const tag = normalizeTag(decodeURIComponent(match[1]));
         if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
-        const cached = await env.BBR_API_CACHE?.get(`player:${tag}`, "json");
-        if (cached?.data) return json(cached.data, 200, {
-          ...headers,
-          "Cache-Control": "public, max-age=60, s-maxage=60",
-          "X-BBR-Data-Updated": cached.updatedAt || "unknown"
-        });
         try {
-          const player = await fetchPlayer(tag, env);
-          await cacheValue(env, `player:${tag}`, player, 300);
-          return json(player, 200, headers);
+          const player = await fetchCachedPlayer(tag, env, 300);
+          return json(player, 200, {
+            ...headers,
+            "Cache-Control": "public, max-age=60, s-maxage=60"
+          });
         } catch (error) {
           const status = error.status === 404 ? 404 : 502;
           return json({ error: status === 404 ? "Jogador não encontrado." : "Não foi possível consultar o jogador na API." }, status, headers);
@@ -504,21 +558,11 @@ export default {
 
   async scheduled(controller, env, ctx) {
     const updateDailyIndicators = controller.cron === "0 1 * * *";
-    ctx.waitUntil(refreshCache(env, updateDailyIndicators).then(result => {
+    ctx.waitUntil(refreshCache(env, updateDailyIndicators, controller.scheduledTime || Date.now()).then(result => {
       console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
     }).catch(async error => {
       console.error("Falha no Cron da BBR API:", error?.stack || error?.message || String(error));
-      try {
-        await cacheValue(env, "meta:last-refresh", {
-          updatedAt: new Date().toISOString(),
-          total: 0,
-          succeeded: 0,
-          failed: 1,
-          fatalError: String(error?.message || error)
-        }, 86400);
-      } catch (cacheError) {
-        console.error("Falha ao registrar diagnóstico do Cron:", cacheError?.message || String(cacheError));
-      }
+      // O erro fica registrado nos logs; não fazemos uma gravação KV adicional durante a falha.
     }));
   }
 };
