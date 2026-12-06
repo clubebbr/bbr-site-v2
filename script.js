@@ -886,7 +886,7 @@ async function loadHomeSkins(members) {
         if (updatedLabel) {
             updatedLabel.textContent = candidates.length
                 ? 'Atualização gradual: ' + candidates.length.toLocaleString('pt-BR') + ' membros aguardando consulta.'
-                : 'Totais individuais atualizados nos últimos 7 dias.';
+                : '';
         }
     } catch (error) {
         console.error('Erro ao carregar TOP 5 de skins:', error);
