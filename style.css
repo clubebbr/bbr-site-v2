@@ -1061,6 +1061,14 @@ body.profile-player-route .header {
         margin-right: auto;
     }
 
+    /* O header ignora cliques para não bloquear os controles do perfil; reativa o atalho Home. */
+    body.profile-player-route .nav-home-shortcut {
+        pointer-events: auto;
+        position: relative;
+        z-index: 100002;
+        flex: 0 0 42px;
+    }
+
     body.profile-player-route .profile-mobile-menu-toggle {
         pointer-events: auto;
         position: relative;
