@@ -3,7 +3,7 @@ main = "workers/bbr-api/src/index.js"
 compatibility_date = "2026-12-04"
 
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 0,2-23 * * *", "15,30,45 1 * * *", "0 1 * * *"]
 
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"
