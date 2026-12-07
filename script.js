@@ -905,6 +905,21 @@ async function loadHomeSkins(members) {
 
 let homeFameLoadInProgress = false;
 
+function homeFameIconUrl(tier) {
+    const normalized = String(tier || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const match = normalized.match(/^(GLOBAL|LUNAR|MARTIAN|SATURNIAN|SOLAR|METEORIC|ALIEN|STARR FORCE)(?:\s+FAME)?\s+(I{1,3}|[1-3])$/);
+    if (!match) return null;
+    const slugs = {
+        GLOBAL: 'global', LUNAR: 'lunar', MARTIAN: 'martian',
+        SATURNIAN: 'saturnian', SOLAR: 'solar', METEORIC: 'meteoric',
+        ALIEN: 'alien', 'STARR FORCE': 'starr_force'
+    };
+    const levels = { I: '1', II: '2', III: '3' };
+    return 'https://cdn.brawlytix.com/fame/' + slugs[match[1]] + (levels[match[2]] || match[2]) + '.webp';
+}
+
 function renderHomeFame(data, members) {
     const container = document.getElementById('home-fame-top');
     if (!container) return;
@@ -945,7 +960,19 @@ function renderHomeFame(data, members) {
         scoreWrap.className = 'home-fame-score-wrap';
         const score = document.createElement('strong');
         score.className = 'home-fame-score';
-        score.textContent = Number(item.fame).toLocaleString('pt-BR');
+        const fameIcon = homeFameIconUrl(item.fameTier);
+        if (fameIcon) {
+            const emblem = document.createElement('img');
+            emblem.className = 'home-fame-emblem';
+            emblem.src = fameIcon;
+            emblem.alt = '';
+            emblem.loading = 'lazy';
+            emblem.onerror = () => emblem.remove();
+            score.appendChild(emblem);
+        }
+        const points = document.createElement('span');
+        points.textContent = Number(item.fame).toLocaleString('pt-BR');
+        score.appendChild(points);
         const tier = document.createElement('span');
         tier.className = 'home-fame-tier';
         tier.textContent = item.fameTier || 'Fama não identificada';
