@@ -1791,7 +1791,7 @@ body.profile-player-route .header {
     flex-wrap: nowrap !important;
     gap: 8px !important;
     box-sizing: border-box !important;
-    width: min(330px, 88vw) !important;
+    width: min(300px, 80vw) !important;
     height: 100vh !important;
     height: 100dvh !important;
     max-height: 100vh !important;
