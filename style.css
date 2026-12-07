@@ -2201,28 +2201,6 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-eyebrow, .home-card-kicker { color: #d9b8ff; font-size: .72rem; }
 .home-top-detail { color: #d3c0e8; font-size: .76rem; }
 .home-fame-tier { color: #d8c2f2; font-size: .72rem; }
-.home-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px;
-    margin: 0 0 16px;
-}
-.home-shortcuts a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    padding: 10px 6px;
-    border: 1px solid rgba(174,99,255,.4);
-    border-radius: 12px;
-    background: rgba(117,0,214,.22);
-    color: #fff;
-    font-size: .82rem;
-    font-weight: 700;
-    text-align: center;
-    text-decoration: none;
-}
-.home-shortcuts a:active { background: rgba(117,0,214,.45); }
 .home-skeleton { display: grid; gap: 9px; }
 .home-skeleton-row {
     display: grid;
@@ -2258,5 +2236,6 @@ body.profile-mobile-menu-open .nav-tabs {
     .home-hero p:last-child { font-size: .86rem; line-height: 1.45; }
     .home-member-search-card { padding: 15px; margin-bottom: 12px; }
     .home-member-search-heading { margin-bottom: 10px; }
-    .home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.home-member-search-results:empty { margin-top: 0; }

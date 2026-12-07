@@ -436,13 +436,7 @@ function renderHomeMemberSearch() {
     const term = rankingNormalize(input.value.trim());
     results.replaceChildren();
 
-    if (!term) {
-        const hint = document.createElement('p');
-        hint.className = 'home-member-search-hint';
-        hint.textContent = 'Pesquise pelo nick para encontrar membros dos clubes da BBR.';
-        results.appendChild(hint);
-        return;
-    }
+    if (!term) return;
 
     const matches = rankingMembers
         .filter(player => rankingNormalize(player.name).includes(term))
