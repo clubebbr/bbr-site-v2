@@ -281,7 +281,6 @@ $('#reset-confirm-form').addEventListener('submit',async e=>{
   }catch(err){message(err.message,'error')}
   finally{btn.disabled=false;btn.textContent='Redefinir senha'}
 });
-})();
 const profileBioInput=$('#profile-bio-input'),profileMessage=$('#profile-message'),profileSave=$('#profile-save');
 function updateBioCount(){$('#bio-count').textContent=profileBioInput.value.length+'/120';}
 profileBioInput.addEventListener('input',updateBioCount);
@@ -318,3 +317,4 @@ profileSave.addEventListener('click',async()=>{
   }catch(error){profileMessage.textContent=error.message;}
   finally{profileSave.disabled=false;}
 });
+})();
