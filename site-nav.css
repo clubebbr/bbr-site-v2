@@ -1,5 +1,6 @@
 /* Navbar compartilhada (Minha conta e BBR Awards): mesmo padrão da página principal. */
-.bbr-nav-header{position:sticky;top:0;z-index:100003;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:rgba(15,12,27,.78);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 4px 18px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-family:Poppins,system-ui,Arial,sans-serif}
+html,body{overflow-x:clip}
+.bbr-nav-header{box-sizing:border-box;position:sticky;top:0;z-index:100003;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:rgba(15,12,27,.78);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 4px 18px rgba(0,0,0,.12);-webkit-backdrop-filter:blur(14px) saturate(125%);backdrop-filter:blur(14px) saturate(125%);font-family:Poppins,system-ui,Arial,sans-serif}
 .bbr-nav-home,.bbr-nav-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:48px;margin:0;padding:0;color:#fff;border:1px solid rgba(190,132,255,.35);border-radius:14px;background:linear-gradient(145deg,rgba(153,76,255,.2),rgba(94,43,153,.1));cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .bbr-nav-home svg{width:25px;height:25px;display:block}
 .bbr-nav-toggle svg{width:23px;height:23px;display:block}
