@@ -1,5 +1,5 @@
 (()=>{'use strict';const $=s=>document.querySelector(s),notice=$('#notice'),card=$('#auth-card'),account=$('#account-card');function message(text,type=''){notice.textContent=text;notice.className='notice '+type;notice.hidden=false}function view(name){const tabs=$('.tabs');if(tabs)tabs.hidden=name.startsWith('reset-');
-document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';$('#reset-request-form').hidden=name!=='reset-request';$('#reset-confirm-form').hidden=name!=='reset-confirm';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{const detail=raw.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);throw new Error('Servidor respondeu '+r.status+' sem JSON'+(detail?': '+detail:''))}if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#current-account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile){loadSavedMusic();api('session').then(data=>{if(data.user)loadSavedCover(data.user)}).catch(()=>{});} }const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverFrame=$('#cover-preview-frame'),coverSave=$('#cover-save'),coverMessage=$('#cover-message'),coverPosition=$('#cover-position'),coverPositionValue=$('#cover-position-value'),coverDelete=$('#cover-delete');let selectedCover=null,previewUrl=null,hasSavedCover=false,dragStart=null;
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('#login-form').hidden=name!=='login';$('#register-form').hidden=name!=='register';$('#reset-request-form').hidden=name!=='reset-request';$('#reset-confirm-form').hidden=name!=='reset-confirm';notice.hidden=true}async function api(path,body){const r=await fetch('/api/contas/'+path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{const detail=raw.replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,180);throw new Error('Servidor respondeu '+r.status+' sem JSON'+(detail?': '+detail:''))}if(!r.ok)throw new Error(d.error||'Não foi possível concluir.');return d}function showAccount(user){card.hidden=true;account.hidden=false;$('#account-email').textContent=user.email;$('#current-account-email').textContent=user.email;$('#account-player').textContent=user.player_name||'Membro BBR';$('#account-tag').textContent=user.player_tag||'';const permission=$('#account-permission');permission.textContent=user.can_customize_profile?'Permissão para personalização do perfil: LIBERADA.':'Permissão para personalização do perfil: ainda não liberada pela administração.';$('#cover-editor').hidden=!user.can_customize_profile;$('#music-editor').hidden=!user.can_customize_profile;$('#profile-editor').hidden=!user.can_customize_profile;if(user.can_customize_profile){loadSavedMusic();loadSavedProfile();api('session').then(data=>{if(data.user)loadSavedCover(data.user)}).catch(()=>{});} }const coverFile=$('#cover-file'),coverPreview=$('#cover-preview'),coverFrame=$('#cover-preview-frame'),coverSave=$('#cover-save'),coverMessage=$('#cover-message'),coverPosition=$('#cover-position'),coverPositionValue=$('#cover-position-value'),coverDelete=$('#cover-delete');let selectedCover=null,previewUrl=null,hasSavedCover=false,dragStart=null;
 coverDelete.addEventListener('click',async()=>{
   if(!hasSavedCover)return;
   if(!confirm('Tem certeza de que deseja excluir sua capa? Essa ação não pode ser desfeita.'))return;
@@ -282,3 +282,39 @@ $('#reset-confirm-form').addEventListener('submit',async e=>{
   finally{btn.disabled=false;btn.textContent='Redefinir senha'}
 });
 })();
+const profileBioInput=$('#profile-bio-input'),profileMessage=$('#profile-message'),profileSave=$('#profile-save');
+function updateBioCount(){$('#bio-count').textContent=profileBioInput.value.length+'/120';}
+profileBioInput.addEventListener('input',updateBioCount);
+async function loadSavedProfile(){
+  try{
+    const data=await api('profile?mine=1');
+    const profile=data.profile||{};
+    profileBioInput.value=profile.bio||'';
+    $('#profile-instagram').value=profile.instagram?'@'+profile.instagram:'';
+    $('#profile-youtube').value=profile.youtube?'@'+profile.youtube:'';
+    $('#profile-tiktok').value=profile.tiktok?'@'+profile.tiktok:'';
+    $('#profile-x').value=profile.x?'@'+profile.x:'';
+    updateBioCount();
+  }catch(error){profileMessage.textContent=error.message;}
+}
+profileSave.addEventListener('click',async()=>{
+  profileSave.disabled=true;profileMessage.textContent='Salvando...';
+  try{
+    const data=await api('profile',{
+      bio:profileBioInput.value,
+      instagram:$('#profile-instagram').value,
+      youtube:$('#profile-youtube').value,
+      tiktok:$('#profile-tiktok').value,
+      x:$('#profile-x').value
+    });
+    const profile=data.profile||{};
+    profileBioInput.value=profile.bio||'';
+    $('#profile-instagram').value=profile.instagram?'@'+profile.instagram:'';
+    $('#profile-youtube').value=profile.youtube?'@'+profile.youtube:'';
+    $('#profile-tiktok').value=profile.tiktok?'@'+profile.tiktok:'';
+    $('#profile-x').value=profile.x?'@'+profile.x:'';
+    updateBioCount();
+    profileMessage.textContent='Bio e redes sociais salvas!';
+  }catch(error){profileMessage.textContent=error.message;}
+  finally{profileSave.disabled=false;}
+});

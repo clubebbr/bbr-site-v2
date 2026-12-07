@@ -498,3 +498,9 @@
         letter-spacing: -.025em;
     }
 }
+
+#perfil .profile-bio{margin:8px 0 0;font-style:italic;color:#e8dcf7;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
+#perfil .profile-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#perfil .profile-socials[hidden]{display:none}
+#perfil .profile-social{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(190,132,255,.35);border-radius:12px;background:linear-gradient(145deg,rgba(153,76,255,.2),rgba(94,43,153,.1));color:#fff;text-decoration:none}
+#perfil .profile-social svg{width:20px;height:20px;display:block}
