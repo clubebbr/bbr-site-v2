@@ -115,10 +115,11 @@ async function fetchCachedPlayer(tag, env, ttlSeconds = 300, cacheNamespace = "p
 async function fetchCachedClub(tag, env, ttlSeconds = 300) {
   const key = `club:${tag}`;
   const cached = await readTransientCache(key);
-  if (cached) return cached;
+  if (cached?.data && cached.updatedAt) return cached;
   const club = await fetchClub(tag, env);
-  await writeTransientCache(key, club, ttlSeconds);
-  return club;
+  const entry = { data: club, updatedAt: new Date().toISOString() };
+  await writeTransientCache(key, entry, ttlSeconds);
+  return entry;
 }
 
 function comparableCacheData(value) {
@@ -320,7 +321,7 @@ async function refreshFameRanking(env, scheduledTime = Date.now()) {
 
   try {
     const club = await fetchClub(clubTag, env);
-    await writeTransientCache(`club:${clubTag}`, club, 900);
+    await writeTransientCache(`club:${clubTag}`, { data: club, updatedAt: new Date().toISOString() }, 900);
     const fresh = await buildFameClubRanking(club, env);
     lastClubDiagnostics = {
       clubTag,
@@ -459,7 +460,7 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
 
   try {
     esportsClub = await fetchClub(BBR_CLUB_TAGS[0], env);
-    await writeTransientCache(`club:${BBR_CLUB_TAGS[0]}`, esportsClub, 900);
+    await writeTransientCache(`club:${BBR_CLUB_TAGS[0]}`, { data: esportsClub, updatedAt: new Date().toISOString() }, 900);
   } catch (error) {
     summary.push({
       type: "ranked",
@@ -636,10 +637,12 @@ export default {
         const tag = normalizeTag(decodeURIComponent(match[1]));
         if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
         try {
-          const club = await fetchCachedClub(tag, env, 300);
+          const { data: club, updatedAt } = await fetchCachedClub(tag, env, 300);
           return json(club, 200, {
             ...headers,
-            "Cache-Control": "public, max-age=60, s-maxage=60"
+            "Cache-Control": "public, max-age=60, s-maxage=60",
+            "X-BBR-Data-Updated": updatedAt,
+            "Access-Control-Expose-Headers": "X-BBR-Data-Updated"
           });
         } catch (error) {
           return json({ error: "Não foi possível consultar o clube na API." }, 502, headers);
