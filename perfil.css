@@ -9,8 +9,8 @@
 #perfil .profile-message{padding:14px;border:1px solid var(--border-color);border-radius:12px;color:#e8d6fa;margin:15px 0}
 #perfil .profile-message[hidden],#perfil .profile-result[hidden]{display:none}
 #perfil .profile-panel{background:var(--card-bg);border:1px solid var(--border-color);border-radius:17px;padding:20px;margin:16px 0;min-width:0}
-#perfil .profile-identity{display:flex;gap:17px;align-items:center}
-#perfil .profile-avatar{width:83px;height:83px;object-fit:contain;flex:none}
+#perfil .profile-identity{display:flex;gap:17px;align-items:flex-start}
+#perfil .profile-avatar{width:83px;height:83px;object-fit:contain;flex:none;margin-top:2px}
 #perfil .profile-identity h3{font-size:1.45rem;overflow-wrap:anywhere}
 #perfil .profile-tag{color:var(--text-sub);font-size:.9rem}
 #perfil .profile-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
@@ -499,7 +499,7 @@
     }
 }
 
-#perfil .profile-bio{margin:8px 0 0;font-style:italic;color:#e8dcf7;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
+#perfil .profile-bio{margin:4px 0 0;font-style:italic;color:#e8dcf7;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
 #perfil .profile-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #perfil .profile-socials[hidden]{display:none}
 #perfil .profile-social{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(190,132,255,.35);border-radius:12px;background:linear-gradient(145deg,rgba(153,76,255,.2),rgba(94,43,153,.1));color:#fff;text-decoration:none}
