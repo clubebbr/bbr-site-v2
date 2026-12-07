@@ -76,6 +76,17 @@
   </div>
   <div class="music-results" id="music-results" aria-live="polite"></div>
 </section>
+<section class="profile-editor" id="profile-editor" hidden>
+  <h3>Bio e redes sociais</h3>
+  <p class="help">A bio aparece no seu perfil público, abaixo da sua tag. Se deixar em branco, mostramos “Membro do clube” com o nome do seu clube atual. Nas redes, informe só o usuário (com ou sem @) ou cole o link do perfil; só aparece no perfil o que você preencher.</p>
+  <label>Bio <span class="bio-count" id="bio-count">0/120</span><textarea id="profile-bio-input" maxlength="120" rows="3" placeholder="Ex.: Jogador de Brawl Stars desde 2020 💜"></textarea></label>
+  <label>Instagram<input id="profile-instagram" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
+  <label>YouTube<input id="profile-youtube" type="text" placeholder="@seucanal" maxlength="200" autocomplete="off"></label>
+  <label>TikTok<input id="profile-tiktok" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
+  <label>X (Twitter)<input id="profile-x" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
+  <button class="primary" id="profile-save" type="button">Salvar bio e redes sociais</button>
+  <p class="help" id="profile-message" role="status" aria-live="polite"></p>
+</section>
 <section class="email-editor" id="email-editor">
   <button class="email-toggle" id="email-toggle" type="button" aria-expanded="false" aria-controls="email-change-content">Alterar e-mail <span aria-hidden="true">＋</span></button>
   <div id="email-change-content" hidden>

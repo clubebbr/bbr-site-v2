@@ -66,6 +66,47 @@
       clearTimeout(timeout);
     }
   }
+
+  const SOCIALS = [
+    { key: 'instagram', label: 'Instagram', url: h => 'https://www.instagram.com/' + h,
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>' },
+    { key: 'youtube', label: 'YouTube', url: h => 'https://www.youtube.com/@' + h,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 12s0-3.85-.5-5.7a2.9 2.9 0 0 0-2.05-2.05C18.6 3.75 12 3.75 12 3.75s-6.6 0-8.45.5A2.9 2.9 0 0 0 1.5 6.3C1 8.15 1 12 1 12s0 3.85.5 5.7a2.9 2.9 0 0 0 2.05 2.05c1.85.5 8.45.5 8.45.5s6.6 0 8.45-.5a2.9 2.9 0 0 0 2.05-2.05C23 15.85 23 12 23 12ZM9.75 15.5v-7L15.5 12l-5.75 3.5Z"/></svg>' },
+    { key: 'tiktok', label: 'TikTok', url: h => 'https://www.tiktok.com/@' + h,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.3-.05.6-.03.88.05V9.32a6.33 6.33 0 0 0-.88-.05 6.34 6.34 0 0 0-5.76 8.9 6.34 6.34 0 0 0 8.9 2.34 6.34 6.34 0 0 0 2.34-8.9V8.75a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.14-.18Z"/></svg>' },
+    { key: 'x', label: 'X', url: h => 'https://x.com/' + h,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.23l-4.88-6.38L6.5 22H3.34l7.24-8.28L2.4 2h6.39l4.41 5.83L18.9 2Zm-1.1 18.13h1.73L7.86 3.77H6.01L17.8 20.13Z"/></svg>' }
+  ];
+  async function loadProfileCustomization(tag, clubName) {
+    const bioEl = byId('profile-bio');
+    const socialsEl = byId('profile-socials');
+    if (bioEl) bioEl.textContent = clubName ? 'Membro do clube ' + clubName : 'Sem clube no momento';
+    if (socialsEl) { socialsEl.hidden = true; socialsEl.innerHTML = ''; }
+    try {
+      const response = await fetch('/api/contas/profile?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
+      const profile = data.profile || {};
+      if (bioEl && profile.bio) bioEl.textContent = profile.bio;
+      if (socialsEl) {
+        for (const social of SOCIALS) {
+          const handle = String(profile[social.key] || '').trim();
+          if (!handle) continue;
+          const link = document.createElement('a');
+          link.className = 'profile-social';
+          link.href = social.url(encodeURIComponent(handle));
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.setAttribute('aria-label', social.label + ' de ' + handle);
+          link.title = social.label;
+          link.innerHTML = social.svg;
+          socialsEl.appendChild(link);
+        }
+        socialsEl.hidden = socialsEl.children.length === 0;
+      }
+    } catch (_) { /* Bio padrão já exibida; personalização é opcional. */ }
+  }
   let pendingMusicGestureCleanup = null;
   // Interrompe e reinicia a prévia quando o visitante sai do perfil.
   window.BBR_stopProfileMusic = () => {
@@ -228,8 +269,7 @@
       setText('profile-role', club ? 'Consultando...' : 'Sem clube');
       setText('profile-club-members', 'Não disponível');
       setText('profile-club-trophies', 'Não disponível');
-      setText('profile-chip-club', club?.name || 'Sem clube');
-      setText('profile-chip-role', club ? 'Membro' : 'Sem clube');
+      loadProfileCustomization(tag, club?.name || '');
       const isBbrClub = !!club && ['#882UJP9GR','#CQYU8RQP','#882GLYJ8C','#2GLJJJQU9','#2GP2RLLVL','#2UCVYQGGP','#2GLJJVJ9V'].includes(String(club.tag || '').toUpperCase());
       setImage('profile-club-badge', clubIcon);
       const brawlers = Array.isArray(player.brawlers) ? [...player.brawlers].sort((a,b) => Number(b.trophies || 0) - Number(a.trophies || 0)) : [];
@@ -301,11 +341,9 @@
           const member = (clubData.members || []).find(m => cleanTag(m.tag) === tag);
           const role = roleName(member?.role);
           setText('profile-role', role);
-          setText('profile-chip-role', role);
           if (clubData.badgeId) setImage('profile-club-badge', CDN + '/club-badges/regular/' + clubData.badgeId + '.png', clubIcon);
         } catch (_) {
           setText('profile-role', 'Não disponível');
-          setText('profile-chip-role', 'Membro');
         }
       }
     } catch (error) {
