@@ -890,7 +890,7 @@ async function loadHomeSkins(members) {
         }
     } catch (error) {
         console.error('Erro ao carregar TOP 5 de skins:', error);
-        if (!container.children.length || container.querySelector('.home-loading')) {
+        if (!container.children.length || container.querySelector('.home-loading, .home-skeleton')) {
             container.replaceChildren();
             const empty = document.createElement('p');
             empty.className = 'home-loading';
@@ -1001,7 +1001,7 @@ async function loadHomeFame() {
         }
     } catch (error) {
         console.error('Erro ao carregar TOP 5 de fama:', error);
-        if (!container.children.length || container.querySelector('.home-loading')) {
+        if (!container.children.length || container.querySelector('.home-loading, .home-skeleton')) {
             container.replaceChildren();
             const empty = document.createElement('p');
             empty.className = 'home-loading';

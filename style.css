@@ -2190,3 +2190,73 @@ body.profile-mobile-menu-open .nav-tabs {
     .ranked-movement { margin-left: 4px; font-size: 0.7rem; }
     .ranked-movement svg { width: 13px; height: 13px; flex-basis: 13px; }
 }
+
+/* Melhorias mobile da home e navbar (prévia). */
+.header > .nav-home-shortcut,
+.header > .profile-mobile-menu-toggle {
+    flex-basis: 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+}
+.home-eyebrow, .home-card-kicker { color: #d9b8ff; font-size: .72rem; }
+.home-top-detail { color: #d3c0e8; font-size: .76rem; }
+.home-fame-tier { color: #d8c2f2; font-size: .72rem; }
+.home-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0 0 16px;
+}
+.home-shortcuts a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 10px 6px;
+    border: 1px solid rgba(174,99,255,.4);
+    border-radius: 12px;
+    background: rgba(117,0,214,.22);
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+.home-shortcuts a:active { background: rgba(117,0,214,.45); }
+.home-skeleton { display: grid; gap: 9px; }
+.home-skeleton-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0,1fr) 64px;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 10px 11px;
+    border: 1px solid rgba(174,99,255,.14);
+    border-radius: 12px;
+    background: rgba(14,2,29,.38);
+}
+.home-skeleton-row span {
+    display: block;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(190,140,255,.14), rgba(220,190,255,.32), rgba(190,140,255,.14));
+    background-size: 200% 100%;
+    animation: home-skeleton-pulse 1.4s ease-in-out infinite;
+}
+.home-skeleton-row span:first-child { width: 30px; height: 30px; border-radius: 9px; }
+@keyframes home-skeleton-pulse {
+    0% { background-position: 120% 0; }
+    100% { background-position: -80% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home-skeleton-row span { animation: none; }
+}
+@media (max-width: 700px) {
+    .home-hero { gap: 12px; padding: 16px 15px; margin-bottom: 14px; }
+    .home-logo { width: 52px; height: 52px; }
+    .home-hero h2 { font-size: 1.42rem; }
+    .home-hero p:last-child { font-size: .86rem; line-height: 1.45; }
+    .home-member-search-card { padding: 15px; margin-bottom: 12px; }
+    .home-member-search-heading { margin-bottom: 10px; }
+    .home-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
