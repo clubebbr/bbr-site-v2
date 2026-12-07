@@ -46,11 +46,18 @@ function normalizeTag(value) {
   return String(value || "").replace(/^#/, "").toUpperCase().replace(/O/g, "0");
 }
 
-async function cacheValue(env, key, data, ttlSeconds) {
-  await env.BBR_API_CACHE.put(key, JSON.stringify({
+async function cacheValue(env, key, data, ttlSeconds = null) {
+  const value = JSON.stringify({
     data,
     updatedAt: new Date().toISOString()
-  }), { expirationTtl: ttlSeconds });
+  });
+
+  // Snapshots publicados são persistentes; TTL fica reservado aos caches temporários.
+  if (Number.isFinite(ttlSeconds) && ttlSeconds > 0) {
+    await env.BBR_API_CACHE.put(key, value, { expirationTtl: ttlSeconds });
+  } else {
+    await env.BBR_API_CACHE.put(key, value);
+  }
 }
 
 async function readCached(env, key) {
@@ -63,6 +70,125 @@ async function readCached(env, key) {
     "Cache-Control": "public, max-age=60, s-maxage=60",
     "X-BBR-Data-Updated": value.updatedAt || "unknown"
   });
+}
+
+function transientCacheRequest(key) {
+  return new Request(`https://bbr-transient-cache.internal/${encodeURIComponent(key)}`);
+}
+
+async function readTransientCache(key) {
+  try {
+    const response = await caches.default.match(transientCacheRequest(key));
+    return response ? await response.json() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function writeTransientCache(key, data, ttlSeconds = 300) {
+  try {
+    await caches.default.put(transientCacheRequest(key), new Response(JSON.stringify(data), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": `public, max-age=${ttlSeconds}`
+      }
+    }));
+  } catch (error) {
+    console.warn("Não foi possível atualizar o cache temporário:", key, error?.message || String(error));
+  }
+}
+
+async function fetchCachedPlayer(tag, env, ttlSeconds = 300, cacheNamespace = "player") {
+  const key = `${cacheNamespace}:${tag}`;
+  const cached = await readTransientCache(key);
+  if (cached) return cached;
+  const player = await fetchPlayer(tag, env);
+  await writeTransientCache(key, player, ttlSeconds);
+  return player;
+}
+
+async function fetchCachedClub(tag, env, ttlSeconds = 300) {
+  const key = `club:${tag}`;
+  const cached = await readTransientCache(key);
+  if (cached) return cached;
+  const club = await fetchClub(tag, env);
+  await writeTransientCache(key, club, ttlSeconds);
+  return club;
+}
+
+function comparableCacheData(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const { updatedAt, ...rest } = value;
+  return rest;
+}
+
+function diagnoseRankedChanges(previousData, nextData) {
+  const previous = comparableCacheData(previousData);
+  const next = comparableCacheData(nextData);
+  const topLevelFields = [];
+  const rankingFieldChanges = {};
+  const sampleTags = [];
+  const previousRanking = Array.isArray(previous?.ranking) ? previous.ranking : [];
+  const nextRanking = Array.isArray(next?.ranking) ? next.ranking : [];
+  const previousByTag = new Map(previousRanking.map(player => [normalizeTag(player.tag), player]));
+  const nextByTag = new Map(nextRanking.map(player => [normalizeTag(player.tag), player]));
+  const addedTags = [];
+  const removedTags = [];
+
+  for (const [field, value] of Object.entries(next || {})) {
+    if (field === "ranking") continue;
+    if (JSON.stringify(previous?.[field]) !== JSON.stringify(value)) topLevelFields.push(field);
+  }
+  for (const [field] of Object.entries(previous || {})) {
+    if (field === "ranking") continue;
+    if (!(field in (next || {})) && !topLevelFields.includes(field)) topLevelFields.push(field);
+  }
+
+  for (const [tag, player] of nextByTag) {
+    const oldPlayer = previousByTag.get(tag);
+    if (!oldPlayer) {
+      addedTags.push(tag);
+      continue;
+    }
+    const fields = new Set([...Object.keys(oldPlayer), ...Object.keys(player)]);
+    for (const field of fields) {
+      if (JSON.stringify(oldPlayer[field]) !== JSON.stringify(player[field])) {
+        rankingFieldChanges[field] = (rankingFieldChanges[field] || 0) + 1;
+        if (sampleTags.length < 8 && !sampleTags.includes(tag)) sampleTags.push(tag);
+      }
+    }
+  }
+  for (const tag of previousByTag.keys()) {
+    if (!nextByTag.has(tag)) removedTags.push(tag);
+  }
+
+  const previousOrder = previousRanking.map(player => normalizeTag(player.tag));
+  const nextOrder = nextRanking.map(player => normalizeTag(player.tag));
+  return {
+    topLevelFields,
+    rankingFieldChanges,
+    addedTags,
+    removedTags,
+    rankingOrderChanged: JSON.stringify(previousOrder) !== JSON.stringify(nextOrder),
+    sampleTags
+  };
+}
+
+async function cacheValueIfChanged(env, key, data, ttlSeconds = null) {
+  const previous = await env.BBR_API_CACHE.get(key, "json");
+  const changed = !previous || JSON.stringify(comparableCacheData(previous.data)) !==
+    JSON.stringify(comparableCacheData(data));
+  if (key === "ranked:esports") {
+    console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+      key,
+      action: changed ? "write" : "skip",
+      reason: !previous ? "snapshot_missing" : changed ? "ranked_data_changed" : "unchanged",
+      ...(previous ? { differences: diagnoseRankedChanges(previous.data, data) } : {})
+    }));
+  }
+  if (!changed) return false;
+  await cacheValue(env, key, data, ttlSeconds);
+  return true;
 }
 
 async function fetchSupercell(path, env) {
@@ -119,16 +245,20 @@ function getFameTier(points) {
 async function buildFameClubRanking(club, env) {
   const members = Array.isArray(club?.members) ? club.members : [];
   const ranking = [];
-  const errors = [];
+  const failures = [];
+
+  // Mantém lotes pequenos para limitar a concorrência com o provedor externo.
   for (let i = 0; i < members.length; i += 3) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
-      const cachedPlayer = await env.BBR_API_CACHE.get(`player:${tag}`, "json");
-      const player = cachedPlayer?.data || await fetchPlayer(tag, env);
-      if (!cachedPlayer?.data) await cacheValue(env, `player:${tag}`, player, 300);
+      const player = await fetchCachedPlayer(tag, env, 5400, "fame-player");
       const fame = getFamePoints(player);
-      if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
+      if (!Number.isFinite(fame) || fame < 0) {
+        const error = new Error("Pontos de fama ausentes ou inválidos na resposta do jogador.");
+        error.code = "FAME_DATA_MISSING";
+        throw error;
+      }
       return {
         tag: player.tag || member.tag,
         name: player.name || member.name || "Jogador",
@@ -138,37 +268,56 @@ async function buildFameClubRanking(club, env) {
         fameTier: getFameTier(fame)
       };
     }));
+
     results.forEach((result, index) => {
-      if (result.status === "fulfilled") ranking.push(result.value);
-      else errors.push(batch[index]?.tag || "unknown");
+      if (result.status === "fulfilled") {
+        ranking.push(result.value);
+        return;
+      }
+
+      const member = batch[index];
+      const error = result.reason;
+      const failure = {
+        tag: normalizeTag(member?.tag || "unknown"),
+        status: Number.isInteger(error?.status) ? error.status : null,
+        code: error?.code || (error?.name === "TimeoutError" ? "TIMEOUT" : "PLAYER_FETCH_FAILED"),
+        message: String(error?.message || error || "Falha desconhecida").slice(0, 240)
+      };
+      failures.push(failure);
+      console.warn("Falha ao coletar fama de jogador:", JSON.stringify(failure));
     });
   }
+
   return {
     updatedAt: new Date().toISOString(),
     clubTag: club.tag,
     totalPlayers: members.length,
     loadedPlayers: ranking.length,
-    failedPlayers: errors.length,
-    complete: errors.length === 0 && ranking.length === members.length,
+    failedPlayers: failures.length,
+    failedPlayersDetails: failures,
+    complete: failures.length === 0 && ranking.length === members.length,
     ranking
   };
 }
 
-async function refreshFameRanking(env, clubResults) {
-  const rawRotation = await env.BBR_API_CACHE.get("fame:rotation");
-  const parsedRotation = Number.parseInt(rawRotation, 10);
-  const rotation = Number.isInteger(parsedRotation)
-    ? ((parsedRotation % BBR_CLUB_TAGS.length) + BBR_CLUB_TAGS.length) % BBR_CLUB_TAGS.length
-    : 0;
+async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) {
+  // A rotação é determinística pelo horário do Cron e não precisa consumir KV.
+  const rotation = Math.floor(Number(scheduledTime) / 900000) % BBR_CLUB_TAGS.length;
   const clubTag = BBR_CLUB_TAGS[rotation];
   const clubResult = clubResults[rotation];
+  let lastClubDiagnostics = null;
 
-  // Avança a rotação mesmo quando um clube ou algum jogador falha.
-  // Assim, um problema pontual não deixa os demais seis clubes bloqueados.
   try {
     if (clubResult?.status === "fulfilled") {
       const club = clubResult.value.data;
       const fresh = await buildFameClubRanking(club, env);
+      lastClubDiagnostics = {
+        clubTag,
+        totalPlayers: fresh.totalPlayers,
+        loadedPlayers: fresh.loadedPlayers,
+        failedPlayers: fresh.failedPlayers,
+        failures: fresh.failedPlayersDetails
+      };
       const cacheKey = `fame:club:${clubTag}`;
       const previous = await env.BBR_API_CACHE.get(cacheKey, "json");
       const currentTags = new Set(
@@ -184,8 +333,9 @@ async function refreshFameRanking(env, clubResults) {
       for (const player of fresh.ranking) merged.set(normalizeTag(player.tag), player);
 
       const ranking = [...merged.values()].sort((a, b) => b.fame - a.fame);
+      const { failedPlayersDetails, ...freshSnapshot } = fresh;
       const clubData = {
-        ...fresh,
+        ...freshSnapshot,
         loadedPlayers: ranking.length,
         failedPlayers: Math.max(0, fresh.totalPlayers - ranking.length),
         complete: ranking.length === fresh.totalPlayers,
@@ -194,18 +344,22 @@ async function refreshFameRanking(env, clubResults) {
 
       // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
       if (ranking.length > 0) {
-        await cacheValue(env, cacheKey, clubData, 604800);
+        await cacheValueIfChanged(env, cacheKey, clubData);
+      }
+      if (fresh.failedPlayers > 0) {
+        console.warn("Diagnóstico da coleta de fama:", JSON.stringify({
+          clubTag,
+          totalPlayers: fresh.totalPlayers,
+          loadedPlayers: fresh.loadedPlayers,
+          failedPlayers: fresh.failedPlayers,
+          failures: fresh.failedPlayersDetails
+        }));
       }
     } else {
       console.error("Não foi possível obter o clube para atualizar fama:", clubTag);
     }
   } catch (error) {
     console.error("Falha ao atualizar fama do clube:", clubTag, error?.message || String(error));
-  } finally {
-    await env.BBR_API_CACHE.put(
-      "fame:rotation",
-      String((rotation + 1) % BBR_CLUB_TAGS.length)
-    );
   }
 
   const clubRankings = await Promise.all(
@@ -236,8 +390,8 @@ async function refreshFameRanking(env, clubResults) {
 
   // Publica o melhor ranking disponível. A coleta continua clube a clube
   // e substitui o resultado parcial conforme novos dados chegam.
-  if (loadedPlayers > 0) await cacheValue(env, "fame:ranking", result, 604800);
-  return result;
+  if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result);
+  return { ...result, lastClubDiagnostics };
 }
 
 async function buildRankedRanking(club, env) {
@@ -250,7 +404,6 @@ async function buildRankedRanking(club, env) {
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
       const player = await fetchPlayer(tag, env);
-      await cacheValue(env, `player:${tag}`, player, 300);
       return {
         tag: player.tag,
         name: player.name,
@@ -281,131 +434,153 @@ async function buildRankedRanking(club, env) {
   };
 }
 
-async function refreshCache(env, updateDailyIndicators = false) {
+async function refreshCache(env, updateDailyIndicators = false, scheduledTime = Date.now()) {
   if (!env.BBR_API_CACHE) throw new Error("KV BBR_API_CACHE não está configurado.");
   if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
 
-  const clubJobs = BBR_CLUB_TAGS.map(async tag => {
-    const data = await fetchClub(tag, env);
-    await cacheValue(env, `club:${tag}`, data, 1200);
-    return { type: "club", tag, ok: true, data };
-  });
-  const clubResults = await Promise.allSettled(clubJobs);
-  const summary = clubResults.map((result, index) => result.status === "fulfilled"
-    ? { type: "club", tag: BBR_CLUB_TAGS[index], ok: true }
-    : { type: "club", tag: BBR_CLUB_TAGS[index], ok: false, error: String(result.reason?.message || result.reason) });
+  // O refresh automático fica focado exclusivamente no clube ESPORTS.
+  // Fama e os outros seis clubes não participam desta rotina.
+  const summary = [];
+  let esportsClub;
 
-  const esportsResult = clubResults[0];
-  if (esportsResult?.status === "fulfilled") {
-    try {
-      const ranked = await buildRankedRanking(esportsResult.value.data, env);
-      if (ranked.complete) {
-        const dailyKey = "ranked:esports:daily";
-        let dailySnapshot = await env.BBR_API_CACHE.get(dailyKey, "json");
+  try {
+    esportsClub = await fetchClub(BBR_CLUB_TAGS[0], env);
+    await writeTransientCache(`club:${BBR_CLUB_TAGS[0]}`, esportsClub, 900);
+  } catch (error) {
+    summary.push({
+      type: "ranked",
+      ok: false,
+      error: `Não foi possível obter o clube ESPORTS: ${String(error.message || error)}`
+    });
+    return {
+      updatedAt: new Date().toISOString(),
+      total: summary.length,
+      succeeded: 0,
+      failed: summary.length,
+      results: summary
+    };
+  }
 
-        // Migração inicial: usa a última classificação já publicada como primeira referência diária.
-        if (!Array.isArray(dailySnapshot?.data?.ranking) || dailySnapshot.data.ranking.length === 0) {
-          const previousRanked = await env.BBR_API_CACHE.get("ranked:esports", "json");
-          const previousRanking = previousRanked?.data?.ranking;
-          if (Array.isArray(previousRanking) && previousRanking.length > 0) {
-            const initialSnapshot = {
-              seasonId: String(previousRanking[0]?.rankedSeasonId ?? ""),
-              ranking: previousRanking.map((player, index) => ({
-                tag: normalizeTag(player.tag),
-                position: index + 1,
-                rankedSeasonId: player.rankedSeasonId ?? null
-              })),
-              movements: [],
-              closedAt: previousRanked.updatedAt || previousRanked.data.updatedAt || null
-            };
-            await cacheValue(env, dailyKey, initialSnapshot, 604800);
-            dailySnapshot = { data: initialSnapshot };
-          }
-        }
+  try {
+    const ranked = await buildRankedRanking(esportsClub, env);
+    if (!ranked.complete) {
+      summary.push({
+        type: "ranked",
+        ok: false,
+        error: "Ranking parcial; snapshot anterior preservado.",
+        loadedPlayers: ranked.loadedPlayers,
+        totalPlayers: ranked.totalPlayers
+      });
+    } else {
+      const dailyKey = "ranked:esports:daily";
+      let dailySnapshot = await env.BBR_API_CACHE.get(dailyKey, "json");
 
-        const currentSeasonId = String(ranked.ranking[0]?.rankedSeasonId ?? "");
-        const previousRanking = dailySnapshot?.data?.ranking;
-        const previousSeasonId = String(
-          dailySnapshot?.data?.seasonId ?? previousRanking?.[0]?.rankedSeasonId ?? ""
-        );
-        const hasComparableSnapshot = Array.isArray(previousRanking) &&
-          previousRanking.length > 0 &&
-          currentSeasonId !== "" &&
-          currentSeasonId === previousSeasonId;
-        const previousPositions = new Map(
-          (hasComparableSnapshot ? previousRanking : []).map((player, index) => [
-            normalizeTag(player.tag), Number(player.position) || index + 1
-          ])
-        );
-
-        if (updateDailyIndicators) {
-          const movements = ranked.ranking.map((player, index) => {
-            const previousPosition = hasComparableSnapshot
-              ? previousPositions.get(normalizeTag(player.tag))
-              : undefined;
-            return {
-              tag: normalizeTag(player.tag),
-              previousPosition: previousPosition ?? null,
-              rankMovement: previousPosition == null ? null : previousPosition - (index + 1),
-              isNewToRanking: hasComparableSnapshot && previousPosition == null
-            };
-          });
-          const nextDailySnapshot = {
-            seasonId: currentSeasonId,
-            ranking: ranked.ranking.map((player, index) => ({
+      // Migração inicial: usa a última classificação publicada como referência diária.
+      if (!Array.isArray(dailySnapshot?.data?.ranking) || dailySnapshot.data.ranking.length === 0) {
+        const previousRanked = await env.BBR_API_CACHE.get("ranked:esports", "json");
+        const previousRanking = previousRanked?.data?.ranking;
+        if (Array.isArray(previousRanking) && previousRanking.length > 0) {
+          const initialSnapshot = {
+            seasonId: String(previousRanking[0]?.rankedSeasonId ?? ""),
+            ranking: previousRanking.map((player, index) => ({
               tag: normalizeTag(player.tag),
               position: index + 1,
               rankedSeasonId: player.rankedSeasonId ?? null
             })),
-            movements,
-            closedAt: new Date().toISOString()
+            movements: [],
+            closedAt: previousRanked.updatedAt || previousRanked.data.updatedAt || null
           };
-          await cacheValue(env, dailyKey, nextDailySnapshot, 604800);
-          dailySnapshot = { data: nextDailySnapshot };
+          console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+            key: dailyKey,
+            action: "write",
+            reason: "initial_daily_snapshot"
+          }));
+          await cacheValue(env, dailyKey, initialSnapshot, 604800);
+          dailySnapshot = { data: initialSnapshot };
         }
-
-        const dailyMovements = new Map(
-          (hasComparableSnapshot || updateDailyIndicators
-            ? (dailySnapshot?.data?.movements || [])
-            : []
-          ).map(item => [normalizeTag(item.tag), item])
-        );
-        ranked.ranking.forEach(player => {
-          const movement = dailyMovements.get(normalizeTag(player.tag));
-          player.previousPosition = movement?.previousPosition ?? null;
-          player.rankMovement = movement?.rankMovement ?? null;
-          player.isNewToRanking = Boolean(movement?.isNewToRanking);
-        });
-
-        await cacheValue(env, "ranked:esports", ranked, 1800);
-        summary.push({
-          type: "ranked",
-          ok: true,
-          totalPlayers: ranked.totalPlayers,
-          dailyIndicatorsUpdated: Boolean(updateDailyIndicators)
-        });
-      } else {
-        summary.push({ type: "ranked", ok: false, error: "Ranking parcial; cache anterior preservado.", loadedPlayers: ranked.loadedPlayers, totalPlayers: ranked.totalPlayers });
       }
-    } catch (error) {
-      summary.push({ type: "ranked", ok: false, error: String(error.message || error) });
+
+      const currentSeasonId = String(ranked.ranking[0]?.rankedSeasonId ?? "");
+      const previousRanking = dailySnapshot?.data?.ranking;
+      const previousSeasonId = String(
+        dailySnapshot?.data?.seasonId ?? previousRanking?.[0]?.rankedSeasonId ?? ""
+      );
+      const hasComparableSnapshot = Array.isArray(previousRanking) &&
+        previousRanking.length > 0 &&
+        currentSeasonId !== "" &&
+        currentSeasonId === previousSeasonId;
+      const previousPositions = new Map(
+        (hasComparableSnapshot ? previousRanking : []).map((player, index) => [
+          normalizeTag(player.tag), Number(player.position) || index + 1
+        ])
+      );
+
+      // O histórico diário só é gravado no Cron diário, não a cada 15 minutos.
+      if (updateDailyIndicators) {
+        const movements = ranked.ranking.map((player, index) => {
+          const previousPosition = hasComparableSnapshot
+            ? previousPositions.get(normalizeTag(player.tag))
+            : undefined;
+          return {
+            tag: normalizeTag(player.tag),
+            previousPosition: previousPosition ?? null,
+            rankMovement: previousPosition == null ? null : previousPosition - (index + 1),
+            isNewToRanking: hasComparableSnapshot && previousPosition == null
+          };
+        });
+        const nextDailySnapshot = {
+          seasonId: currentSeasonId,
+          ranking: ranked.ranking.map((player, index) => ({
+            tag: normalizeTag(player.tag),
+            position: index + 1,
+            rankedSeasonId: player.rankedSeasonId ?? null
+          })),
+          movements,
+          closedAt: new Date().toISOString()
+        };
+        console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+          key: dailyKey,
+          action: "write",
+          reason: "daily_indicators_cron"
+        }));
+        await cacheValue(env, dailyKey, nextDailySnapshot, 604800);
+        dailySnapshot = { data: nextDailySnapshot };
+      }
+
+      const dailyMovements = new Map(
+        (hasComparableSnapshot || updateDailyIndicators
+          ? (dailySnapshot?.data?.movements || [])
+          : []
+        ).map(item => [normalizeTag(item.tag), item])
+      );
+      ranked.ranking.forEach(player => {
+        const movement = dailyMovements.get(normalizeTag(player.tag));
+        player.previousPosition = movement?.previousPosition ?? null;
+        player.rankMovement = movement?.rankMovement ?? null;
+        player.isNewToRanking = Boolean(movement?.isNewToRanking);
+      });
+
+      // Snapshot público persistente: só grava quando os dados relevantes mudarem.
+      await cacheValueIfChanged(env, "ranked:esports", ranked);
+      summary.push({
+        type: "ranked",
+        ok: true,
+        totalPlayers: ranked.totalPlayers,
+        loadedPlayers: ranked.loadedPlayers,
+        dailyIndicatorsUpdated: Boolean(updateDailyIndicators)
+      });
     }
-  } else {
-    summary.push({ type: "ranked", ok: false, error: "Não foi possível obter o clube ESPORTS para montar o ranking." });
+  } catch (error) {
+    summary.push({ type: "ranked", ok: false, error: String(error.message || error) });
   }
 
-  const fameResult = await refreshFameRanking(env, clubResults);
-  summary.push({ type: "fame", ok: fameResult.loadedPlayers > 0, totalPlayers: fameResult.totalPlayers, loadedPlayers: fameResult.loadedPlayers, clubsUpdated: fameResult.clubsUpdated });
-
-  const result = {
+  return {
     updatedAt: new Date().toISOString(),
     total: summary.length,
     succeeded: summary.filter(item => item.ok).length,
     failed: summary.filter(item => !item.ok).length,
     results: summary
   };
-  await cacheValue(env, "meta:last-refresh", result, 86400);
-  return result;
 }
 
 async function ingest(request, env, key) {
@@ -446,23 +621,27 @@ export default {
       if (match) {
         const tag = normalizeTag(decodeURIComponent(match[1]));
         if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
-        return withHeaders(await readCached(env, `club:${tag}`), headers);
+        try {
+          const club = await fetchCachedClub(tag, env, 300);
+          return json(club, 200, {
+            ...headers,
+            "Cache-Control": "public, max-age=60, s-maxage=60"
+          });
+        } catch (error) {
+          return json({ error: "Não foi possível consultar o clube na API." }, 502, headers);
+        }
       }
 
       match = path.match(/^\/v1\/players\/([^/]+)$/);
       if (match) {
         const tag = normalizeTag(decodeURIComponent(match[1]));
         if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
-        const cached = await env.BBR_API_CACHE?.get(`player:${tag}`, "json");
-        if (cached?.data) return json(cached.data, 200, {
-          ...headers,
-          "Cache-Control": "public, max-age=60, s-maxage=60",
-          "X-BBR-Data-Updated": cached.updatedAt || "unknown"
-        });
         try {
-          const player = await fetchPlayer(tag, env);
-          await cacheValue(env, `player:${tag}`, player, 300);
-          return json(player, 200, headers);
+          const player = await fetchCachedPlayer(tag, env, 300);
+          return json(player, 200, {
+            ...headers,
+            "Cache-Control": "public, max-age=60, s-maxage=60"
+          });
         } catch (error) {
           const status = error.status === 404 ? 404 : 502;
           return json({ error: status === 404 ? "Jogador não encontrado." : "Não foi possível consultar o jogador na API." }, status, headers);
@@ -504,21 +683,11 @@ export default {
 
   async scheduled(controller, env, ctx) {
     const updateDailyIndicators = controller.cron === "0 1 * * *";
-    ctx.waitUntil(refreshCache(env, updateDailyIndicators).then(result => {
+    ctx.waitUntil(refreshCache(env, updateDailyIndicators, controller.scheduledTime || Date.now()).then(result => {
       console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
     }).catch(async error => {
       console.error("Falha no Cron da BBR API:", error?.stack || error?.message || String(error));
-      try {
-        await cacheValue(env, "meta:last-refresh", {
-          updatedAt: new Date().toISOString(),
-          total: 0,
-          succeeded: 0,
-          failed: 1,
-          fatalError: String(error?.message || error)
-        }, 86400);
-      } catch (cacheError) {
-        console.error("Falha ao registrar diagnóstico do Cron:", cacheError?.message || String(cacheError));
-      }
+      // O erro fica registrado nos logs; não fazemos uma gravação KV adicional durante a falha.
     }));
   }
 };
