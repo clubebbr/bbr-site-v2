@@ -27,7 +27,7 @@ Documentação: https://docs.royaleapi.com/proxy
 
 ## Atualização e cache
 
-São dois Cron Triggers, em invocações separadas. Isso é necessário porque o plano gratuito permite 50 subrequisições externas por invocação: ranqueado e fama juntos passavam do limite e os membros do fim da lista ficavam de fora.
+São dois Cron Triggers, em invocações separadas. Isso é necessário porque o plano gratuito permite 50 subrequisições por invocação, e operações do Cache API contam nesse limite: ranqueado e fama juntos passavam do limite e os membros do fim da lista ficavam de fora. Por isso a coleta de fama busca cada jogador direto, sem passar pelo Cache API temporário.
 
 - Ranqueado (`*/15`, com fechamento diário às 01:00 UTC): reconstrói o ranking do BBR | ESPORTS consultando todos os membros do clube e grava o snapshot no KV só quando os dados mudam.
 - Fama (`7,22,37,52`): percorre um clube BBR por execução, consultando **todos** os membros dele (no máximo 30 perfis + 1 consulta do clube). Os sete clubes são renovados em rodízio, um a cada 15 minutos.

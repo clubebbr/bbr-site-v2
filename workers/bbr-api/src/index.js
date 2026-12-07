@@ -253,11 +253,14 @@ async function buildFameClubRanking(club, env) {
   const failures = [];
 
   // Mantém lotes pequenos para limitar a concorrência com o provedor externo.
+  // A busca é direta, sem o Cache API temporário: match + fetch + put por
+  // jogador consome 3 subrequisições e estoura o limite de 50 por invocação
+  // do plano gratuito com cerca de 15 jogadores, cortando o resto do clube.
   for (let i = 0; i < members.length; i += 3) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
-      const player = await fetchCachedPlayer(tag, env, 5400, "fame-player");
+      const player = await fetchPlayer(tag, env);
       const fame = getFamePoints(player);
       if (!Number.isFinite(fame) || fame < 0) {
         const error = new Error("Pontos de fama ausentes ou inválidos na resposta do jogador.");
