@@ -267,8 +267,9 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
       for (const player of fresh.ranking) merged.set(normalizeTag(player.tag), player);
 
       const ranking = [...merged.values()].sort((a, b) => b.fame - a.fame);
+      const { failedPlayersDetails, ...freshSnapshot } = fresh;
       const clubData = {
-        ...fresh,
+        ...freshSnapshot,
         loadedPlayers: ranking.length,
         failedPlayers: Math.max(0, fresh.totalPlayers - ranking.length),
         complete: ranking.length === fresh.totalPlayers,
