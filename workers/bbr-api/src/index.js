@@ -122,6 +122,58 @@ function comparableCacheData(value) {
   return rest;
 }
 
+function diagnoseRankedChanges(previousData, nextData) {
+  const previous = comparableCacheData(previousData);
+  const next = comparableCacheData(nextData);
+  const topLevelFields = [];
+  const rankingFieldChanges = {};
+  const sampleTags = [];
+  const previousRanking = Array.isArray(previous?.ranking) ? previous.ranking : [];
+  const nextRanking = Array.isArray(next?.ranking) ? next.ranking : [];
+  const previousByTag = new Map(previousRanking.map(player => [normalizeTag(player.tag), player]));
+  const nextByTag = new Map(nextRanking.map(player => [normalizeTag(player.tag), player]));
+  const addedTags = [];
+  const removedTags = [];
+
+  for (const [field, value] of Object.entries(next || {})) {
+    if (field === "ranking") continue;
+    if (JSON.stringify(previous?.[field]) !== JSON.stringify(value)) topLevelFields.push(field);
+  }
+  for (const [field] of Object.entries(previous || {})) {
+    if (field === "ranking") continue;
+    if (!(field in (next || {})) && !topLevelFields.includes(field)) topLevelFields.push(field);
+  }
+
+  for (const [tag, player] of nextByTag) {
+    const oldPlayer = previousByTag.get(tag);
+    if (!oldPlayer) {
+      addedTags.push(tag);
+      continue;
+    }
+    const fields = new Set([...Object.keys(oldPlayer), ...Object.keys(player)]);
+    for (const field of fields) {
+      if (JSON.stringify(oldPlayer[field]) !== JSON.stringify(player[field])) {
+        rankingFieldChanges[field] = (rankingFieldChanges[field] || 0) + 1;
+        if (sampleTags.length < 8 && !sampleTags.includes(tag)) sampleTags.push(tag);
+      }
+    }
+  }
+  for (const tag of previousByTag.keys()) {
+    if (!nextByTag.has(tag)) removedTags.push(tag);
+  }
+
+  const previousOrder = previousRanking.map(player => normalizeTag(player.tag));
+  const nextOrder = nextRanking.map(player => normalizeTag(player.tag));
+  return {
+    topLevelFields,
+    rankingFieldChanges,
+    addedTags,
+    removedTags,
+    rankingOrderChanged: JSON.stringify(previousOrder) !== JSON.stringify(nextOrder),
+    sampleTags
+  };
+}
+
 async function cacheValueIfChanged(env, key, data, ttlSeconds = null) {
   const previous = await env.BBR_API_CACHE.get(key, "json");
   const changed = !previous || JSON.stringify(comparableCacheData(previous.data)) !==
@@ -130,7 +182,8 @@ async function cacheValueIfChanged(env, key, data, ttlSeconds = null) {
     console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
       key,
       action: changed ? "write" : "skip",
-      reason: !previous ? "snapshot_missing" : changed ? "ranked_data_changed" : "unchanged"
+      reason: !previous ? "snapshot_missing" : changed ? "ranked_data_changed" : "unchanged",
+      ...(previous ? { differences: diagnoseRankedChanges(previous.data, data) } : {})
     }));
   }
   if (!changed) return false;
