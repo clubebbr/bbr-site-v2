@@ -179,14 +179,20 @@ function getFameTier(points) {
 async function buildFameClubRanking(club, env) {
   const members = Array.isArray(club?.members) ? club.members : [];
   const ranking = [];
-  const errors = [];
+  const failures = [];
+
+  // Mantém lotes pequenos para limitar a concorrência com o provedor externo.
   for (let i = 0; i < members.length; i += 3) {
     const batch = members.slice(i, i + 3);
     const results = await Promise.allSettled(batch.map(async member => {
       const tag = normalizeTag(member.tag);
       const player = await fetchCachedPlayer(tag, env, 5400, "fame-player");
       const fame = getFamePoints(player);
-      if (!Number.isFinite(fame) || fame < 0) throw new Error("Pontos de fama indisponíveis");
+      if (!Number.isFinite(fame) || fame < 0) {
+        const error = new Error("Pontos de fama ausentes ou inválidos na resposta do jogador.");
+        error.code = "FAME_DATA_MISSING";
+        throw error;
+      }
       return {
         tag: player.tag || member.tag,
         name: player.name || member.name || "Jogador",
@@ -196,18 +202,34 @@ async function buildFameClubRanking(club, env) {
         fameTier: getFameTier(fame)
       };
     }));
+
     results.forEach((result, index) => {
-      if (result.status === "fulfilled") ranking.push(result.value);
-      else errors.push(batch[index]?.tag || "unknown");
+      if (result.status === "fulfilled") {
+        ranking.push(result.value);
+        return;
+      }
+
+      const member = batch[index];
+      const error = result.reason;
+      const failure = {
+        tag: normalizeTag(member?.tag || "unknown"),
+        status: Number.isInteger(error?.status) ? error.status : null,
+        code: error?.code || (error?.name === "TimeoutError" ? "TIMEOUT" : "PLAYER_FETCH_FAILED"),
+        message: String(error?.message || error || "Falha desconhecida").slice(0, 240)
+      };
+      failures.push(failure);
+      console.warn("Falha ao coletar fama de jogador:", JSON.stringify(failure));
     });
   }
+
   return {
     updatedAt: new Date().toISOString(),
     clubTag: club.tag,
     totalPlayers: members.length,
     loadedPlayers: ranking.length,
-    failedPlayers: errors.length,
-    complete: errors.length === 0 && ranking.length === members.length,
+    failedPlayers: failures.length,
+    failedPlayersDetails: failures,
+    complete: failures.length === 0 && ranking.length === members.length,
     ranking
   };
 }
@@ -217,11 +239,19 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
   const rotation = Math.floor(Number(scheduledTime) / 900000) % BBR_CLUB_TAGS.length;
   const clubTag = BBR_CLUB_TAGS[rotation];
   const clubResult = clubResults[rotation];
+  let lastClubDiagnostics = null;
 
   try {
     if (clubResult?.status === "fulfilled") {
       const club = clubResult.value.data;
       const fresh = await buildFameClubRanking(club, env);
+      lastClubDiagnostics = {
+        clubTag,
+        totalPlayers: fresh.totalPlayers,
+        loadedPlayers: fresh.loadedPlayers,
+        failedPlayers: fresh.failedPlayers,
+        failures: fresh.failedPlayersDetails
+      };
       const cacheKey = `fame:club:${clubTag}`;
       const previous = await env.BBR_API_CACHE.get(cacheKey, "json");
       const currentTags = new Set(
@@ -248,6 +278,15 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
       // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
       if (ranking.length > 0) {
         await cacheValueIfChanged(env, cacheKey, clubData, 604800);
+      }
+      if (fresh.failedPlayers > 0) {
+        console.warn("Diagnóstico da coleta de fama:", JSON.stringify({
+          clubTag,
+          totalPlayers: fresh.totalPlayers,
+          loadedPlayers: fresh.loadedPlayers,
+          failedPlayers: fresh.failedPlayers,
+          failures: fresh.failedPlayersDetails
+        }));
       }
     } else {
       console.error("Não foi possível obter o clube para atualizar fama:", clubTag);
@@ -279,6 +318,7 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
       loadedPlayers === totalPlayers,
     clubsUpdated: available.length,
     clubsTotal: BBR_CLUB_TAGS.length,
+    lastClubDiagnostics,
     ranking: ranking.sort((a, b) => b.fame - a.fame)
   };
 
@@ -442,7 +482,14 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
   }
 
   const fameResult = await refreshFameRanking(env, clubResults, scheduledTime);
-  summary.push({ type: "fame", ok: fameResult.loadedPlayers > 0, totalPlayers: fameResult.totalPlayers, loadedPlayers: fameResult.loadedPlayers, clubsUpdated: fameResult.clubsUpdated });
+  summary.push({
+    type: "fame",
+    ok: fameResult.loadedPlayers > 0,
+    totalPlayers: fameResult.totalPlayers,
+    loadedPlayers: fameResult.loadedPlayers,
+    clubsUpdated: fameResult.clubsUpdated,
+    lastClubDiagnostics: fameResult.lastClubDiagnostics || null
+  });
 
   const result = {
     updatedAt: new Date().toISOString(),
