@@ -10,6 +10,11 @@ const BBR_CLUB_TAGS = [
   "2UCVYQGGP",
   "2GLJJVJ9V"
 ];
+// A fama roda numa invocação separada do ranqueado, deslocada em 7 minutos.
+// No plano gratuito são 50 subrequisições externas por invocação: um clube
+// (1 consulta) + todos os membros dele (no máximo 30) fica bem abaixo disso,
+// enquanto ranqueado + fama juntos passavam do limite e cortavam membros.
+const FAME_CRON = "7,22,37,52 * * * *";
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -300,63 +305,63 @@ async function buildFameClubRanking(club, env) {
   };
 }
 
-async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) {
+async function refreshFameRanking(env, scheduledTime = Date.now()) {
+  if (!env.BBR_API_CACHE) throw new Error("KV BBR_API_CACHE não está configurado.");
+  if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
+
   // A rotação é determinística pelo horário do Cron e não precisa consumir KV.
+  // Cada execução consulta um clube inteiro, com todos os membros dele.
   const rotation = Math.floor(Number(scheduledTime) / 900000) % BBR_CLUB_TAGS.length;
   const clubTag = BBR_CLUB_TAGS[rotation];
-  const clubResult = clubResults[rotation];
   let lastClubDiagnostics = null;
 
   try {
-    if (clubResult?.status === "fulfilled") {
-      const club = clubResult.value.data;
-      const fresh = await buildFameClubRanking(club, env);
-      lastClubDiagnostics = {
+    const club = await fetchClub(clubTag, env);
+    await writeTransientCache(`club:${clubTag}`, club, 900);
+    const fresh = await buildFameClubRanking(club, env);
+    lastClubDiagnostics = {
+      clubTag,
+      totalPlayers: fresh.totalPlayers,
+      loadedPlayers: fresh.loadedPlayers,
+      failedPlayers: fresh.failedPlayers,
+      failures: fresh.failedPlayersDetails
+    };
+    const cacheKey = `fame:club:${clubTag}`;
+    const previous = await env.BBR_API_CACHE.get(cacheKey, "json");
+    const currentTags = new Set(
+      (Array.isArray(club?.members) ? club.members : []).map(member => normalizeTag(member.tag))
+    );
+    const merged = new Map();
+
+    // Mantém os dados anteriores apenas para membros que ainda pertencem ao clube.
+    for (const player of previous?.data?.ranking || []) {
+      const tag = normalizeTag(player.tag);
+      if (currentTags.has(tag)) merged.set(tag, player);
+    }
+    for (const player of fresh.ranking) merged.set(normalizeTag(player.tag), player);
+
+    const ranking = [...merged.values()].sort((a, b) => b.fame - a.fame);
+    const { failedPlayersDetails, ...freshSnapshot } = fresh;
+    const clubData = {
+      ...freshSnapshot,
+      loadedPlayers: ranking.length,
+      failedPlayers: Math.max(0, fresh.totalPlayers - ranking.length),
+      complete: ranking.length === fresh.totalPlayers,
+      ranking
+    };
+
+    // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
+    if (ranking.length > 0) {
+      await cacheValueIfChanged(env, cacheKey, clubData);
+    }
+    if (fresh.failedPlayers > 0) {
+      console.warn("Diagnóstico da coleta de fama:", JSON.stringify({
         clubTag,
         totalPlayers: fresh.totalPlayers,
         loadedPlayers: fresh.loadedPlayers,
         failedPlayers: fresh.failedPlayers,
         failures: fresh.failedPlayersDetails
-      };
-      const cacheKey = `fame:club:${clubTag}`;
-      const previous = await env.BBR_API_CACHE.get(cacheKey, "json");
-      const currentTags = new Set(
-        (Array.isArray(club?.members) ? club.members : []).map(member => normalizeTag(member.tag))
-      );
-      const merged = new Map();
-
-      // Mantém os dados anteriores apenas para membros que ainda pertencem ao clube.
-      for (const player of previous?.data?.ranking || []) {
-        const tag = normalizeTag(player.tag);
-        if (currentTags.has(tag)) merged.set(tag, player);
-      }
-      for (const player of fresh.ranking) merged.set(normalizeTag(player.tag), player);
-
-      const ranking = [...merged.values()].sort((a, b) => b.fame - a.fame);
-      const { failedPlayersDetails, ...freshSnapshot } = fresh;
-      const clubData = {
-        ...freshSnapshot,
-        loadedPlayers: ranking.length,
-        failedPlayers: Math.max(0, fresh.totalPlayers - ranking.length),
-        complete: ranking.length === fresh.totalPlayers,
-        ranking
-      };
-
-      // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
-      if (ranking.length > 0) {
-        await cacheValueIfChanged(env, cacheKey, clubData);
-      }
-      if (fresh.failedPlayers > 0) {
-        console.warn("Diagnóstico da coleta de fama:", JSON.stringify({
-          clubTag,
-          totalPlayers: fresh.totalPlayers,
-          loadedPlayers: fresh.loadedPlayers,
-          failedPlayers: fresh.failedPlayers,
-          failures: fresh.failedPlayersDetails
-        }));
-      }
-    } else {
-      console.error("Não foi possível obter o clube para atualizar fama:", clubTag);
+      }));
     }
   } catch (error) {
     console.error("Falha ao atualizar fama do clube:", clubTag, error?.message || String(error));
@@ -377,7 +382,10 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
     .sort((a, b) => a - b)[0];
 
   const result = {
-    updatedAt: oldestUpdate ? new Date(oldestUpdate).toISOString() : new Date().toISOString(),
+    // updatedAt é quando o ranking foi remontado; o clube mais antigo do
+    // conjunto vai separado, para diagnóstico, sem parecer ranking parado.
+    updatedAt: new Date().toISOString(),
+    oldestClubUpdatedAt: oldestUpdate ? new Date(oldestUpdate).toISOString() : null,
     totalPlayers,
     loadedPlayers,
     complete: available.length === BBR_CLUB_TAGS.length &&
@@ -390,7 +398,9 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
 
   // Publica o melhor ranking disponível. A coleta continua clube a clube
   // e substitui o resultado parcial conforme novos dados chegam.
-  if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result);
+  // É uma gravação KV por execução (96/dia), mesmo sem mudança de fama,
+  // para o "Última atualização" do site refletir a coleta mais recente.
+  if (loadedPlayers > 0) await cacheValue(env, "fame:ranking", result);
   return { ...result, lastClubDiagnostics };
 }
 
@@ -438,8 +448,9 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
   if (!env.BBR_API_CACHE) throw new Error("KV BBR_API_CACHE não está configurado.");
   if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
 
-  // O refresh automático fica focado exclusivamente no clube ESPORTS.
-  // Fama e os outros seis clubes não participam desta rotina.
+  // Esta rotina cuida só do ranqueado do clube ESPORTS. A fama dos sete
+  // clubes roda em refreshFameRanking, numa invocação de Cron separada,
+  // para nenhuma das duas passar do limite de subrequisições do plano grátis.
   const summary = [];
   let esportsClub;
 
@@ -668,11 +679,17 @@ export default {
         return ingest(request, env, `${match[1]}:${tag}`);
       }
       if (path === "/internal/cache/ranked/esports") return ingest(request, env, "ranked:esports");
-      if (path === "/internal/refresh") {
+      if (path === "/internal/refresh" || path === "/internal/refresh/fame") {
         if (!env.BBR_REFRESH_SECRET || (request.headers.get("Authorization") || "") !== `Bearer ${env.BBR_REFRESH_SECRET}`) {
           return json({ error: "Não autorizado." }, 401);
         }
-        try { return json(await refreshCache(env)); }
+        try {
+          // Ranqueado e fama são invocações separadas de propósito: juntos
+          // passariam do limite de subrequisições externas do plano grátis.
+          return json(path === "/internal/refresh/fame"
+            ? await refreshFameRanking(env)
+            : await refreshCache(env));
+        }
         catch (error) { return json({ error: "Falha ao atualizar cache.", detail: String(error.message || error) }, 502); }
       }
       return json({ error: "Rota não encontrada." }, 404);
@@ -682,8 +699,12 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    const updateDailyIndicators = controller.cron === "0 1 * * *";
-    ctx.waitUntil(refreshCache(env, updateDailyIndicators, controller.scheduledTime || Date.now()).then(result => {
+    const scheduledTime = controller.scheduledTime || Date.now();
+    const job = controller.cron === FAME_CRON
+      ? refreshFameRanking(env, scheduledTime)
+          .then(result => ({ type: "fame", ...result, ranking: undefined }))
+      : refreshCache(env, controller.cron === "0 1 * * *", scheduledTime);
+    ctx.waitUntil(job.then(result => {
       console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
     }).catch(async error => {
       console.error("Falha no Cron da BBR API:", error?.stack || error?.message || String(error));
