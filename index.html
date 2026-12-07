@@ -42,7 +42,7 @@
             </a>
             <a class="tab-btn" href="/buscar" data-tab="perfil">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                <span>Buscar Jogador</span>
+                <span>Buscar por tag</span>
             </a>
             <a class="tab-btn nav-account-menu-link" href="/conta/">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -79,45 +79,44 @@
                     <input type="search" id="home-member-search-input" placeholder="Digite o nick de um membro..." autocomplete="off" aria-label="Buscar membro pelo nick">
                 </div>
                 <div id="home-member-search-results" class="home-member-search-results" role="listbox" aria-label="Resultados da busca">
-                    <p class="home-member-search-hint">Pesquise pelo nick para encontrar membros dos clubes da BBR.</p>
                 </div>
             </section>
             <div class="home-ranking-grid">
                 <section class="home-ranking-card">
                     <div class="home-card-heading">
-                        <div><span class="home-card-kicker">DESTAQUES DA COMUNIDADE</span><h2>TOP 3 — Troféus</h2></div>
+                        <div><h2>TOP 3 — Troféus</h2></div>
                         <img src="imagens/icon_trophy.png" alt="" class="home-heading-icon">
                     </div>
-                    <div id="home-trophy-top" class="home-top-list"><p class="home-loading">Carregando ranking...</p></div>
+                    <div id="home-trophy-top" class="home-top-list"><div class="home-skeleton" role="status" aria-label="Carregando ranking de troféus"><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div></div></div>
                     <a class="home-ranking-link" href="/membros">Visualizar ranking completo <span aria-hidden="true">↗</span></a>
                 </section>
                 <section class="home-ranking-card">
                     <div class="home-card-heading">
-                        <div><span class="home-card-kicker">BBR | ESPORTS</span><h2>TOP 3 — Ranqueado</h2></div>
+                        <div><h2>TOP 3 — Ranqueado</h2></div>
                         <img src="https://media.ffycdn.net/eu/supercell/PGXQuvMxD7wiFkvTEC72.png?width=1800" alt="Logo oficial do Ranqueado" class="home-heading-icon home-ranked-icon">
                     </div>
-                    <div id="home-ranked-top" class="home-top-list"><p class="home-loading">Carregando ranking...</p></div>
+                    <div id="home-ranked-top" class="home-top-list"><div class="home-skeleton" role="status" aria-label="Carregando ranking ranqueado"><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div></div></div>
                     <a class="home-ranking-link" href="/ranqueado">Visualizar ranking completo <span aria-hidden="true">↗</span></a>
                 </section>
                 <section class="home-ranking-card home-fame-card">
                     <div class="home-card-heading">
-                        <div><span class="home-card-kicker">DESTAQUES DA COMUNIDADE</span><h2>TOP 5 — Fama</h2></div>
+                        <div><h2>TOP 5 — Fama</h2></div>
                         <img src="https://cdn.brawlytix.com/fame/starr_force1.webp" alt="" class="home-heading-icon">
                     </div>
                     <div id="home-fame-top" class="home-top-list">
-                        <p class="home-loading">Carregando ranking de fama...</p>
+                        <div class="home-skeleton" role="status" aria-label="Carregando ranking de fama"><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div></div>
                     </div>
                     <p id="home-fame-updated" class="home-member-search-hint">Atualização automática pelo sistema da BBR.</p>
                 </section>
                 <section class="home-ranking-card home-skins-card">
                     <div class="home-card-heading">
-                        <div><span class="home-card-kicker">COLEÇÃO DOS MEMBROS</span><h2>TOP 5 — Skins</h2></div>
+                        <div><h2>TOP 5 — Skins</h2></div>
                         <img src="imagens/icon_skins.webp" alt="" class="home-heading-icon">
                     </div>
                     <div id="home-skins-top" class="home-top-list">
-                        <p class="home-loading">Carregando totais de skins...</p>
+                        <div class="home-skeleton" role="status" aria-label="Carregando totais de skins"><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div><div class="home-skeleton-row" aria-hidden="true"><span></span><span></span><span></span></div></div>
                     </div>
-                    <p id="home-skins-updated" class="home-member-search-hint">Os dados são atualizados gradualmente.</p>
+                    <p id="home-skins-updated" class="home-member-search-hint">Última atualização: carregando...</p>
                 </section>
             </div>
         </section>
@@ -192,7 +191,7 @@
 
 
 <section id="perfil" class="tab-content">
-    <h2>Buscar Jogador</h2>
+    <h2>Buscar por tag</h2>
     <p class="profile-intro">Estatísticas, Ranqueada, clube e destaques do Brawl Stars em um só lugar.</p>
     <form class="profile-search" id="profile-form">
         <input type="search" id="profile-input" placeholder="Digite a tag do jogador (ex.: #2JU9CUC)" aria-label="Tag do jogador" autocomplete="off" required>
