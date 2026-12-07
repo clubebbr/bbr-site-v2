@@ -124,10 +124,16 @@ function comparableCacheData(value) {
 
 async function cacheValueIfChanged(env, key, data, ttlSeconds = null) {
   const previous = await env.BBR_API_CACHE.get(key, "json");
-  if (previous && JSON.stringify(comparableCacheData(previous.data)) ===
-      JSON.stringify(comparableCacheData(data))) {
-    return false;
+  const changed = !previous || JSON.stringify(comparableCacheData(previous.data)) !==
+    JSON.stringify(comparableCacheData(data));
+  if (key === "ranked:esports") {
+    console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+      key,
+      action: changed ? "write" : "skip",
+      reason: !previous ? "snapshot_missing" : changed ? "ranked_data_changed" : "unchanged"
+    }));
   }
+  if (!changed) return false;
   await cacheValue(env, key, data, ttlSeconds);
   return true;
 }
@@ -431,6 +437,11 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
             movements: [],
             closedAt: previousRanked.updatedAt || previousRanked.data.updatedAt || null
           };
+          console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+            key: dailyKey,
+            action: "write",
+            reason: "initial_daily_snapshot"
+          }));
           await cacheValue(env, dailyKey, initialSnapshot, 604800);
           dailySnapshot = { data: initialSnapshot };
         }
@@ -474,6 +485,11 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
           movements,
           closedAt: new Date().toISOString()
         };
+        console.log("BBR_API_KV_DIAGNOSTIC:", JSON.stringify({
+          key: dailyKey,
+          action: "write",
+          reason: "daily_indicators_cron"
+        }));
         await cacheValue(env, dailyKey, nextDailySnapshot, 604800);
         dailySnapshot = { data: nextDailySnapshot };
       }
