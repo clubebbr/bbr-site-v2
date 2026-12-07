@@ -850,7 +850,8 @@ async function loadHomeSkins(members) {
         const data = await response.json();
         if (!data.ok || !Array.isArray(data.items)) throw new Error('Resposta inválida');
 
-        renderHomeSkins(data.items, members);
+        let latestItems = data.items;
+        renderHomeSkins(latestItems, members);
         const saved = new Map(data.items.map(item => [normalizePlayerTag(item.tag), item]));
         const sevenDays = 7 * 24 * 60 * 60 * 1000;
         const candidates = members.filter(member => {
@@ -872,15 +873,22 @@ async function loadHomeSkins(members) {
                 const refreshed = await fetch('/api/skins/top', { cache: 'no-store' });
                 if (refreshed.ok) {
                     const latest = await refreshed.json();
-                    if (latest.ok && Array.isArray(latest.items)) renderHomeSkins(latest.items, members);
+                    if (latest.ok && Array.isArray(latest.items)) {
+                        latestItems = latest.items;
+                        renderHomeSkins(latestItems, members);
+                    }
                 }
             }
         }
 
         if (updatedLabel) {
-            updatedLabel.textContent = candidates.length
-                ? 'Atualização gradual: ' + candidates.length.toLocaleString('pt-BR') + ' membros aguardando consulta.'
-                : '';
+            const timestamps = latestItems
+                .map(item => Date.parse(item.updatedAt))
+                .filter(Number.isFinite);
+            const updated = timestamps.length ? new Date(Math.max(...timestamps)) : null;
+            updatedLabel.textContent = updated
+                ? 'Última atualização: ' + updated.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+                : 'Última atualização indisponível.';
         }
     } catch (error) {
         console.error('Erro ao carregar TOP 5 de skins:', error);
