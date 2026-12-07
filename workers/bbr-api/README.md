@@ -27,15 +27,13 @@ Documentação: https://docs.royaleapi.com/proxy
 
 ## Atualização e cache
 
-O Cron Trigger executa a cada 15 minutos:
+São dois Cron Triggers, em invocações separadas. Isso é necessário porque o plano gratuito permite 50 subrequisições externas por invocação: ranqueado e fama juntos passavam do limite e os membros do fim da lista ficavam de fora.
 
-- Os sete clubes BBR são atualizados e armazenados no KV por 20 minutos.
-- O ranking ranqueado do BBR | ESPORTS é reconstruído consultando os membros do clube e guardado por 30 minutos.
-- O TOP 5 de fama percorre um clube BBR por execução do Cron (a cada 15 minutos), consultando até 30 perfis por ciclo; assim, os sete clubes são renovados gradualmente sem disparar cerca de 200 consultas de uma só vez.
-- O ranking de fama combina os sete caches de clube e informa a data do conjunto de dados mais antigo.
-- Os perfis de jogadores consultados durante os rankings são guardados no KV por 5 minutos.
-- Consultas individuais de jogadores são guardadas por 5 minutos.
-- Se uma atualização falhar ou o ranking vier incompleto, o cache válido anterior é preservado.
+- Ranqueado (`*/15`, com fechamento diário às 01:00 UTC): reconstrói o ranking do BBR | ESPORTS consultando todos os membros do clube e grava o snapshot no KV só quando os dados mudam.
+- Fama (`7,22,37,52`): percorre um clube BBR por execução, consultando **todos** os membros dele (no máximo 30 perfis + 1 consulta do clube). Os sete clubes são renovados em rodízio, um a cada 15 minutos.
+- O ranking de fama combina os sete snapshots de clube guardados no KV. `updatedAt` é quando o ranking foi remontado e `oldestClubUpdatedAt` guarda a data do clube mais antigo do conjunto.
+- Gravações no KV: no máximo uma do snapshot do clube (só se mudar) e uma do ranking de fama por execução, além do snapshot do ranqueado quando ele muda — bem abaixo das 1.000 gravações/dia do plano gratuito. Perfis e clubes individuais usam o Cache API temporário, não o KV.
+- Se uma atualização falhar ou um jogador falhar, os dados válidos anteriores daquele clube são preservados.
 
 O ranking mantém o formato utilizado pela V1: `updatedAt`, `totalPlayers`, `loadedPlayers`, `failedPlayers`, `complete` e `ranking`.
 
@@ -51,7 +49,8 @@ As respostas de clube e jogador preservam o JSON da API oficial. O ranking repro
 
 ## Rotas privadas
 
-- `POST /internal/refresh` — exige `Authorization: Bearer <BBR_REFRESH_SECRET>`.
+- `POST /internal/refresh` — atualiza o ranqueado; exige `Authorization: Bearer <BBR_REFRESH_SECRET>`.
+- `POST /internal/refresh/fame` — atualiza um clube do ranking de fama; mesma autenticação. É uma invocação separada de propósito, pelo limite de subrequisições.
 - `POST /internal/cache/club/:tag`
 - `POST /internal/cache/player/:tag`
 - `POST /internal/cache/ranked/esports`

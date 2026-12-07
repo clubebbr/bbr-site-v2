@@ -3,7 +3,9 @@ main = "workers/bbr-api/src/index.js"
 compatibility_date = "2026-12-04"
 
 [triggers]
-crons = ["*/15 0,2-23 * * *", "15,30,45 1 * * *", "0 1 * * *"]
+# Ranqueado a cada 15 min (01:00 UTC é o fechamento diário) e fama numa
+# invocação separada, deslocada em 7 min, um clube inteiro por execução.
+crons = ["*/15 0,2-23 * * *", "15,30,45 1 * * *", "0 1 * * *", "7,22,37,52 * * * *"]
 
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"
