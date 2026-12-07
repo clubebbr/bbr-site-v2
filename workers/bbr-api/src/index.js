@@ -318,14 +318,13 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
       loadedPlayers === totalPlayers,
     clubsUpdated: available.length,
     clubsTotal: BBR_CLUB_TAGS.length,
-    lastClubDiagnostics,
     ranking: ranking.sort((a, b) => b.fame - a.fame)
   };
 
   // Publica o melhor ranking disponível. A coleta continua clube a clube
   // e substitui o resultado parcial conforme novos dados chegam.
   if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result, 604800);
-  return result;
+  return { ...result, lastClubDiagnostics };
 }
 
 async function buildRankedRanking(club, env) {
