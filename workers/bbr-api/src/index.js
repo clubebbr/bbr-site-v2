@@ -46,11 +46,18 @@ function normalizeTag(value) {
   return String(value || "").replace(/^#/, "").toUpperCase().replace(/O/g, "0");
 }
 
-async function cacheValue(env, key, data, ttlSeconds) {
-  await env.BBR_API_CACHE.put(key, JSON.stringify({
+async function cacheValue(env, key, data, ttlSeconds = null) {
+  const value = JSON.stringify({
     data,
     updatedAt: new Date().toISOString()
-  }), { expirationTtl: ttlSeconds });
+  });
+
+  // Snapshots publicados são persistentes; TTL fica reservado aos caches temporários.
+  if (Number.isFinite(ttlSeconds) && ttlSeconds > 0) {
+    await env.BBR_API_CACHE.put(key, value, { expirationTtl: ttlSeconds });
+  } else {
+    await env.BBR_API_CACHE.put(key, value);
+  }
 }
 
 async function readCached(env, key) {
@@ -115,7 +122,7 @@ function comparableCacheData(value) {
   return rest;
 }
 
-async function cacheValueIfChanged(env, key, data, ttlSeconds) {
+async function cacheValueIfChanged(env, key, data, ttlSeconds = null) {
   const previous = await env.BBR_API_CACHE.get(key, "json");
   if (previous && JSON.stringify(comparableCacheData(previous.data)) ===
       JSON.stringify(comparableCacheData(data))) {
@@ -278,7 +285,7 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
 
       // Grava resultados parciais também: uma falha individual não descarta o clube inteiro.
       if (ranking.length > 0) {
-        await cacheValueIfChanged(env, cacheKey, clubData, 604800);
+        await cacheValueIfChanged(env, cacheKey, clubData);
       }
       if (fresh.failedPlayers > 0) {
         console.warn("Diagnóstico da coleta de fama:", JSON.stringify({
@@ -324,7 +331,7 @@ async function refreshFameRanking(env, clubResults, scheduledTime = Date.now()) 
 
   // Publica o melhor ranking disponível. A coleta continua clube a clube
   // e substitui o resultado parcial conforme novos dados chegam.
-  if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result, 604800);
+  if (loadedPlayers > 0) await cacheValueIfChanged(env, "fame:ranking", result);
   return { ...result, lastClubDiagnostics };
 }
 
@@ -464,7 +471,7 @@ async function refreshCache(env, updateDailyIndicators = false, scheduledTime = 
           player.isNewToRanking = Boolean(movement?.isNewToRanking);
         });
 
-        await cacheValueIfChanged(env, "ranked:esports", ranked, 86400);
+        await cacheValueIfChanged(env, "ranked:esports", ranked);
         summary.push({
           type: "ranked",
           ok: true,
