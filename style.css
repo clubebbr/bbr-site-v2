@@ -2250,3 +2250,6 @@ body.profile-mobile-menu-open .nav-tabs {
 @media(max-width:600px){.footer-groups{gap:32px}}
 .footer-disclaimer{max-width:640px;margin:28px auto 0;color:#a995bb;font-size:.78rem;line-height:1.6}
 .footer-disclaimer a{color:#c9a4f1}
+.footer-social img{filter:brightness(0) invert(1)}
+.footer-copyright{margin:28px 0 0;color:#cbb8dd;font-size:.85rem;font-weight:600}
+.footer-disclaimer{margin-top:10px}
