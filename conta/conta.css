@@ -71,3 +71,5 @@
 .profile-editor textarea:focus{border-color:#c28af0;box-shadow:0 0 0 3px rgba(151,80,205,.16)}
 .profile-editor .bio-count{float:right;color:#b9a3d1;font-size:.75rem;font-weight:400}
 .profile-editor .primary{margin:0}
+
+.profile-editor .help.success{padding:10px 12px;border:1px solid rgba(94,222,158,.35);border-radius:10px;background:rgba(35,151,92,.14);color:#9ce9bd;font-size:.82rem;font-weight:600}

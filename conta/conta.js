@@ -303,7 +303,7 @@ async function loadSavedProfile(){
   }catch(error){profileMessage.textContent=error.message;}
 }
 profileSave.addEventListener('click',async()=>{
-  profileSave.disabled=true;profileMessage.textContent='Salvando...';
+  profileSave.disabled=true;profileMessage.className='help';profileMessage.textContent='Salvando...';
   try{
     const data=await api('profile',{
       bio:profileBioInput.value,
@@ -321,8 +321,8 @@ profileSave.addEventListener('click',async()=>{
     $('#profile-x').value=profile.x?'@'+profile.x:'';
     $('#profile-birthday').value=profile.birthday?profile.birthday.slice(3)+'/'+profile.birthday.slice(0,2):'';
     updateBioCount();
-    profileMessage.textContent='Bio e redes sociais salvas!';
-  }catch(error){profileMessage.textContent=error.message;}
+    profileMessage.className='help success';profileMessage.textContent='Salvo com sucesso';
+  }catch(error){profileMessage.className='help';profileMessage.textContent=error.message;}
   finally{profileSave.disabled=false;}
 });
 })();
