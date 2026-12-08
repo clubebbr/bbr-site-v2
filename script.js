@@ -152,6 +152,7 @@ function initTabs() {
     function routeInfo() {
         const path = window.location.pathname.replace(/\/$/, '') || '/';
         if (path === '/perfil') { window.history.replaceState({}, '', '/buscar'); return { tab: 'perfil' }; }
+        if (path === '/clube') { window.history.replaceState({}, '', '/clubes'); return { tab: 'clubes' }; }
         const playerMatch = path.match(/^\/player\/([^/]+)$/i);
         const clubMatch = path.match(/^\/clube\/([^/]+)$/i);
         if (playerMatch) return { tab: 'perfil', playerTag: decodeURIComponent(playerMatch[1]) };
