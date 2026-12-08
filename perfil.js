@@ -77,10 +77,12 @@
     { key: 'x', label: 'X', url: h => 'https://x.com/' + h,
       svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.23l-4.88-6.38L6.5 22H3.34l7.24-8.28L2.4 2h6.39l4.41 5.83L18.9 2Zm-1.1 18.13h1.73L7.86 3.77H6.01L17.8 20.13Z"/></svg>' }
   ];
+  let profileHasCustomBio = false;
   async function loadProfileCustomization(tag, clubName) {
+    profileHasCustomBio = false;
     const bioEl = byId('profile-bio');
     const socialsEl = byId('profile-socials');
-    if (bioEl) bioEl.textContent = clubName ? 'Membro do clube ' + clubName : 'Sem clube no momento';
+    if (bioEl) bioEl.textContent = clubName ? 'Membro no clube ' + clubName : 'Sem clube no momento';
     if (socialsEl) { socialsEl.hidden = true; socialsEl.innerHTML = ''; }
     try {
       const response = await fetch('/api/contas/profile?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
@@ -88,7 +90,7 @@
       const data = await response.json();
       if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
       const profile = data.profile || {};
-      if (bioEl && profile.bio) bioEl.textContent = profile.bio;
+      if (bioEl && profile.bio) { profileHasCustomBio = true; bioEl.textContent = profile.bio; }
       if (socialsEl) {
         for (const social of SOCIALS) {
           const handle = String(profile[social.key] || '').trim();
@@ -339,6 +341,8 @@
           const member = (clubData.members || []).find(m => cleanTag(m.tag) === tag);
           const role = roleName(member?.role);
           setText('profile-role', role);
+          const bioEl = byId('profile-bio');
+          if (bioEl && !profileHasCustomBio && club.name) bioEl.textContent = role + ' no clube ' + club.name;
           if (clubData.badgeId) setImage('profile-club-badge', CDN + '/club-badges/regular/' + clubData.badgeId + '.png', clubIcon);
         } catch (_) {
           setText('profile-role', 'Não disponível');
