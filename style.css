@@ -2303,4 +2303,3 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-birthday-confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .home-birthday-confetti span{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
 @keyframes birthday-confetti-fall{0%{transform:translateY(-12px) rotate(0deg)}100%{transform:translateY(190px) rotate(720deg)}}
-@media (prefers-reduced-motion:reduce){.home-birthdays-card,.home-birthday-confetti span{animation:none}}
