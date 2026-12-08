@@ -5,7 +5,7 @@ export async function onRequestPost({request,env}){
   let b;try{b=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const email=normEmail(b.email),password=typeof b.password==='string'?b.password:'';
   if(!email||password.length<10||password.length>200)return json(400,{error:'E-mail ou senha inválidos.'});
-  const key='login:'+await digest(email+'|'+clientIp(request));
+  const key='login:'+await digest(email);
   if(await rateLocked(env,key))return json(429,{error:'Muitas tentativas. Aguarde 15 minutos e tente novamente.'});
   try{
     const user=await env.BBR_ACCOUNTS_DB.prepare('SELECT id,email,player_name,player_tag,password_salt,password_hash,status,can_customize_profile FROM accounts WHERE email=? LIMIT 1').bind(email).first();
