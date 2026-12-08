@@ -20,7 +20,7 @@ function renderInvites(){
   if(!visible.length){list.innerHTML='<p class="help">Nenhum convite encontrado.</p>';return}
   visible.forEach(i=>{
     const el=document.createElement('div');el.className='invite-item';
-    const strong=document.createElement('strong');strong.textContent=i.email;
+    const strong=document.createElement('strong');strong.textContent=i.email||i.player_name||'Convite sem e-mail';
     const small=document.createElement('small');
     small.textContent=(i.player_name||'')+' • '+(i.player_tag||'')+' • '+(i.used_at?'Utilizado':i.revoked_at?'Revogado':'Expira em '+new Date(i.expires_at).toLocaleString('pt-BR'));
     el.append(strong,small);
@@ -107,7 +107,7 @@ auth.addEventListener('submit',async e=>{
 $('#invite-form').addEventListener('submit',async e=>{
   e.preventDefault();const form=e.currentTarget;const f=new FormData(form);
   try{
-    const d=await api('POST',{email:f.get('email'),playerName:f.get('playerName'),playerTag:f.get('playerTag'),hours:Number(f.get('hours'))});
+    const d=await api('POST',{playerName:f.get('playerName'),playerTag:f.get('playerTag'),hours:Number(f.get('hours'))});
     const url=location.origin+'/conta/?convite='+encodeURIComponent(d.invite);
     const box=$('#generated');box.hidden=false;box.replaceChildren();
     const p=document.createElement('p');p.textContent='Convite criado. Copie o link abaixo e envie somente ao membro:';
