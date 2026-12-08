@@ -2281,3 +2281,8 @@ body.profile-mobile-menu-open .nav-tabs {
 .club-members-button{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;margin-top:auto;padding:12px 14px;border:1px solid rgba(205,158,245,.22);border-radius:11px;background:rgba(117,0,214,.34);color:#fff;font-family:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;transition:background .18s,border-color .18s}
 .club-members-button:hover{background:rgba(117,0,214,.5);border-color:rgba(205,158,245,.45)}
 .club-members-button svg{width:21px;height:21px;flex:0 0 21px;color:#d6b2f4}
+
+.club-members-button{justify-content:center;text-align:center}
+.club-card-trophies{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;color:#e7d8f5;font-size:.85rem;font-weight:600}
+.clubs-recruit-top{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#4ade80;font-size:.85rem;padding:8px 14px;border-radius:99px}
+.clubs-recruit-top:hover{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.7)}

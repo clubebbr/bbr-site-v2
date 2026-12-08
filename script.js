@@ -368,6 +368,7 @@ async function loadDashboardData() {
                     <div class="club-card-heading-text">
                         <h3 style="margin: 0;">${club.name}</h3>
                         <p class="subtext" style="margin: 5px 0 0; font-size: 0.78rem;"><span style="display: inline-block; padding: 3px 8px; border-radius: 6px; background: rgba(150, 100, 220, 0.18); color: #d9b9ff;">${clubInfo.requirement}</span></p>
+                        <p class="club-card-trophies"><img src="imagens/icon_trophy.png" alt="" style="width: 16px; height: 16px; object-fit: contain;">${Number(club.trophies || 0).toLocaleString("pt-BR")} troféus</p>
                     </div>
                 </div>
                 <div class="club-card-stats">
