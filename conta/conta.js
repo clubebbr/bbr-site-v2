@@ -326,3 +326,6 @@ profileSave.addEventListener('click',async()=>{
   finally{profileSave.disabled=false;}
 });
 })();
+
+// Apagar conta
+(()=>{const btn=document.querySelector('#delete-account');if(!btn)return;const msg=document.querySelector('#delete-account-message');btn.addEventListener('click',async()=>{if(!confirm('Tem certeza que deseja apagar sua conta?\n\nSua capa, música, bio, redes sociais e aniversário serão apagados e o perfil voltará ao padrão. Essa ação não pode ser desfeita.'))return;btn.disabled=true;btn.textContent='Apagando...';try{const r=await fetch('/api/contas/delete-account',{method:'POST',cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Não foi possível apagar a conta.');alert('Sua conta foi apagada.');location.href='/';}catch(e){msg.textContent=e.message;btn.disabled=false;btn.textContent='Apagar minha conta';}});})();
