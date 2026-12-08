@@ -282,6 +282,11 @@ $('#reset-confirm-form').addEventListener('submit',async e=>{
   finally{btn.disabled=false;btn.textContent='Redefinir senha'}
 });
 const profileBioInput=$('#profile-bio-input'),profileMessage=$('#profile-message'),profileSave=$('#profile-save');
+const profileBirthdayInput=$('#profile-birthday');
+profileBirthdayInput.addEventListener('input',()=>{
+  const digits=profileBirthdayInput.value.replace(/\D/g,'').slice(0,4);
+  profileBirthdayInput.value=digits.length>2?digits.slice(0,2)+'/'+digits.slice(2):digits;
+});
 function updateBioCount(){$('#bio-count').textContent=profileBioInput.value.length+'/120';}
 profileBioInput.addEventListener('input',updateBioCount);
 async function loadSavedProfile(){
