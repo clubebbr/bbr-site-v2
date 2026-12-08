@@ -2272,5 +2272,5 @@ body.profile-mobile-menu-open .nav-tabs {
 /* Espaçamentos uniformes nos cards dos clubes. */
 .club-card-centered .club-card-heading{margin-bottom:14px}
 .club-card-centered .club-card-stats{padding-top:14px}
-.club-card-centered .club-status{margin:0 0 12px}
-.club-card-centered .club-recruitment-link + .club-members-button{margin-top:10px}
+.club-card-centered .club-status{margin:0 0 14px}
+.club-card-centered .club-recruitment-link + .club-members-button{margin-top:14px !important}
