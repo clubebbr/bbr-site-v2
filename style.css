@@ -2297,10 +2297,10 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-birthday-icon{width:24px;height:24px;border-radius:50%;object-fit:cover}
 
 /* Aniversariantes do dia: degradê animado + confetes */
-.home-birthdays-card{position:relative;overflow:hidden;border-color:rgba(255,209,102,.45);background:linear-gradient(120deg,rgba(117,0,214,.55),rgba(219,39,119,.45),rgba(249,115,22,.4),rgba(117,0,214,.55));background-size:300% 300%;animation:birthday-gradient 9s ease infinite}
+.home-birthdays-card{position:relative;overflow:hidden;border-color:rgba(255,209,102,.45);background:linear-gradient(120deg,rgba(117,0,214,.55),rgba(219,39,119,.45),rgba(249,115,22,.4),rgba(117,0,214,.55));background-size:300% 300%;animation:birthday-gradient 6s ease infinite}
 @keyframes birthday-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .home-birthdays-card h2,.home-birthdays-list{position:relative;z-index:1}
-.home-birthday-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.home-birthday-confetti span{position:absolute;top:-12px;width:7px;height:11px;border-radius:2px;opacity:.9;animation:birthday-confetti-fall linear infinite}
+.home-birthday-confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.home-birthday-confetti span{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
 @keyframes birthday-confetti-fall{0%{transform:translateY(-12px) rotate(0deg)}100%{transform:translateY(190px) rotate(720deg)}}
 @media (prefers-reduced-motion:reduce){.home-birthdays-card,.home-birthday-confetti span{animation:none}}

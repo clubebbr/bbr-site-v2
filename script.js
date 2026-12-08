@@ -1541,7 +1541,7 @@ document.addEventListener('DOMContentLoaded', () => {
             confetti.className='home-birthday-confetti';
             confetti.setAttribute('aria-hidden','true');
             const colors=['#ffd166','#ff7bac','#4ade80','#60a5fa','#c084fc','#ffffff'];
-            for(let i=0;i<36;i++){
+            for(let i=0;i<70;i++){
                 const piece=document.createElement('span');
                 piece.style.left=(Math.random()*100)+'%';
                 piece.style.background=colors[i%colors.length];
