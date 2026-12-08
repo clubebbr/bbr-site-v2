@@ -2248,3 +2248,5 @@ body.profile-mobile-menu-open .nav-tabs {
 .footer-social img{width:22px;height:22px;object-fit:contain;display:block}
 .footer-social:hover{border-color:rgba(210,170,255,.85);background:linear-gradient(145deg,rgba(168,85,247,.4),rgba(113,54,199,.25));transform:translateY(-2px)}
 @media(max-width:600px){.footer-groups{gap:32px}}
+.footer-disclaimer{max-width:640px;margin:28px auto 0;color:#a995bb;font-size:.78rem;line-height:1.6}
+.footer-disclaimer a{color:#c9a4f1}
