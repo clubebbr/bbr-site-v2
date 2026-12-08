@@ -2290,7 +2290,7 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-birthdays-card{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(205,158,245,.28);border-radius:16px;background:rgba(117,0,214,.16)}
 .home-birthdays-card h2{margin:0 0 10px;font-size:1.05rem}
 .home-birthdays-list{display:flex;flex-wrap:wrap;gap:8px}
-.home-birthday-person{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid rgba(205,158,245,.35);border-radius:99px;background:rgba(117,0,214,.3);color:#fff;font-size:.9rem;font-weight:600;text-decoration:none}
+.home-birthday-person{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid rgba(205,158,245,.35);border-radius:99px;background:rgba(20,5,40,.72);color:#fff;font-size:.9rem;font-weight:600;text-decoration:none}
 .home-birthday-person:hover{background:rgba(117,0,214,.5)}
 
 .home-birthday-person{gap:8px}
