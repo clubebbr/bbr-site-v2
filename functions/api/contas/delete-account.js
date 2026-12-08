@@ -1,5 +1,6 @@
-import {json,currentUser,clearCookie} from './_utils.js';
+import {json,currentUser,clearCookie,sameOrigin} from './_utils.js';
 export async function onRequestPost({request,env}){
+  if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
   if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Banco de contas não configurado.'});
   const user=await currentUser(request,env);
   if(!user)return json(401,{error:'Sessão expirada. Entre novamente.'});
