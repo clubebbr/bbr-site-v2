@@ -2268,3 +2268,9 @@ body.profile-mobile-menu-open .nav-tabs {
 .club-status-open{color:#4ade80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
 .club-status-open .club-status-dot{box-shadow:0 0 8px rgba(74,222,128,.9)}
 .club-status-full{color:#ff7b7b;background:rgba(255,85,85,.1);border:1px solid rgba(255,85,85,.3)}
+
+/* Espaçamentos uniformes nos cards dos clubes. */
+.club-card-centered .club-card-heading{margin-bottom:14px}
+.club-card-centered .club-card-stats{padding-top:14px}
+.club-card-centered .club-status{margin:0 0 12px}
+.club-card-centered .club-recruitment-link + .club-members-button{margin-top:10px}
