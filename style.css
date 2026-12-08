@@ -2301,5 +2301,5 @@ body.profile-mobile-menu-open .nav-tabs {
 @keyframes birthday-gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .home-birthdays-card h2,.home-birthdays-list{position:relative;z-index:1}
 .home-birthday-confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.home-birthday-confetti span{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
+.home-birthday-confetti span{position:absolute;top:-16px;width:7px;height:11px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
 @keyframes birthday-confetti-fall{0%{transform:translateY(-12px) rotate(0deg)}100%{transform:translateY(190px) rotate(720deg)}}
