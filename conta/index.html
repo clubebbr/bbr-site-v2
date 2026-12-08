@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Conta BBR | Acesso exclusivo</title>
-<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=delete-account-20261208"><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207">
+<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=delete-modal-20261208"><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207">
 </head>
 <body>
 <main class="wrap">
@@ -115,7 +115,18 @@
 </section>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
+<div class="confirm-modal" id="delete-confirm-modal" hidden>
+  <div class="confirm-backdrop" data-close-delete></div>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+    <h3 id="delete-confirm-title">Apagar sua conta?</h3>
+    <p>Sua capa, música, bio, redes sociais e aniversário serão apagados e o perfil voltará ao padrão. Essa ação não pode ser desfeita.</p>
+    <div class="confirm-actions">
+      <button class="secondary" type="button" data-close-delete>Cancelar</button>
+      <button class="danger" id="delete-confirm-yes" type="button">Sim, apagar</button>
+    </div>
+  </div>
+</div>
 </main>
-<script src="/conta/conta.js?v=delete-account-20261208"></script>
+<script src="/conta/conta.js?v=delete-modal-20261208"></script>
 <script src="/site-nav.js" defer></script>
 </body></html>
