@@ -321,7 +321,7 @@ profileSave.addEventListener('click',async()=>{
     $('#profile-x').value=profile.x?'@'+profile.x:'';
     $('#profile-birthday').value=profile.birthday?profile.birthday.slice(3)+'/'+profile.birthday.slice(0,2):'';
     updateBioCount();
-    profileMessage.className='help success';profileMessage.textContent='Salvo com sucesso';
+    profileMessage.className='help success';profileMessage.textContent='Salvo com sucesso!';
   }catch(error){profileMessage.className='help';profileMessage.textContent=error.message;}
   finally{profileSave.disabled=false;}
 });
