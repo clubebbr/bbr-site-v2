@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
-    <link rel="stylesheet" href="style.css?v=club-cards-20261208">
-    <link rel="stylesheet" href="perfil.css?v=profile-header-20261207">
+    <link rel="stylesheet" href="style.css?v=birthday-20261208">
+    <link rel="stylesheet" href="perfil.css?v=birthday-20261208">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -80,6 +80,10 @@
                 </div>
                 <div id="home-member-search-results" class="home-member-search-results" role="listbox" aria-label="Resultados da busca">
                 </div>
+            </section>
+            <section class="home-birthdays-card" id="home-birthdays" hidden aria-labelledby="home-birthdays-title">
+                <h2 id="home-birthdays-title">🎂 Aniversariantes do dia</h2>
+                <div class="home-birthdays-list" id="home-birthdays-list"></div>
             </section>
             <div class="home-ranking-grid">
                 <section class="home-ranking-card">
@@ -229,6 +233,7 @@
                     <div class="profile-tag" id="profile-tag"></div>
                     <p class="profile-bio" id="profile-bio"></p>
                     <div class="profile-socials" id="profile-socials" hidden></div>
+                    <p class="profile-birthday" id="profile-birthday" hidden></p>
                 </div>
             </div>
             <div class="profile-grid">
@@ -279,8 +284,8 @@
 
     </main>
 
-    <script src="script.js?v=clube-route-20261208"></script>
-    <script src="perfil.js?v=bio-role-20261207"></script>
+    <script src="script.js?v=birthday-20261208"></script>
+    <script src="perfil.js?v=birthday-20261208"></script>
     <!-- Modal de Membros do Clube -->
 <div id="club-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: rgba(34,0,62,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(174,99,255,.35); padding: 24px; border-radius: 14px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; color: white; position: relative; box-shadow: 0 18px 50px rgba(0,0,0,.45);">

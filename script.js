@@ -1506,3 +1506,26 @@ document.addEventListener('DOMContentLoaded', () => {
     updateRankedSeasonClock();
     setInterval(updateRankedSeasonClock, 1000);
 });
+
+/* Aniversariantes do dia na home (só aparece quando há alguém). */
+(function loadHomeBirthdays(){
+    const card=document.getElementById('home-birthdays');
+    const list=document.getElementById('home-birthdays-list');
+    if(!card||!list)return;
+    fetch('/api/contas/profile?today=1',{cache:'no-store'})
+        .then(r=>r.ok?r.json():null)
+        .then(data=>{
+            const people=(data&&data.birthdays)||[];
+            if(!people.length)return;
+            list.innerHTML='';
+            for(const person of people){
+                const link=document.createElement('a');
+                link.className='home-birthday-person';
+                link.href='/player/'+encodeURIComponent(String(person.tag||'').replace(/^#/,''));
+                link.textContent='🎂 '+(person.name||'Membro BBR');
+                list.appendChild(link);
+            }
+            card.hidden=false;
+        })
+        .catch(()=>{});
+})();
