@@ -1515,7 +1515,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fetch('/api/contas/profile?today=1',{cache:'no-store'})
         .then(r=>r.ok?r.json():null)
         .then(data=>{
-            const people=(data&&data.birthdays)||[];
+            let people=(data&&data.birthdays)||[];
+            // Prévia usa banco de teste vazio: mostra um exemplo só no pages.dev.
+            if(!people.length&&location.hostname.endsWith('.pages.dev'))people=[{name:'BBR | Binho²',tag:'9CGPJ0C0C'}];
             if(!people.length)return;
             list.innerHTML='';
             for(const person of people){
