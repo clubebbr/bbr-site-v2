@@ -78,3 +78,11 @@
 .delete-account h3{margin:0 0 6px;color:#ff9b9b}
 button.danger{background:rgba(200,35,35,.85);color:#fff;border:1px solid rgba(255,120,120,.6);border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
 button.danger:disabled{opacity:.6;cursor:wait}
+
+.confirm-modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.confirm-modal[hidden]{display:none}
+.confirm-backdrop{position:absolute;inset:0;background:rgba(10,4,24,.72);backdrop-filter:blur(3px)}
+.confirm-card{position:relative;width:min(420px,100%);padding:22px;border:1px solid rgba(205,158,245,.4);border-radius:18px;background:linear-gradient(160deg,rgba(64,20,110,.96),rgba(30,10,58,.98));color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.confirm-card h3{margin:0 0 10px;font-size:1.2rem}
+.confirm-card p{margin:0 0 20px;color:#e6d9f7;line-height:1.5}
+.confirm-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
