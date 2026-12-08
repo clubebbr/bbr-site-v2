@@ -2239,3 +2239,12 @@ body.profile-mobile-menu-open .nav-tabs {
 }
 
 .home-member-search-results:empty { margin-top: 0; }
+
+/* Rodapé: grupos Siga a BBR / Entre na BBR, botões no padrão do perfil. */
+.footer-groups{display:flex;justify-content:center;align-items:flex-start;gap:56px;flex-wrap:wrap}
+.footer-group h3{margin:0 0 14px;font-size:1.15rem}
+.footer-socials{display:flex;justify-content:center;gap:8px}
+.footer-social{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid rgba(190,132,255,.35);border-radius:12px;background:linear-gradient(145deg,rgba(153,76,255,.2),rgba(94,43,153,.1));text-decoration:none;transition:transform .18s,border-color .18s,background .18s}
+.footer-social img{width:22px;height:22px;object-fit:contain;display:block}
+.footer-social:hover{border-color:rgba(210,170,255,.85);background:linear-gradient(145deg,rgba(168,85,247,.4),rgba(113,54,199,.25));transform:translateY(-2px)}
+@media(max-width:600px){.footer-groups{gap:32px}}
