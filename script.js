@@ -249,15 +249,23 @@ async function verMembrosDoClube(tag) {
         const clubData = await response.json();
         nameEl.innerText = clubData.name;
         tagEl.innerText = clubData.tag;
+        const badgeEl = document.getElementById('modal-club-badge');
+        if (badgeEl && clubData.badgeId) {
+            badgeEl.src = 'https://cdn.brawlify.com/club-badges/regular/' + clubData.badgeId + '.png';
+            badgeEl.style.display = 'block';
+        } else if (badgeEl) {
+            badgeEl.style.display = 'none';
+        }
         listEl.innerHTML = '';
 
         if (clubData.members && clubData.members.length > 0) {
-            clubData.members.forEach(member => {
+            clubData.members.forEach((member, index) => {
                 const memberCard = document.createElement('div');
-                memberCard.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #333;';
+                memberCard.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(174,99,255,.18);';
                 
                 memberCard.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                        <span style="min-width: 34px; color: #c9a4f1; font-weight: 700; font-size: 13px;">#${index + 1}</span>
                         <img src="https://cdn.brawlify.com/profile-icons/regular/${member.icon?.id || 28000000}.png" width="32" height="32" style="border-radius: 50%;">
                         <div style="min-width: 0;">
                          <strong></strong>
