@@ -2253,3 +2253,5 @@ body.profile-mobile-menu-open .nav-tabs {
 .footer-social img{filter:brightness(0) invert(1)}
 .footer-copyright{margin:28px 0 0;color:#cbb8dd;font-size:.85rem;font-weight:600}
 .footer-disclaimer{margin-top:10px}
+.footer-social{color:#fff}
+.footer-social svg{width:22px;height:22px;display:block}
