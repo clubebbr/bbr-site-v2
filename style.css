@@ -2255,3 +2255,34 @@ body.profile-mobile-menu-open .nav-tabs {
 .footer-disclaimer{margin-top:10px}
 .footer-social{color:#fff}
 .footer-social svg{width:22px;height:22px;display:block}
+
+/* Cards dos clubes: ocupação, média e alinhamento dos botões. */
+.club-card-centered{transition:transform .18s,border-color .18s,box-shadow .18s}
+.club-card-centered:hover{transform:translateY(-3px);border-color:rgba(190,132,255,.55);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.club-card-stats .club-members-button{margin-top:auto}
+.club-card-stats .club-recruitment-link:not(.club-members-button){margin-top:auto}
+.club-card-stats .club-recruitment-link:not(.club-members-button) + .club-members-button{margin-top:12px}
+
+.club-status{display:inline-flex;align-items:center;gap:7px;align-self:center;margin:8px 0 2px;padding:5px 12px;border-radius:99px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.club-status-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.club-status-open{color:#4ade80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35)}
+.club-status-open .club-status-dot{box-shadow:0 0 8px rgba(74,222,128,.9)}
+.club-status-full{color:#ff7b7b;background:rgba(255,85,85,.1);border:1px solid rgba(255,85,85,.3)}
+
+/* Espaçamentos uniformes nos cards dos clubes. */
+.club-card-centered .club-card-heading{margin-bottom:14px}
+.club-card-centered .club-card-stats{padding-top:14px}
+.club-card-centered .club-card-stats > .club-status{margin:0 0 12px}
+.club-card-centered .club-recruitment-link + .club-members-button{margin-top:12px !important}
+
+.clubs-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.clubs-header h2{margin:0}
+.clubs-recruit-top{width:auto;margin-top:0;padding:10px 16px;white-space:nowrap}
+.club-members-button{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;margin-top:auto;padding:12px 14px;border:1px solid rgba(205,158,245,.22);border-radius:11px;background:rgba(117,0,214,.34);color:#fff;font-family:inherit;font-size:.92rem;font-weight:600;text-align:left;cursor:pointer;transition:background .18s,border-color .18s}
+.club-members-button:hover{background:rgba(117,0,214,.5);border-color:rgba(205,158,245,.45)}
+.club-members-button svg{width:21px;height:21px;flex:0 0 21px;color:#d6b2f4}
+
+.club-members-button{justify-content:center;text-align:center}
+.club-card-trophies{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;color:#e7d8f5;font-size:.85rem;font-weight:600}
+.clubs-recruit-top{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#4ade80;font-size:.85rem;padding:8px 14px;border-radius:99px}
+.clubs-recruit-top:hover{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.7)}
