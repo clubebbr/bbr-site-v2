@@ -1535,6 +1535,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.appendChild(document.createTextNode(person.name||'Membro BBR'));
                 list.appendChild(link);
             }
+            const confetti=document.createElement('div');
+            confetti.className='home-birthday-confetti';
+            confetti.setAttribute('aria-hidden','true');
+            const colors=['#ffd166','#ff7bac','#4ade80','#60a5fa','#c084fc','#ffffff'];
+            for(let i=0;i<36;i++){
+                const piece=document.createElement('span');
+                piece.style.left=(Math.random()*100)+'%';
+                piece.style.background=colors[i%colors.length];
+                piece.style.animationDuration=(2.6+Math.random()*2.4)+'s';
+                piece.style.animationDelay=(-Math.random()*4)+'s';
+                if(i%3===0)piece.style.borderRadius='50%';
+                confetti.appendChild(piece);
+            }
+            card.prepend(confetti);
             card.hidden=false;
         })
         .catch(()=>{});
