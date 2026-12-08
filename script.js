@@ -1519,10 +1519,20 @@ document.addEventListener('DOMContentLoaded', () => {
             if(!people.length)return;
             list.innerHTML='';
             for(const person of people){
+                const tag=String(person.tag||'').replace(/^#/,'');
                 const link=document.createElement('a');
                 link.className='home-birthday-person';
-                link.href='/player/'+encodeURIComponent(String(person.tag||'').replace(/^#/,''));
-                link.textContent='🎂 '+(person.name||'Membro BBR');
+                link.href='/player/'+encodeURIComponent(tag);
+                const img=document.createElement('img');
+                img.className='home-birthday-icon';
+                img.alt='';
+                img.src='https://cdn.brawlify.com/profile-icons/regular/28000000.png';
+                fetch(BBR_API_BASE+'/players/'+encodeURIComponent(tag))
+                    .then(r=>r.ok?r.json():null)
+                    .then(player=>{if(player&&player.icon&&player.icon.id)img.src='https://cdn.brawlify.com/profile-icons/regular/'+player.icon.id+'.png';})
+                    .catch(()=>{});
+                link.appendChild(img);
+                link.appendChild(document.createTextNode(person.name||'Membro BBR'));
                 list.appendChild(link);
             }
             card.hidden=false;
