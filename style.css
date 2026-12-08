@@ -2286,3 +2286,9 @@ body.profile-mobile-menu-open .nav-tabs {
 .club-card-trophies{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;color:#e7d8f5;font-size:.85rem;font-weight:600}
 .clubs-recruit-top{background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.45);color:#4ade80;font-size:.85rem;padding:8px 14px;border-radius:99px}
 .clubs-recruit-top:hover{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.7)}
+
+.home-birthdays-card{margin:0 0 18px;padding:16px 18px;border:1px solid rgba(205,158,245,.28);border-radius:16px;background:rgba(117,0,214,.16)}
+.home-birthdays-card h2{margin:0 0 10px;font-size:1.05rem}
+.home-birthdays-list{display:flex;flex-wrap:wrap;gap:8px}
+.home-birthday-person{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid rgba(205,158,245,.35);border-radius:99px;background:rgba(117,0,214,.3);color:#fff;font-size:.9rem;font-weight:600;text-decoration:none}
+.home-birthday-person:hover{background:rgba(117,0,214,.5)}

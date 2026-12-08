@@ -293,6 +293,7 @@ async function loadSavedProfile(){
     $('#profile-youtube').value=profile.youtube?'@'+profile.youtube:'';
     $('#profile-tiktok').value=profile.tiktok?'@'+profile.tiktok:'';
     $('#profile-x').value=profile.x?'@'+profile.x:'';
+    $('#profile-birthday').value=profile.birthday?profile.birthday.slice(3)+'/'+profile.birthday.slice(0,2):'';
     updateBioCount();
   }catch(error){profileMessage.textContent=error.message;}
 }
@@ -304,7 +305,8 @@ profileSave.addEventListener('click',async()=>{
       instagram:$('#profile-instagram').value,
       youtube:$('#profile-youtube').value,
       tiktok:$('#profile-tiktok').value,
-      x:$('#profile-x').value
+      x:$('#profile-x').value,
+      birthday:$('#profile-birthday').value
     });
     const profile=data.profile||{};
     profileBioInput.value=profile.bio||'';
@@ -312,6 +314,7 @@ profileSave.addEventListener('click',async()=>{
     $('#profile-youtube').value=profile.youtube?'@'+profile.youtube:'';
     $('#profile-tiktok').value=profile.tiktok?'@'+profile.tiktok:'';
     $('#profile-x').value=profile.x?'@'+profile.x:'';
+    $('#profile-birthday').value=profile.birthday?profile.birthday.slice(3)+'/'+profile.birthday.slice(0,2):'';
     updateBioCount();
     profileMessage.textContent='Bio e redes sociais salvas!';
   }catch(error){profileMessage.textContent=error.message;}

@@ -84,6 +84,8 @@
     const socialsEl = byId('profile-socials');
     if (bioEl) bioEl.textContent = clubName ? 'Membro no clube ' + clubName : 'Sem clube no momento';
     if (socialsEl) { socialsEl.hidden = true; socialsEl.innerHTML = ''; }
+    const birthdayEl = byId('profile-birthday');
+    if (birthdayEl) { birthdayEl.hidden = true; birthdayEl.textContent = ''; }
     try {
       const response = await fetch('/api/contas/profile?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
       if (!response.ok) return;
@@ -91,6 +93,7 @@
       if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
       const profile = data.profile || {};
       if (bioEl && profile.bio) { profileHasCustomBio = true; bioEl.textContent = profile.bio; }
+      if (birthdayEl && /^\d{2}-\d{2}$/.test(profile.birthday || '')) { birthdayEl.textContent = '🎂 ' + profile.birthday.slice(3) + '/' + profile.birthday.slice(0, 2); birthdayEl.hidden = false; }
       if (socialsEl) {
         for (const social of SOCIALS) {
           const handle = String(profile[social.key] || '').trim();
