@@ -34,6 +34,7 @@ function renderInvites(){
 }
 let pendingDelete=null;
 function renderAccounts(){
+  const total=document.querySelector('#accounts-total');if(total)total.textContent='('+accounts.length+')';
   const list=$('#account-list');list.replaceChildren();
   const visible=accounts.filter(matches);
   if(!visible.length){list.innerHTML='<p class="help">Nenhuma conta encontrada.</p>';return}
