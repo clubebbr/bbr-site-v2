@@ -329,3 +329,6 @@ profileSave.addEventListener('click',async()=>{
 
 // Apagar conta
 (()=>{const btn=document.querySelector('#delete-account');if(!btn)return;const msg=document.querySelector('#delete-account-message');const modal=document.querySelector('#delete-confirm-modal');const yes=document.querySelector('#delete-confirm-yes');const close=()=>{modal.hidden=true};btn.addEventListener('click',()=>{modal.hidden=false;yes.focus()});modal.querySelectorAll('[data-close-delete]').forEach(el=>el.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});yes.addEventListener('click',async()=>{yes.disabled=true;yes.textContent='Apagando...';try{const r=await fetch('/api/contas/delete-account',{method:'POST',cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Não foi possível apagar a conta.');location.href='/';}catch(e){close();msg.textContent=e.message;yes.disabled=false;yes.textContent='Sim, apagar';}});})();
+
+// Mostrar/esconder senha
+document.querySelectorAll('.password-toggle').forEach(btn=>{btn.addEventListener('click',()=>{const input=btn.parentElement.querySelector('input');const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'Esconder senha':'Mostrar senha');input.focus();});});

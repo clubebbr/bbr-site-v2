@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Conta BBR | Acesso exclusivo</title>
-<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=delete-modal-20261208"><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207">
+<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=show-password-20261208"><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207">
 </head>
 <body>
 <main class="wrap">
@@ -21,10 +21,10 @@
 <form id="register-form" class="form-view" hidden>
 <label>Código do convite<input name="invite" autocomplete="one-time-code" placeholder="Cole o código recebido" required maxlength="100"></label>
 <label>E-mail<input name="email" type="email" autocomplete="email" placeholder="Seu e-mail" required maxlength="190"></label>
-<label>Criar senha<input name="password" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres" required minlength="10"></label>
-<label>Confirmar senha<input name="confirm" type="password" autocomplete="new-password" placeholder="Digite a senha novamente" required minlength="10"></label>
+<label>Criar senha<span class="password-field"><input name="password" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres" required minlength="10"><button class="password-toggle" type="button" aria-label="Mostrar senha">👁</button></span></label>
+<label>Confirmar senha<span class="password-field"><input name="confirm" type="password" autocomplete="new-password" placeholder="Digite a senha novamente" required minlength="10"><button class="password-toggle" type="button" aria-label="Mostrar senha">👁</button></span></label>
 <button class="primary" type="submit">Criar minha conta</button>
-<p class="help">O cadastro só será aceito com um convite válido, ainda não utilizado e emitido para este e-mail.</p>
+<p class="help">O cadastro só será aceito com um convite válido e ainda não utilizado.</p>
 </form>
 <form id="reset-request-form" class="form-view" hidden>
 <h2>Recuperar senha</h2>
@@ -127,6 +127,6 @@
   </div>
 </div>
 </main>
-<script src="/conta/conta.js?v=delete-modal-20261208"></script>
+<script src="/conta/conta.js?v=show-password-20261208"></script>
 <script src="/site-nav.js" defer></script>
 </body></html>
