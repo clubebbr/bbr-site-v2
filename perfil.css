@@ -531,3 +531,4 @@
 /* Bloco do topo some em cima para destacar a capa; Destaques sem fundo interno */
 #perfil .profile-identity-panel{background:linear-gradient(180deg,rgba(25,17,41,0) 0%,rgba(25,17,41,.18) 16%,rgba(25,17,41,.62) 42%,rgba(25,17,41,.88) 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
 #perfil .profile-brawler{background:transparent;border:0}
+#perfil .profile-brawler .profile-brawler-trophies{color:#f0c75e}
