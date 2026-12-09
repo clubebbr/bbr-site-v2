@@ -532,3 +532,15 @@
 #perfil .profile-identity-panel{background:linear-gradient(180deg,rgba(25,17,41,0) 0%,rgba(25,17,41,.18) 16%,rgba(25,17,41,.62) 42%,rgba(25,17,41,.88) 100%);backdrop-filter:none;-webkit-backdrop-filter:none}
 #perfil .profile-brawler{background:transparent;border:0}
 #perfil .profile-brawler .profile-brawler-trophies{color:#f0c75e}
+
+/* Refinos do perfil: Fama, clube compacto e progresso ranqueado */
+#perfil .profile-brawlers-emblem{border-radius:9px}
+#perfil .profile-club-panel{padding:12px 16px}
+#perfil .profile-club-line{margin:0;gap:12px}
+#perfil .profile-club-line>img{width:44px;height:44px}
+#perfil .profile-club-info{flex:1;min-width:0}
+#perfil .profile-club-info small{display:block;color:var(--text-sub);font-size:.72rem}
+#perfil .profile-club-info strong{font-size:1rem}
+#perfil .profile-club-role{margin:0;border:0;padding:0;text-align:right}
+#perfil .profile-rank-progress{height:7px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 6px}
+#perfil .profile-rank-progress span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width .6s ease}
