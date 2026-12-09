@@ -323,6 +323,8 @@
       setText('profile-record-elo', fmt(record));
       setText('profile-season-elo', fmt(seasonRecord));
       setText('profile-diff-elo', current != null && record != null ? fmt(Math.max(0, Number(record) - Number(current))) : 'Não disponível');
+      const progressBar = byId('profile-rank-progress-bar');
+      if (progressBar) progressBar.style.width = (current != null && record ? Math.min(100, Math.max(0, Number(current) / Number(record) * 100)) : 0) + '%';
       for (const [prefix, elo] of [['profile-current',current],['profile-record',record],['profile-season',seasonRecord]]) {
         const info = rankInfo(elo);
         setText(prefix + '-rank-name', info?.name || 'Divisão não disponível');
