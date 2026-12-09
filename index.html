@@ -7,7 +7,7 @@
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
     <link rel="stylesheet" href="style.css?v=no-ranked-movement-20261208">
-    <link rel="stylesheet" href="perfil.css?v=birthday-20261208">
+    <link rel="stylesheet" href="perfil.css?v=profile-blocks-20261209">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
@@ -235,13 +235,15 @@
                     <div class="profile-socials" id="profile-socials" hidden></div>
                 </div>
             </div>
-            <div class="profile-grid">
-                <div class="profile-stat"><small>Troféus atuais</small><div class="profile-stat-display"><img class="profile-stat-emblem" src="imagens/icon_trophy.png" alt="Troféu"><strong id="profile-trophies"></strong></div></div>
-                <div class="profile-stat"><small>Recorde de troféus</small><div class="profile-stat-display"><img class="profile-stat-emblem" src="imagens/icon_trophy.png" alt="Troféu"><strong id="profile-highest"></strong></div></div>
-                <div class="profile-stat profile-prestige-stat"><small>Prestígios totais</small><div class="profile-prestige-display"><div class="profile-prestige-emblem"><img id="profile-prestige-icon" alt="Emblema oficial de prestígio" src="total.webp"></div><strong id="profile-prestige"></strong></div></div>
-                <div class="profile-stat profile-fame-stat"><small>Fama</small><div class="profile-fame-display"><img id="profile-fame-icon" alt="Ícone do nível de Fama" hidden><div><strong id="profile-fame">Não disponível</strong><span id="profile-fame-tier"></span></div></div></div>
-                <div class="profile-stat"><small>Skins</small><div class="profile-stat-display"><img class="profile-stat-emblem" src="imagens/icon_skins.webp" alt="Skins"><strong id="profile-skins-count">Não disponível</strong></div></div>
-                <div class="profile-stat"><small>Vitórias totais</small><div class="profile-stat-display"><img class="profile-stat-emblem" src="https://cdn.brawlytix.com/assets/win.webp" alt="Vitórias"><strong id="profile-total-victories"></strong></div></div>
+            <div class="profile-grid profile-highlights">
+                <div class="profile-stat"><img class="profile-stat-emblem" src="imagens/icon_trophy.png" alt=""><div><div class="profile-stat-value"><strong id="profile-highest"></strong></div><small>Recorde de troféus</small></div></div>
+                <div class="profile-stat"><img id="profile-record-rank-icon" class="profile-stat-emblem" alt="Emblema do recorde" hidden><div><div class="profile-stat-value"><strong id="profile-record-elo"></strong><span id="profile-record-rank-name"></span></div><small>Recorde Ranqueado</small></div></div>
+                <div class="profile-stat"><img class="profile-stat-emblem" src="imagens/icon_trophy.png" alt=""><div><div class="profile-stat-value"><strong id="profile-trophies"></strong></div><small>Troféus atuais</small></div></div>
+                <div class="profile-stat"><img id="profile-prestige-icon" class="profile-stat-emblem" alt="Emblema oficial de prestígio" src="total.webp"><div><div class="profile-stat-value"><strong id="profile-prestige"></strong></div><small>Prestígios totais</small></div></div>
+                <div class="profile-stat"><img class="profile-stat-emblem" src="https://cdn.brawlytix.com/assets/win.webp" alt=""><div><div class="profile-stat-value"><strong id="profile-total-victories"></strong></div><small>Vitórias totais</small></div></div>
+                <div class="profile-stat"><img id="profile-fame-icon" class="profile-stat-emblem" alt="Ícone do nível de Fama" hidden><div><div class="profile-stat-value"><strong id="profile-fame">Não disponível</strong><span id="profile-fame-tier"></span></div><small>Fama</small></div></div>
+                <div class="profile-stat"><img class="profile-stat-emblem" src="imagens/icon_skins.webp" alt=""><div><div class="profile-stat-value"><strong id="profile-skins-count">Não disponível</strong></div><small>Skins desbloqueadas</small></div></div>
+                <div class="profile-stat"><img class="profile-stat-emblem" src="imagens/icon_members.svg" alt=""><div><div class="profile-stat-value"><strong id="profile-brawlers-count"></strong></div><small>Brawlers desbloqueados</small></div></div>
             </div>
         </div>
             <div class="profile-panel">
@@ -250,11 +252,10 @@
                 <div class="profile-club-role"><small>Cargo no clube</small><strong id="profile-role"></strong></div>
             </div>
         <div class="profile-panel">
-            <h3 class="profile-title"><img class="profile-icon profile-ranked-title-icon" src="https://media.ffycdn.net/eu/supercell/PGXQuvMxD7wiFkvTEC72.png?width=1800" alt="">Ranqueada</h3>
+            <h3 class="profile-title"><img class="profile-icon profile-ranked-title-icon" src="https://media.ffycdn.net/eu/supercell/PGXQuvMxD7wiFkvTEC72.png?width=1800" alt="">Temporada Ranqueado</h3>
             <div class="profile-rank-grid">
                 <div class="profile-rank-card profile-current-rank-card"><small>Pontos atuais</small><div class="profile-current-rank-display"><img id="profile-current-rank-icon" alt="Emblema atual" hidden><div class="profile-current-rank-info"><strong id="profile-current-elo"></strong><span id="profile-current-rank-name"></span></div></div></div>
-                <div class="profile-rank-card"><small>Recorde da temporada atual</small><div class="profile-current-rank-display"><img id="profile-season-rank-icon" alt="Emblema do recorde da temporada" hidden><div class="profile-current-rank-info"><strong id="profile-season-elo"></strong><span id="profile-season-rank-name"></span></div></div></div>
-                <div class="profile-rank-card"><small>Recorde de pontos</small><div class="profile-current-rank-display"><img id="profile-record-rank-icon" alt="Emblema do recorde" hidden><div class="profile-current-rank-info"><strong id="profile-record-elo"></strong><span id="profile-record-rank-name"></span></div></div></div>
+                <div class="profile-rank-card"><small>Recorde na temporada atual</small><div class="profile-current-rank-display"><img id="profile-season-rank-icon" alt="Emblema do recorde da temporada" hidden><div class="profile-current-rank-info"><strong id="profile-season-elo"></strong><span id="profile-season-rank-name"></span></div></div></div>
                 <div class="profile-rank-card"><small>Diferença para o recorde</small><strong id="profile-diff-elo"></strong><div class="profile-rank-label">Pontos para igualar a melhor marca</div></div>
             </div>
         </div>
@@ -265,8 +266,8 @@
                     <div class="profile-mini"><small><img class="profile-icon" src="imagens/3v3.png" alt="">Vitórias 3×3</small><strong id="profile-3v3"></strong></div>
                     <div class="profile-mini"><small><img class="profile-icon" src="imagens/soloshowdown.png" alt="">Vitórias solo</small><strong id="profile-solo"></strong></div>
                     <div class="profile-mini"><small><img class="profile-icon" src="imagens/duoshowdown.png" alt="">Vitórias em dupla</small><strong id="profile-duo"></strong></div>
-                    <div class="profile-mini"><small><img class="profile-icon" src="imagens/icon_members.svg" alt="">Brawlers</small><strong id="profile-brawlers-count"></strong></div>
                     <div class="profile-mini"><small><img class="profile-icon" src="imagens/xp.webp" alt="">Nível XP</small><strong id="profile-exp"></strong></div>
+                    <div class="profile-mini"><small><img class="profile-icon" src="imagens/xp.webp" alt="">Criação da conta</small><strong id="profile-account-created">Não disponível</strong></div>
                     <div class="profile-mini"><small><img class="profile-icon" src="imagens/pin_champie.png" alt="">Classificado para o Mundial</small><strong id="profile-champ"></strong></div>
                 </div>
             </div>
