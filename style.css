@@ -2170,27 +2170,6 @@ body.profile-mobile-menu-open .nav-tabs {
 }
 
 
-/* Indicadores SVG de movimentação no Ranking Ranqueado */
-.ranked-position-cell { white-space: nowrap; }
-.ranked-movement {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 2px; margin-left: 7px; font-size: 0.78rem; font-weight: 800;
-    vertical-align: middle; white-space: nowrap;
-}
-.ranked-movement svg { width: 15px; height: 15px; flex: 0 0 15px; }
-.ranked-movement-up { color: #22c55e; }
-.ranked-movement-down { color: #ef4444; }
-.ranked-movement-same { color: #9ca3af; }
-.ranked-movement-new {
-    padding: 2px 5px; border-radius: 5px;
-    background: rgba(34, 197, 94, 0.13); color: #22c55e;
-    font-size: 0.62rem; letter-spacing: 0.02em;
-}
-@media (max-width: 520px) {
-    .ranked-movement { margin-left: 4px; font-size: 0.7rem; }
-    .ranked-movement svg { width: 13px; height: 13px; flex-basis: 13px; }
-}
-
 /* Melhorias mobile da home e navbar (prévia). */
 .header > .nav-home-shortcut,
 .header > .profile-mobile-menu-toggle {
