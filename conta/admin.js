@@ -72,7 +72,7 @@ function setupToggle(btnId,contentId){
     const open=content.hidden;
     content.hidden=!open;
     btn.setAttribute('aria-expanded',String(open));
-    btn.querySelector('span').textContent=open?'－':'＋';
+    btn.querySelector('span[aria-hidden]').textContent=open?'－':'＋';
   });
 }
 setupToggle('#accounts-toggle','#accounts-content');
