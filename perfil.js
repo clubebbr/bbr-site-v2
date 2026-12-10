@@ -138,6 +138,8 @@
       a.download = 'perfil-' + downloadTag + '.png';
       a.href = dataUrl;
       a.click();
+      btn.textContent = 'Imagem baixada!';
+      setTimeout(() => { btn.textContent = original; }, 3000);
     } catch (err) { console.error('downloadProfileImage', err);
       btn.textContent = 'Não foi possível gerar, tente de novo';
       setTimeout(() => { btn.textContent = original; }, 3000);
