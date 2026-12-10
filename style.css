@@ -2310,3 +2310,9 @@ body.profile-mobile-menu-open .nav-tabs {
 /* Resultado da busca: clube abaixo do nick, alinhado à esquerda */
 .home-member-search-result{text-align:left}
 .home-member-search-identity{align-items:flex-start;text-align:left}
+
+/* Seleção Na BBR / Por Tag dentro da barra de digitação */
+.home-member-search-field{padding-right:6px;gap:8px}
+.home-member-search-field input{flex:1}
+.home-member-search-field .home-search-toggle{margin:0;flex:0 0 auto}
+.home-member-search-field .home-search-toggle-btn{flex:0 0 auto;padding:7px 11px;font-size:.85rem;white-space:nowrap}
