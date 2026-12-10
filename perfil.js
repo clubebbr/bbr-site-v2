@@ -123,6 +123,18 @@
       });
       await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
       result.classList.add('profile-capturing');
+      // A capa é fundo de pseudo-elemento e some na captura: vira imagem real atrás do painel.
+      let coverImg = null;
+      if (result.classList.contains('profile-has-cover')) {
+        const coverUrl = '/api/contas/cover?tag=' + encodeURIComponent(downloadTag);
+        coverImg = document.createElement('img');
+        coverImg.src = coverUrl;
+        coverImg.alt = '';
+        coverImg.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:405px;object-fit:cover;object-position:center top;z-index:0;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.78) 64%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.78) 64%,transparent 100%)';
+        result.prepend(coverImg);
+        await new Promise(r => { coverImg.onload = r; coverImg.onerror = r; });
+      }
+      result.dataset.coverImg = coverImg ? '1' : '';
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const dataUrl = await window.modernScreenshot.domToPng(result, {
         scale: 2, backgroundColor: '#190033',
@@ -146,6 +158,7 @@
       return;
     } finally {
       result.classList.remove('profile-capturing');
+      result.querySelector(':scope > img')?.remove();
       swapped.forEach(([img, src]) => { img.src = src; });
       btn.disabled = false;
       if (btn.textContent === 'Gerando imagem…') btn.textContent = original;

@@ -557,3 +557,5 @@
 #perfil #profile-result.profile-capturing .profile-identity-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
 #perfil #profile-result.profile-capturing .profile-identity-panel::after{display:none}
 #perfil #profile-result.profile-capturing .profile-binho-music{backdrop-filter:none;-webkit-backdrop-filter:none}
+
+#perfil #profile-result.profile-capturing .profile-identity-panel{position:relative;z-index:1}
