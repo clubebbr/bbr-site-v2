@@ -2290,3 +2290,19 @@ body.profile-mobile-menu-open .nav-tabs {
 .ranked-season-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .ranked-season-bar span{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width 1s linear}
 .ranked-season-caption{color:var(--text-sub,#cbb8e8);font-size:.9rem;margin-top:8px}
+
+/* Seletor Na BBR / Por Tag na busca da home */
+.home-search-toggle{display:flex;gap:4px;margin:12px 0;padding:4px;border-radius:99px;background:rgba(20,5,40,.55);border:1px solid rgba(157,78,221,.35)}
+.home-search-toggle-btn{flex:1;padding:9px 12px;border:0;border-radius:99px;background:transparent;color:#cbb8e8;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s,color .2s}
+.home-search-toggle-btn.is-active{background:linear-gradient(90deg,#7b2cbf,#9d4edd);color:#fff}
+
+/* Troca discreta Na BBR / Por Tag */
+.home-search-switch-row{display:flex;justify-content:flex-end;margin-top:8px}
+.home-search-switch{padding:2px 4px;border:0;background:none;color:#d7b2f7;font-size:.88rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.home-search-switch:hover{color:#fff}
+
+/* Busca home: campo e seleção na mesma linha */
+.home-search-row{display:flex;gap:8px;align-items:stretch}
+.home-search-row .home-member-search-field{flex:1;min-width:0}
+.home-search-row .home-search-toggle{margin:0;flex:0 0 auto;align-items:center}
+.home-search-row .home-search-toggle-btn{flex:0 0 auto;padding:8px 12px;font-size:.88rem;white-space:nowrap}
