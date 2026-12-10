@@ -2282,3 +2282,11 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-birthday-confetti{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .home-birthday-confetti span{position:absolute;top:-16px;width:7px;height:11px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
 @keyframes birthday-confetti-fall{0%{transform:translateY(-12px) rotate(0deg)}100%{transform:translateY(190px) rotate(720deg)}}
+
+/* Cronômetro do fim da temporada ranqueada */
+.ranked-season-timer{max-width:640px;margin:14px auto 20px;padding:16px 18px;border-radius:16px;background:rgba(35,10,70,.55);border:1px solid rgba(157,78,221,.35);text-align:left}
+.ranked-season-label{color:var(--text-sub,#cbb8e8);font-size:.95rem}
+.ranked-season-countdown{color:#f0c75e;font-weight:800;font-size:1.5rem;line-height:1.2;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.ranked-season-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.ranked-season-bar span{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width 1s linear}
+.ranked-season-caption{color:var(--text-sub,#cbb8e8);font-size:.9rem;margin-top:8px}
