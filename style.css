@@ -2319,3 +2319,8 @@ body.profile-mobile-menu-open .nav-tabs {
 
 /* Barra de busca arredondada igual à seleção */
 .home-member-search-field{border-radius:99px;padding-left:18px}
+
+/* Barra quadrada de volta; seleção menor, afastada das bordas */
+.home-member-search-field{border-radius:11px;padding:0 8px 0 14px;min-height:52px}
+.home-member-search-field .home-search-toggle{padding:3px}
+.home-member-search-field .home-search-toggle-btn{padding:5px 9px;font-size:.8rem}
