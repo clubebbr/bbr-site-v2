@@ -550,7 +550,7 @@
 #perfil .profile-download-btn[hidden]{display:none}
 #perfil .profile-download-btn:disabled{opacity:.6;cursor:wait}
 /* Durante a captura: só capa + identidade + recordes */
-#perfil #profile-result.profile-capturing > :nth-child(n+3){display:none!important}
+#perfil #profile-result.profile-capturing > .profile-panel:not(.profile-identity-panel),#perfil #profile-result.profile-capturing > .profile-columns{display:none!important}
 #perfil #profile-result.profile-capturing .profile-download-btn{display:none!important}
 #perfil #profile-result.profile-capturing.profile-has-cover::before{left:0;width:100%;transform:none}
 
