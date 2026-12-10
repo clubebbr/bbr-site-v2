@@ -14,7 +14,6 @@
     ['/clubes', 'Clubes', 'clubes'],
     ['/membros', 'Membros', 'membros'],
     ['/ranqueado', 'Ranqueado', 'ranqueado'],
-    ['/buscar', 'Buscar por tag', 'buscar'],
     ['/conta/', 'Minha conta', 'conta'],
     ['/awards', 'BBR Awards', 'awards']
   ];
