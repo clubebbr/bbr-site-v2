@@ -2306,3 +2306,7 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-search-row .home-member-search-field{flex:1;min-width:0}
 .home-search-row .home-search-toggle{margin:0;flex:0 0 auto;align-items:center}
 .home-search-row .home-search-toggle-btn{flex:0 0 auto;padding:8px 12px;font-size:.88rem;white-space:nowrap}
+
+/* Resultado da busca: clube abaixo do nick, alinhado à esquerda */
+.home-member-search-result{text-align:left}
+.home-member-search-identity{align-items:flex-start;text-align:left}
