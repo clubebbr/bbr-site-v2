@@ -139,7 +139,7 @@
       a.href = dataUrl;
       a.click();
     } catch (err) { console.error('downloadProfileImage', err);
-      btn.textContent = 'Não foi possível gerar, tente de novo';
+      btn.textContent = 'Erro: ' + (err && err.message ? err.message : err);
       setTimeout(() => { btn.textContent = original; }, 3000);
       return;
     } finally {
