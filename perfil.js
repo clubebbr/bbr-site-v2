@@ -95,10 +95,10 @@
     } catch (err) { console.error('downloadProfileImage', err);}
   }
   function loadHtmlToImage() {
-    if (window.html2canvas) return Promise.resolve();
+    if (window.modernScreenshot) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      s.src = 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.7/dist/index.js';
       s.onload = resolve; s.onerror = reject;
       document.head.appendChild(s);
     });
@@ -124,17 +124,22 @@
       await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
       result.classList.add('profile-capturing');
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const prevScroll = window.scrollY;
-      window.scrollTo(0, 0);
-      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const captureHeight = result.scrollHeight;
-      const canvas = await window.html2canvas(result, { scale: 2, backgroundColor: '#190033', useCORS: true, logging: false, height: captureHeight, windowHeight: captureHeight + result.getBoundingClientRect().top + window.scrollY + 300 });
-      window.scrollTo(0, prevScroll);
-      const dataUrl = canvas.toDataURL('image/png');
+      const dataUrl = await window.modernScreenshot.domToPng(result, {
+        scale: 2, backgroundColor: '#190033',
+        filter: node => {
+          if (!node.tagName) return true;
+          if (node.tagName === 'AUDIO' || node.tagName === 'INPUT') return false;
+          if (node.tagName === 'IMG' && !node.getAttribute('src')) return false;
+          if (node.hidden) return false;
+          return true;
+        }
+      });
       const a = document.createElement('a');
       a.download = 'perfil-' + downloadTag + '.png';
       a.href = dataUrl;
       a.click();
+      btn.textContent = 'Imagem baixada!';
+      setTimeout(() => { btn.textContent = original; }, 3000);
     } catch (err) { console.error('downloadProfileImage', err);
       btn.textContent = 'Não foi possível gerar, tente de novo';
       setTimeout(() => { btn.textContent = original; }, 3000);

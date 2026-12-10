@@ -1,5 +1,5 @@
 // Proxy de ícones externos para a imagem do perfil (mesma origem, sem CORS).
-const ALLOWED = ['cdn.brawlytix.com', 'cdn.brawlify.com', 'e-cdn-images.dzcdn.net', 'cdn-images.dzcdn.net'];
+const ALLOWED = ['cdn.brawlytix.com', 'cdn.brawlify.com', 'e-cdn-images.dzcdn.net', 'cdn-images.dzcdn.net', 'media.ffycdn.net'];
 export async function onRequestGet({ request }) {
   const url = new URL(request.url).searchParams.get('url') || '';
   let target;
