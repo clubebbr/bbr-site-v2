@@ -239,7 +239,6 @@
         : (Number.isFinite(Number(fameTier)) && typeof fameTier !== 'string'
             ? 'Nível ' + fmt(fameTier)
             : String(fameTier));
-      setText('profile-fame-tier', fameTierDisplay);
       const fameIcon = fameIconUrl(fameTier);
       const fameIconEl = byId('profile-fame-icon');
       if (fameIcon) setImage('profile-fame-icon', fameIcon);
