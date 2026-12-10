@@ -95,10 +95,10 @@
     } catch (err) { console.error('downloadProfileImage', err);}
   }
   function loadHtmlToImage() {
-    if (window.htmlToImage) return Promise.resolve();
+    if (window.modernScreenshot) return Promise.resolve();
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js';
+      s.src = 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.6.7/dist/index.js';
       s.onload = resolve; s.onerror = reject;
       document.head.appendChild(s);
     });
@@ -124,8 +124,8 @@
       await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
       result.classList.add('profile-capturing');
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const dataUrl = await window.htmlToImage.toPng(result, {
-        pixelRatio: 2, cacheBust: true, backgroundColor: '#190033', skipFonts: true, imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+      const dataUrl = await window.modernScreenshot.domToPng(result, {
+        scale: 2, backgroundColor: '#190033',
         filter: node => {
           if (!node.tagName) return true;
           if (node.tagName === 'AUDIO' || node.tagName === 'INPUT') return false;
