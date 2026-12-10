@@ -128,7 +128,7 @@
       window.scrollTo(0, 0);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const captureHeight = result.scrollHeight;
-      const canvas = await window.html2canvas(result, { scale: 2, backgroundColor: '#190033', useCORS: true, logging: false, height: captureHeight, windowHeight: captureHeight });
+      const canvas = await window.html2canvas(result, { scale: 2, backgroundColor: '#190033', useCORS: true, logging: false, height: captureHeight, windowHeight: captureHeight + result.getBoundingClientRect().top + window.scrollY + 300 });
       window.scrollTo(0, prevScroll);
       const dataUrl = canvas.toDataURL('image/png');
       const a = document.createElement('a');
