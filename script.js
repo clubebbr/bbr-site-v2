@@ -1531,7 +1531,7 @@ document.addEventListener('DOMContentLoaded', () => {
       label.textContent = 'Fim da temporada';
       el.textContent = fmt(end - now);
       bar.style.width = Math.min(100, (end - now) / week * 100) + '%';
-      caption.textContent = '16/12 às 05h';
+      caption.textContent = '';
     } else if (now < start) {
       label.textContent = 'Temporada encerrada!';
       el.textContent = fmt(start - now);
