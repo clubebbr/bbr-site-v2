@@ -2290,3 +2290,8 @@ body.profile-mobile-menu-open .nav-tabs {
 .ranked-season-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
 .ranked-season-bar span{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width 1s linear}
 .ranked-season-caption{color:var(--text-sub,#cbb8e8);font-size:.9rem;margin-top:8px}
+
+/* Seletor Na BBR / Por Tag na busca da home */
+.home-search-toggle{display:flex;gap:4px;margin:12px 0;padding:4px;border-radius:99px;background:rgba(20,5,40,.55);border:1px solid rgba(157,78,221,.35)}
+.home-search-toggle-btn{flex:1;padding:9px 12px;border:0;border-radius:99px;background:transparent;color:#cbb8e8;font-weight:700;font-size:.95rem;cursor:pointer;transition:background .2s,color .2s}
+.home-search-toggle-btn.is-active{background:linear-gradient(90deg,#7b2cbf,#9d4edd);color:#fff}

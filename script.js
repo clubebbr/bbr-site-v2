@@ -429,10 +429,46 @@ let rankingMembers = [];
    BUSCA DE MEMBROS NA PÁGINA INICIAL
    Usa a lista carregada dos sete clubes, sem novas chamadas por digitação.
 ========================================== */
+let homeSearchMode = 'bbr';
 function initHomeMemberSearch() {
     const input = document.getElementById('home-member-search-input');
     if (!input) return;
     input.addEventListener('input', renderHomeMemberSearch);
+    input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && homeSearchMode === 'tag') openHomeTagSearch();
+    });
+    const bbrBtn = document.getElementById('home-search-mode-bbr');
+    const tagBtn = document.getElementById('home-search-mode-tag');
+    const title = document.getElementById('home-member-search-title');
+    function setMode(mode) {
+        homeSearchMode = mode;
+        bbrBtn.classList.toggle('is-active', mode === 'bbr');
+        tagBtn.classList.toggle('is-active', mode === 'tag');
+        bbrBtn.setAttribute('aria-selected', mode === 'bbr');
+        tagBtn.setAttribute('aria-selected', mode === 'tag');
+        if (title) title.textContent = mode === 'tag' ? 'Buscar jogador por tag' : 'Buscar membro na BBR';
+        input.placeholder = mode === 'tag' ? 'Digite a tag do jogador... Ex: #2PP0GL' : 'Digite o nick de um membro...';
+        input.setAttribute('aria-label', mode === 'tag' ? 'Buscar jogador pela tag' : 'Buscar membro pelo nick');
+        input.value = '';
+        renderHomeMemberSearch();
+        input.focus();
+    }
+    if (bbrBtn && tagBtn) {
+        bbrBtn.addEventListener('click', () => setMode('bbr'));
+        tagBtn.addEventListener('click', () => setMode('tag'));
+    }
+}
+
+function cleanPlayerTag(value) {
+    return String(value || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0');
+}
+
+function openHomeTagSearch() {
+    const input = document.getElementById('home-member-search-input');
+    const tag = cleanPlayerTag(input ? input.value : '');
+    if (tag.length >= 3 && typeof window.BBR_openPlayerProfile === 'function') {
+        window.BBR_openPlayerProfile('#' + tag);
+    }
 }
 
 function renderHomeMemberSearch() {
@@ -440,9 +476,39 @@ function renderHomeMemberSearch() {
     const results = document.getElementById('home-member-search-results');
     if (!input || !results) return;
 
-    const term = rankingNormalize(input.value.trim());
     results.replaceChildren();
 
+    if (homeSearchMode === 'tag') {
+        const tag = cleanPlayerTag(input.value);
+        if (!tag) return;
+        if (tag.length < 3 || !/^[0289PYLQGRJCUV]+$/.test(tag)) {
+            const hint = document.createElement('p');
+            hint.className = 'home-member-search-hint';
+            hint.textContent = 'Digite uma tag válida de jogador.';
+            results.appendChild(hint);
+            return;
+        }
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'home-member-search-result';
+        const identity = document.createElement('span');
+        identity.className = 'home-member-search-identity';
+        const name = document.createElement('strong');
+        name.className = 'home-member-search-player';
+        name.textContent = 'Buscar jogador #' + tag;
+        const club = document.createElement('span');
+        club.textContent = 'Qualquer jogador, mesmo fora da BBR';
+        identity.append(name, club);
+        const arrow = document.createElement('span');
+        arrow.className = 'home-member-search-arrow';
+        arrow.textContent = '↗';
+        row.append(identity, arrow);
+        row.addEventListener('click', openHomeTagSearch);
+        results.appendChild(row);
+        return;
+    }
+
+    const term = rankingNormalize(input.value.trim());
     if (!term) return;
 
     const matches = rankingMembers
