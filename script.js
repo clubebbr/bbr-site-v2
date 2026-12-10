@@ -1507,23 +1507,42 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(()=>{});
 })();
 
-/* Cronômetro do fim da temporada ranqueada: 16/12 às 05h (-03) */
+/* Cronômetro da temporada ranqueada: fim 16/12 05h, nova temporada 17/12 05h (-03) */
 (function () {
   var end = new Date('2026-12-16T05:00:00-03:00').getTime();
+  var start = new Date('2026-12-17T05:00:00-03:00').getTime();
   var week = 7 * 24 * 60 * 60 * 1000;
   function pad(n) { return String(n).padStart(2, '0'); }
-  function tick() {
-    var el = document.getElementById('ranked-season-countdown');
-    var bar = document.getElementById('ranked-season-bar-fill');
-    if (!el || !bar) return;
-    var diff = end - Date.now();
-    if (diff <= 0) { el.textContent = 'Temporada encerrada'; bar.style.width = '0%'; return; }
+  function fmt(diff) {
     var d = Math.floor(diff / 86400000);
     var h = Math.floor(diff % 86400000 / 3600000);
     var m = Math.floor(diff % 3600000 / 60000);
     var s = Math.floor(diff % 60000 / 1000);
-    el.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
-    bar.style.width = Math.min(100, diff / week * 100) + '%';
+    return (d > 0 ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+  }
+  function tick() {
+    var label = document.getElementById('ranked-season-label');
+    var el = document.getElementById('ranked-season-countdown');
+    var bar = document.getElementById('ranked-season-bar-fill');
+    var caption = document.getElementById('ranked-season-caption');
+    if (!label || !el || !bar || !caption) return;
+    var now = Date.now();
+    if (now < end) {
+      label.textContent = 'Fim da temporada';
+      el.textContent = fmt(end - now);
+      bar.style.width = Math.min(100, (end - now) / week * 100) + '%';
+      caption.textContent = '';
+    } else if (now < start) {
+      label.textContent = 'Temporada encerrada!';
+      el.textContent = fmt(start - now);
+      bar.style.width = Math.min(100, (start - now) / (start - end) * 100) + '%';
+      caption.textContent = 'Uma nova temporada começa em 17/12 às 05h';
+    } else {
+      label.textContent = 'Nova temporada começou!';
+      el.textContent = 'Boa sorte!';
+      bar.style.width = '100%';
+      caption.textContent = '17/12 às 05h';
+    }
   }
   tick();
   setInterval(tick, 1000);
