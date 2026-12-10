@@ -78,6 +78,69 @@
       svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.23l-4.88-6.38L6.5 22H3.34l7.24-8.28L2.4 2h6.39l4.41 5.83L18.9 2Zm-1.1 18.13h1.73L7.86 3.77H6.01L17.8 20.13Z"/></svg>' }
   ];
   let profileHasCustomBio = false;
+
+  // Baixar imagem do perfil: capa + identidade + primeira seção de recordes.
+  // Botão só aparece no próprio perfil de quem está conectado (na prévia, sempre, para testar).
+  let downloadTag = '';
+  async function setupProfileDownload(tag) {
+    downloadTag = tag;
+    const btn = byId('profile-download-btn');
+    if (!btn) return;
+    btn.hidden = true;
+    if (location.hostname.endsWith('.pages.dev')) { btn.hidden = false; return; }
+    try {
+      const r = await fetch('/api/contas/session', { cache: 'no-store' });
+      const data = await r.json();
+      if (data.user && cleanTag(data.user.player_tag) === tag) btn.hidden = false;
+    } catch (_) {}
+  }
+  function loadHtmlToImage() {
+    if (window.htmlToImage) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js';
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  async function downloadProfileImage() {
+    const btn = byId('profile-download-btn');
+    const result = byId('profile-result');
+    if (!btn || !result) return;
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = 'Gerando imagem…';
+    const swapped = [];
+    try {
+      await loadHtmlToImage();
+      // Ícones externos passam pelo proxy do site para não serem bloqueados na captura.
+      result.querySelectorAll('img').forEach(img => {
+        const src = img.getAttribute('src') || '';
+        if (/^https:\/\//.test(src) && !src.startsWith(location.origin)) {
+          swapped.push([img, src]);
+          img.src = '/api/icon-proxy?url=' + encodeURIComponent(src);
+        }
+      });
+      await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
+      result.classList.add('profile-capturing');
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const dataUrl = await window.htmlToImage.toPng(result, { pixelRatio: 2, cacheBust: true, backgroundColor: '#190033' });
+      const a = document.createElement('a');
+      a.download = 'perfil-' + downloadTag + '.png';
+      a.href = dataUrl;
+      a.click();
+    } catch (_) {
+      btn.textContent = 'Não foi possível gerar, tente de novo';
+      setTimeout(() => { btn.textContent = original; }, 3000);
+      return;
+    } finally {
+      result.classList.remove('profile-capturing');
+      swapped.forEach(([img, src]) => { img.src = src; });
+      btn.disabled = false;
+      if (btn.textContent === 'Gerando imagem…') btn.textContent = original;
+    }
+  }
+  byId('profile-download-btn')?.addEventListener('click', downloadProfileImage);
   async function loadProfileCustomization(tag, clubName) {
     profileHasCustomBio = false;
     const bioEl = byId('profile-bio');
@@ -269,6 +332,7 @@
       setText('profile-club-members', 'Não disponível');
       setText('profile-club-trophies', 'Não disponível');
       loadProfileCustomization(tag, club?.name || '');
+      setupProfileDownload(tag);
       const isBbrClub = !!club && ['#882UJP9GR','#CQYU8RQP','#882GLYJ8C','#2GLJJJQU9','#2GP2RLLVL','#2UCVYQGGP','#2GLJJVJ9V'].includes(String(club.tag || '').toUpperCase());
       setImage('profile-club-badge', clubIcon);
       const brawlers = Array.isArray(player.brawlers) ? [...player.brawlers].sort((a,b) => Number(b.trophies || 0) - Number(a.trophies || 0)) : [];
