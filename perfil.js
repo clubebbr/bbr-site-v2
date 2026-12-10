@@ -125,7 +125,7 @@
       result.classList.add('profile-capturing');
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const dataUrl = await window.htmlToImage.toPng(result, {
-        pixelRatio: 2, cacheBust: true, backgroundColor: '#190033', skipFonts: true,
+        pixelRatio: 2, cacheBust: true, backgroundColor: '#190033', skipFonts: true, imagePlaceholder: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=',
         filter: node => {
           if (!node.tagName) return true;
           if (node.tagName === 'AUDIO' || node.tagName === 'INPUT') return false;
@@ -139,7 +139,7 @@
       a.href = dataUrl;
       a.click();
     } catch (err) { console.error('downloadProfileImage', err);
-      btn.textContent = 'Erro: ' + (err && err.message ? err.message : err);
+      btn.textContent = 'Não foi possível gerar, tente de novo';
       setTimeout(() => { btn.textContent = original; }, 3000);
       return;
     } finally {
