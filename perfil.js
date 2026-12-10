@@ -92,7 +92,7 @@
       const r = await fetch('/api/contas/session', { cache: 'no-store' });
       const data = await r.json();
       if (data.user && cleanTag(data.user.player_tag) === tag) btn.hidden = false;
-    } catch (_) {}
+    } catch (err) { console.error('downloadProfileImage', err);}
   }
   function loadHtmlToImage() {
     if (window.htmlToImage) return Promise.resolve();
@@ -124,12 +124,21 @@
       await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
       result.classList.add('profile-capturing');
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      const dataUrl = await window.htmlToImage.toPng(result, { pixelRatio: 2, cacheBust: true, backgroundColor: '#190033' });
+      const dataUrl = await window.htmlToImage.toPng(result, {
+        pixelRatio: 2, cacheBust: true, backgroundColor: '#190033', skipFonts: true,
+        filter: node => {
+          if (!node.tagName) return true;
+          if (node.tagName === 'AUDIO' || node.tagName === 'INPUT') return false;
+          if (node.tagName === 'IMG' && !node.getAttribute('src')) return false;
+          if (node.hidden) return false;
+          return true;
+        }
+      });
       const a = document.createElement('a');
       a.download = 'perfil-' + downloadTag + '.png';
       a.href = dataUrl;
       a.click();
-    } catch (_) {
+    } catch (err) { console.error('downloadProfileImage', err);
       btn.textContent = 'Não foi possível gerar, tente de novo';
       setTimeout(() => { btn.textContent = original; }, 3000);
       return;
@@ -170,7 +179,7 @@
         }
         socialsEl.hidden = socialsEl.children.length === 0;
       }
-    } catch (_) { /* Bio padrão já exibida; personalização é opcional. */ }
+    } catch (err) { console.error('downloadProfileImage', err); /* Bio padrão já exibida; personalização é opcional. */ }
   }
   let pendingMusicGestureCleanup = null;
   // Interrompe e reinicia a prévia quando o visitante sai do perfil.
@@ -232,7 +241,7 @@
         await audio.play();
         clearPendingGesture();
         if(status)status.textContent='';
-      } catch (_) {
+      } catch (err) { console.error('downloadProfileImage', err);
         // Se o navegador bloquear autoplay com som, tenta novamente no primeiro toque/clique
         // em qualquer outra área da página, sem exigir o botão de play.
         if(status)status.textContent='A música começará no primeiro toque na página';
@@ -380,7 +389,7 @@
             current = found.rankedElo ?? null;
             record = record ?? found.highestRankedElo ?? found.bestRankedElo ?? null;
           }
-        } catch (_) { /* O perfil principal não depende da rota de ranking. */ }
+        } catch (err) { console.error('downloadProfileImage', err); /* O perfil principal não depende da rota de ranking. */ }
       }
       setText('profile-current-elo', fmt(current));
       setText('profile-record-elo', fmt(record));
@@ -409,7 +418,7 @@
           const bioEl = byId('profile-bio');
           if (bioEl && !profileHasCustomBio && club.name) bioEl.textContent = role + ' no clube ' + club.name;
           if (clubData.badgeId) setImage('profile-club-badge', CDN + '/club-badges/regular/' + clubData.badgeId + '.png', clubIcon);
-        } catch (_) {
+        } catch (err) { console.error('downloadProfileImage', err);
           setText('profile-role', 'Não disponível');
         }
       }
