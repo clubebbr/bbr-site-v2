@@ -2316,3 +2316,6 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-member-search-field input{flex:1}
 .home-member-search-field .home-search-toggle{margin:0;flex:0 0 auto}
 .home-member-search-field .home-search-toggle-btn{flex:0 0 auto;padding:7px 11px;font-size:.85rem;white-space:nowrap}
+
+/* Barra de busca arredondada igual à seleção */
+.home-member-search-field{border-radius:99px;padding-left:18px}
