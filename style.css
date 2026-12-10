@@ -2300,3 +2300,9 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-search-switch-row{display:flex;justify-content:flex-end;margin-top:8px}
 .home-search-switch{padding:2px 4px;border:0;background:none;color:#d7b2f7;font-size:.88rem;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .home-search-switch:hover{color:#fff}
+
+/* Busca home: campo e seleção na mesma linha */
+.home-search-row{display:flex;gap:8px;align-items:stretch}
+.home-search-row .home-member-search-field{flex:1;min-width:0}
+.home-search-row .home-search-toggle{margin:0;flex:0 0 auto;align-items:center}
+.home-search-row .home-search-toggle-btn{flex:0 0 auto;padding:8px 12px;font-size:.88rem;white-space:nowrap}

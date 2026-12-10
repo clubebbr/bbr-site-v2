@@ -437,19 +437,22 @@ function initHomeMemberSearch() {
     input.addEventListener('keydown', event => {
         if (event.key === 'Enter' && homeSearchMode === 'tag') openHomeTagSearch();
     });
-    const switchBtn = document.getElementById('home-search-switch');
+    const bbrBtn = document.getElementById('home-search-mode-bbr');
+    const tagBtn = document.getElementById('home-search-mode-tag');
     const title = document.getElementById('home-member-search-title');
     function setMode(mode) {
         homeSearchMode = mode;
-        if (switchBtn) switchBtn.textContent = mode === 'tag' ? 'Buscar na BBR' : 'Buscar por tag';
+        if (bbrBtn) { bbrBtn.classList.toggle('is-active', mode === 'bbr'); bbrBtn.setAttribute('aria-selected', mode === 'bbr'); }
+        if (tagBtn) { tagBtn.classList.toggle('is-active', mode === 'tag'); tagBtn.setAttribute('aria-selected', mode === 'tag'); }
         if (title) title.textContent = mode === 'tag' ? 'Buscar jogador por tag' : 'Buscar membro na BBR';
-        input.placeholder = mode === 'tag' ? 'Digite a tag do jogador... Ex: #2PP0GL' : 'Digite o nick de um membro...';
+        input.placeholder = mode === 'tag' ? 'Digite a tag...' : 'Digite o nick...';
         input.setAttribute('aria-label', mode === 'tag' ? 'Buscar jogador pela tag' : 'Buscar membro pelo nick');
         input.value = '';
         renderHomeMemberSearch();
         input.focus();
     }
-    if (switchBtn) switchBtn.addEventListener('click', () => setMode(homeSearchMode === 'tag' ? 'bbr' : 'tag'));
+    if (bbrBtn) bbrBtn.addEventListener('click', () => setMode('bbr'));
+    if (tagBtn) tagBtn.addEventListener('click', () => setMode('tag'));
 }
 
 function cleanPlayerTag(value) {
