@@ -124,8 +124,12 @@
       await Promise.all(swapped.map(([img]) => img.complete ? null : new Promise(r => { img.onload = r; img.onerror = r; })));
       result.classList.add('profile-capturing');
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const prevScroll = window.scrollY;
+      window.scrollTo(0, 0);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const captureHeight = result.scrollHeight;
-      const canvas = await window.html2canvas(result, { scale: 2, backgroundColor: '#190033', useCORS: true, logging: false, height: captureHeight, windowHeight: captureHeight + window.scrollY, scrollY: -window.scrollY });
+      const canvas = await window.html2canvas(result, { scale: 2, backgroundColor: '#190033', useCORS: true, logging: false, height: captureHeight, windowHeight: captureHeight });
+      window.scrollTo(0, prevScroll);
       const dataUrl = canvas.toDataURL('image/png');
       const a = document.createElement('a');
       a.download = 'perfil-' + downloadTag + '.png';
