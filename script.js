@@ -1506,3 +1506,25 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch(()=>{});
 })();
+
+/* Cronômetro do fim da temporada ranqueada: 16/12 às 05h (-03) */
+(function () {
+  var end = new Date('2026-12-16T05:00:00-03:00').getTime();
+  var week = 7 * 24 * 60 * 60 * 1000;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var el = document.getElementById('ranked-season-countdown');
+    var bar = document.getElementById('ranked-season-bar-fill');
+    if (!el || !bar) return;
+    var diff = end - Date.now();
+    if (diff <= 0) { el.textContent = 'Temporada encerrada'; bar.style.width = '0%'; return; }
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff % 86400000 / 3600000);
+    var m = Math.floor(diff % 3600000 / 60000);
+    var s = Math.floor(diff % 60000 / 1000);
+    el.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+    bar.style.width = Math.min(100, diff / week * 100) + '%';
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
