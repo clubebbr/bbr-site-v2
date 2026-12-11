@@ -563,7 +563,25 @@ async function ensureHistoryTables(db) {
       club_tag TEXT PRIMARY KEY,
       started_at TEXT NOT NULL,
       last_checked_at TEXT NOT NULL
-    )`)
+    )`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_club_member_history_player
+      ON club_member_history (player_tag, id DESC)`),
+    // Nick atual conhecido de cada jogador já visto num clube BBR.
+    // A API oficial não informa mudança de nick: comparamos a cada coleta.
+    db.prepare(`CREATE TABLE IF NOT EXISTS player_name_snapshot (
+      player_tag TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS player_name_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      player_tag TEXT NOT NULL,
+      old_name TEXT NOT NULL,
+      new_name TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_player_name_history_player
+      ON player_name_history (player_tag, id DESC)`)
   ]);
 }
 
@@ -575,6 +593,9 @@ async function refreshClubHistory(env) {
 
   const now = new Date().toISOString();
   const summary = [];
+  // Nicks observados nesta coleta (só de clubes que responderam bem),
+  // para detectar mudança de nick comparando com o snapshot global.
+  const observedNames = new Map();
 
   // Um clube que falhar na API é pulado sem gerar saídas falsas; os
   // demais seguem normalmente na mesma execução.
@@ -597,6 +618,7 @@ async function refreshClubHistory(env) {
     const current = members
       .map(member => ({ tag: normalizeTag(member.tag), name: member.name || "Jogador" }))
       .filter(member => TAG_PATTERN.test(member.tag));
+    for (const member of current) observedNames.set(member.tag, member.name);
 
     try {
       const meta = await db.prepare(
@@ -645,8 +667,43 @@ async function refreshClubHistory(env) {
     }
   }
 
+  // Mudança de nick: primeira observação só grava o snapshot, sem log.
+  // Quem não foi observado nesta coleta (clube falhou ou saiu da BBR)
+  // mantém o snapshot antigo; se voltar com outro nick, registra na volta.
+  let nameChanges = 0;
+  try {
+    if (observedNames.size > 0) {
+      const known = await db.prepare(
+        "SELECT player_tag AS tag, name FROM player_name_snapshot"
+      ).all();
+      const previousNames = new Map(
+        (known.results || []).map(row => [row.tag, row.name])
+      );
+      const statements = [];
+      for (const [tag, name] of observedNames) {
+        const previousName = previousNames.get(tag);
+        if (previousName !== undefined && previousName !== name) {
+          nameChanges += 1;
+          statements.push(db.prepare(
+            "INSERT INTO player_name_history (player_tag, old_name, new_name, created_at) VALUES (?, ?, ?, ?)"
+          ).bind(tag, previousName, name, now));
+        }
+        if (previousName !== name) {
+          statements.push(db.prepare(
+            `INSERT INTO player_name_snapshot (player_tag, name, updated_at) VALUES (?, ?, ?)
+             ON CONFLICT(player_tag) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`
+          ).bind(tag, name, now));
+        }
+      }
+      if (statements.length > 0) await db.batch(statements);
+    }
+  } catch (error) {
+    summary.push({ clubTag: "player-names", ok: false, error: String(error?.message || error).slice(0, 200) });
+  }
+
   return {
     updatedAt: now,
+    nameChanges,
     total: summary.length,
     succeeded: summary.filter(item => item.ok).length,
     failed: summary.filter(item => !item.ok).length,

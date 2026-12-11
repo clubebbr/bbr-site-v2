@@ -165,6 +165,122 @@
     }
   }
   byId('profile-download-btn')?.addEventListener('click', downloadProfileImage);
+
+  // Histórico da conta: botão no fim do perfil, busca os dados só ao expandir.
+  // Mudanças de nick e trocas de clube são coletadas pelo site a cada 15 min
+  // nos clubes BBR (a API oficial não fornece esse histórico).
+  let accountHistoryTag = '';
+  let accountHistoryLoaded = false;
+  function formatHistoryDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    }).format(date).replace(',', ' às');
+  }
+  function setupAccountHistory(tag) {
+    accountHistoryTag = tag;
+    accountHistoryLoaded = false;
+    const toggle = byId('profile-history-toggle');
+    const content = byId('profile-history-content');
+    const sign = byId('profile-history-sign');
+    if (!toggle || !content) return;
+    content.hidden = true;
+    content.innerHTML = '';
+    toggle.setAttribute('aria-expanded', 'false');
+    if (sign) sign.textContent = '＋';
+  }
+  function historyRow(badgeText, badgeClass, mainText, whenText) {
+    const row = document.createElement('div');
+    row.className = 'profile-history-row';
+    const badge = document.createElement('span');
+    badge.className = 'profile-history-badge ' + badgeClass;
+    badge.textContent = badgeText;
+    const main = document.createElement('span');
+    main.className = 'profile-history-main';
+    main.textContent = mainText;
+    const when = document.createElement('span');
+    when.className = 'profile-history-when';
+    when.textContent = whenText;
+    row.append(badge, main, when);
+    return row;
+  }
+  async function toggleAccountHistory() {
+    const toggle = byId('profile-history-toggle');
+    const content = byId('profile-history-content');
+    const sign = byId('profile-history-sign');
+    if (!toggle || !content) return;
+    const expanding = content.hidden;
+    content.hidden = !expanding;
+    toggle.setAttribute('aria-expanded', String(expanding));
+    if (sign) sign.textContent = expanding ? '－' : '＋';
+    if (!expanding || accountHistoryLoaded) return;
+    accountHistoryLoaded = true;
+    const tag = accountHistoryTag;
+    content.innerHTML = '<p class="profile-history-empty">Carregando histórico...</p>';
+    try {
+      const response = await fetch('/api/perfil/historico?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
+      if (!response.ok) throw new Error('Histórico indisponível');
+      const data = await response.json();
+      if (tag !== accountHistoryTag) return;
+      content.innerHTML = '';
+      const nameChanges = Array.isArray(data.nameChanges) ? data.nameChanges : [];
+      const clubEvents = Array.isArray(data.clubEvents) ? data.clubEvents : [];
+
+      const nickTitle = document.createElement('h4');
+      nickTitle.className = 'profile-history-subtitle';
+      nickTitle.textContent = 'Mudança de nick';
+      content.appendChild(nickTitle);
+      if (nameChanges.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'profile-history-empty';
+        empty.textContent = 'Nenhuma mudança de nick registrada ainda.';
+        content.appendChild(empty);
+      } else {
+        // A mais recente primeiro; o pedido é destacar a última mudança.
+        nameChanges.forEach(change => {
+          content.appendChild(historyRow(
+            'Nick', 'is-nick',
+            (change.oldName || '?') + ' → ' + (change.newName || '?'),
+            formatHistoryDate(change.createdAt)
+          ));
+        });
+      }
+
+      const clubTitle = document.createElement('h4');
+      clubTitle.className = 'profile-history-subtitle';
+      clubTitle.textContent = 'Trocas de clube';
+      content.appendChild(clubTitle);
+      if (clubEvents.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'profile-history-empty';
+        empty.textContent = 'Nenhuma entrada ou saída de clube BBR registrada ainda.';
+        content.appendChild(empty);
+      } else {
+        clubEvents.forEach(item => {
+          const joined = item.event === 'joined';
+          content.appendChild(historyRow(
+            joined ? 'Entrou' : 'Saiu',
+            joined ? 'is-joined' : 'is-left',
+            item.clubName || item.clubTag || 'Clube BBR',
+            formatHistoryDate(item.createdAt)
+          ));
+        });
+      }
+
+      const note = document.createElement('p');
+      note.className = 'profile-history-note';
+      note.textContent = 'Histórico registrado pelo site a partir de 11/12/2026, enquanto o jogador está em um clube BBR.';
+      content.appendChild(note);
+    } catch (error) {
+      console.error('Erro ao buscar histórico da conta:', error);
+      accountHistoryLoaded = false;
+      content.innerHTML = '<p class="profile-history-empty">Não foi possível carregar o histórico. Toque para tentar de novo.</p>';
+    }
+  }
+  byId('profile-history-toggle')?.addEventListener('click', toggleAccountHistory);
   async function loadProfileCustomization(tag, clubName) {
     profileHasCustomBio = false;
     const bioEl = byId('profile-bio');
@@ -357,6 +473,7 @@
       setText('profile-club-trophies', 'Não disponível');
       loadProfileCustomization(tag, club?.name || '');
       setupProfileDownload(tag);
+      setupAccountHistory(tag);
       const isBbrClub = !!club && ['#882UJP9GR','#CQYU8RQP','#882GLYJ8C','#2GLJJJQU9','#2GP2RLLVL','#2UCVYQGGP','#2GLJJVJ9V'].includes(String(club.tag || '').toUpperCase());
       setImage('profile-club-badge', clubIcon);
       const brawlers = Array.isArray(player.brawlers) ? [...player.brawlers].sort((a,b) => Number(b.trophies || 0) - Number(a.trophies || 0)) : [];

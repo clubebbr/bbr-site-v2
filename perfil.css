@@ -559,3 +559,21 @@
 #perfil #profile-result.profile-capturing .profile-binho-music{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 #perfil #profile-result.profile-capturing .profile-identity-panel{position:relative;z-index:1}
+
+/* Histórico da conta (fim do perfil, expansível) */
+#perfil .profile-history-panel{padding:0;overflow:hidden}
+#perfil .profile-history-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;padding:16px 18px;border:0;background:transparent;color:#fff;font:600 .95rem 'Poppins',sans-serif;cursor:pointer;text-align:left}
+#perfil .profile-history-sign{color:#d59aff;font-size:1.05rem;line-height:1}
+#perfil .profile-history-content{padding:0 18px 16px}
+#perfil .profile-history-subtitle{margin:14px 0 6px;font-size:.85rem;color:#d59aff}
+#perfil .profile-history-subtitle:first-child{margin-top:2px}
+#perfil .profile-history-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(174,99,255,.14);font-size:.88rem}
+#perfil .profile-history-badge{flex:0 0 auto;padding:2px 8px;border-radius:99px;font-size:.72rem;font-weight:700}
+#perfil .profile-history-badge.is-joined{background:rgba(35,151,92,.18);border:1px solid rgba(74,222,128,.5);color:#4ade80}
+#perfil .profile-history-badge.is-left{background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.5);color:#f87171}
+#perfil .profile-history-badge.is-nick{background:rgba(117,0,214,.25);border:1px solid rgba(205,158,245,.5);color:#d59aff}
+#perfil .profile-history-main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#perfil .profile-history-when{margin-left:auto;flex:0 0 auto;color:#c9a4f1;font-size:.78rem;text-align:right}
+#perfil .profile-history-empty{margin:6px 2px;color:#cbb8e8;font-size:.85rem}
+#perfil .profile-history-note{margin:12px 2px 0;color:#a98bc9;font-size:.75rem}
+#perfil #profile-result.profile-capturing .profile-history-panel{display:none!important}
