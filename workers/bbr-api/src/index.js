@@ -15,6 +15,10 @@ const BBR_CLUB_TAGS = [
 // (1 consulta) + todos os membros dele (no máximo 30) fica bem abaixo disso,
 // enquanto ranqueado + fama juntos passavam do limite e cortavam membros.
 const FAME_CRON = "7,22,37,52 * * * *";
+// Histórico de entradas/saídas: invocação própria, deslocada dos outros
+// crons. Consulta só os 7 clubes (7 subrequisições externas, bem abaixo
+// do limite de 50) e compara com o snapshot anterior guardado no D1.
+const HISTORY_CRON = "3,18,33,48 * * * *";
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -509,6 +513,147 @@ async function refreshCache(env) {
   };
 }
 
+// --- Histórico de entradas e saídas de membros ---
+// A API oficial só retorna os membros atuais; o histórico é construído
+// comparando a lista de cada clube com o snapshot da coleta anterior.
+// Os dados ficam no D1 das contas (binding BBR_ACCOUNTS_DB): cada log é
+// uma linha de texto de ~200 bytes, sem usar KV nem R2.
+
+// diffClubMembers:begin (função pura, testada isoladamente)
+function diffClubMembers(previousMembers, currentMembers) {
+  const previous = new Map(
+    (previousMembers || []).map(member => [normalizeTag(member.tag), member])
+  );
+  const current = new Map(
+    (currentMembers || []).map(member => [normalizeTag(member.tag), member])
+  );
+  const joined = [];
+  const left = [];
+  for (const [tag, member] of current) {
+    if (!previous.has(tag)) joined.push({ tag, name: member.name || "Jogador" });
+  }
+  for (const [tag, member] of previous) {
+    // Na saída vale o último nick conhecido, o do snapshot anterior.
+    if (!current.has(tag)) left.push({ tag, name: member.name || "Jogador" });
+  }
+  return { joined, left };
+}
+// diffClubMembers:end
+
+async function ensureHistoryTables(db) {
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS club_member_snapshot (
+      club_tag TEXT NOT NULL,
+      player_tag TEXT NOT NULL,
+      name TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (club_tag, player_tag)
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS club_member_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      club_tag TEXT NOT NULL,
+      player_tag TEXT NOT NULL,
+      name TEXT NOT NULL,
+      event TEXT NOT NULL CHECK (event IN ('joined', 'left')),
+      created_at TEXT NOT NULL
+    )`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS idx_club_member_history_club
+      ON club_member_history (club_tag, id DESC)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS club_history_meta (
+      club_tag TEXT PRIMARY KEY,
+      started_at TEXT NOT NULL,
+      last_checked_at TEXT NOT NULL
+    )`)
+  ]);
+}
+
+async function refreshClubHistory(env) {
+  const db = env.BBR_ACCOUNTS_DB;
+  if (!db) throw new Error("D1 BBR_ACCOUNTS_DB não está configurado no Worker.");
+  if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
+  await ensureHistoryTables(db);
+
+  const now = new Date().toISOString();
+  const summary = [];
+
+  // Um clube que falhar na API é pulado sem gerar saídas falsas; os
+  // demais seguem normalmente na mesma execução.
+  const results = await Promise.allSettled(BBR_CLUB_TAGS.map(tag => fetchClub(tag, env)));
+  for (let i = 0; i < BBR_CLUB_TAGS.length; i += 1) {
+    const clubTag = BBR_CLUB_TAGS[i];
+    const result = results[i];
+    if (result.status !== "fulfilled") {
+      summary.push({ clubTag, ok: false, error: String(result.reason?.message || result.reason).slice(0, 200) });
+      continue;
+    }
+    const club = result.value;
+    const members = Array.isArray(club?.members) ? club.members : null;
+    // Resposta sem membros é tratada como falha: registrar todo mundo
+    // como "saiu" por um glitch da API poluiria o histórico.
+    if (!members || members.length === 0 || normalizeTag(club.tag) !== clubTag) {
+      summary.push({ clubTag, ok: false, error: "Resposta do clube sem membros válidos." });
+      continue;
+    }
+    const current = members
+      .map(member => ({ tag: normalizeTag(member.tag), name: member.name || "Jogador" }))
+      .filter(member => TAG_PATTERN.test(member.tag));
+
+    try {
+      const meta = await db.prepare(
+        "SELECT club_tag FROM club_history_meta WHERE club_tag = ?"
+      ).bind(clubTag).first();
+      const statements = [];
+      let joined = 0;
+      let left = 0;
+
+      if (meta) {
+        const previous = await db.prepare(
+          "SELECT player_tag AS tag, name FROM club_member_snapshot WHERE club_tag = ?"
+        ).bind(clubTag).all();
+        const diff = diffClubMembers(previous.results || [], current);
+        joined = diff.joined.length;
+        left = diff.left.length;
+        for (const member of diff.joined) {
+          statements.push(db.prepare(
+            "INSERT INTO club_member_history (club_tag, player_tag, name, event, created_at) VALUES (?, ?, ?, 'joined', ?)"
+          ).bind(clubTag, member.tag, member.name, now));
+        }
+        for (const member of diff.left) {
+          statements.push(db.prepare(
+            "INSERT INTO club_member_history (club_tag, player_tag, name, event, created_at) VALUES (?, ?, ?, 'left', ?)"
+          ).bind(clubTag, member.tag, member.name, now));
+        }
+      }
+      // Na primeira coleta do clube só grava o snapshot inicial, sem
+      // gerar um log de "entrou" para cada membro que já estava lá.
+      statements.push(db.prepare(
+        "DELETE FROM club_member_snapshot WHERE club_tag = ?"
+      ).bind(clubTag));
+      for (const member of current) {
+        statements.push(db.prepare(
+          "INSERT INTO club_member_snapshot (club_tag, player_tag, name, updated_at) VALUES (?, ?, ?, ?)"
+        ).bind(clubTag, member.tag, member.name, now));
+      }
+      statements.push(db.prepare(
+        `INSERT INTO club_history_meta (club_tag, started_at, last_checked_at) VALUES (?, ?, ?)
+         ON CONFLICT(club_tag) DO UPDATE SET last_checked_at = excluded.last_checked_at`
+      ).bind(clubTag, now, now));
+      await db.batch(statements);
+      summary.push({ clubTag, ok: true, members: current.length, joined, left, firstRun: !meta });
+    } catch (error) {
+      summary.push({ clubTag, ok: false, error: String(error?.message || error).slice(0, 200) });
+    }
+  }
+
+  return {
+    updatedAt: now,
+    total: summary.length,
+    succeeded: summary.filter(item => item.ok).length,
+    failed: summary.filter(item => !item.ok).length,
+    results: summary
+  };
+}
+
 async function ingest(request, env, key) {
   if (!env.BBR_INGEST_SECRET) return json({ error: "Ingestão não configurada." }, 503);
   if ((request.headers.get("Authorization") || "") !== `Bearer ${env.BBR_INGEST_SECRET}`) {
@@ -582,6 +727,7 @@ export default {
         ok: true,
         service: "bbr-api",
         cacheConfigured: Boolean(env.BBR_API_CACHE),
+        historyConfigured: Boolean(env.BBR_ACCOUNTS_DB),
         supercellKeyConfigured: Boolean(env.SUPERCELL_API_KEY),
         provider: "RoyaleAPI Brawl Stars proxy"
       }, 200, headers);
@@ -596,7 +742,7 @@ export default {
         return ingest(request, env, `${match[1]}:${tag}`);
       }
       if (path === "/internal/cache/ranked/esports") return ingest(request, env, "ranked:esports");
-      if (path === "/internal/refresh" || path === "/internal/refresh/fame") {
+      if (path === "/internal/refresh" || path === "/internal/refresh/fame" || path === "/internal/refresh/history") {
         if (!env.BBR_REFRESH_SECRET || (request.headers.get("Authorization") || "") !== `Bearer ${env.BBR_REFRESH_SECRET}`) {
           return json({ error: "Não autorizado." }, 401);
         }
@@ -605,7 +751,9 @@ export default {
           // passariam do limite de subrequisições externas do plano grátis.
           return json(path === "/internal/refresh/fame"
             ? await refreshFameRanking(env)
-            : await refreshCache(env));
+            : path === "/internal/refresh/history"
+              ? await refreshClubHistory(env)
+              : await refreshCache(env));
         }
         catch (error) { return json({ error: "Falha ao atualizar cache.", detail: String(error.message || error) }, 502); }
       }
@@ -620,7 +768,9 @@ export default {
     const job = controller.cron === FAME_CRON
       ? refreshFameRanking(env, scheduledTime)
           .then(result => ({ type: "fame", ...result, ranking: undefined }))
-      : refreshCache(env);
+      : controller.cron === HISTORY_CRON
+        ? refreshClubHistory(env).then(result => ({ type: "history", ...result }))
+        : refreshCache(env);
     ctx.waitUntil(job.then(result => {
       console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
     }).catch(async error => {

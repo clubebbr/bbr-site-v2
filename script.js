@@ -228,6 +228,91 @@ function initTabs() {
         scrollPageToTop();
     });
 }
+function formatHistoryDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    }).format(date).replace(',', ' às');
+}
+
+// Bloco "Histórico" colapsado no fim da lista de membros: só busca os
+// logs de entradas/saídas quando o visitante expande.
+function createClubHistoryBlock(clubTag) {
+    const block = document.createElement('div');
+    block.className = 'club-history';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'club-history-toggle';
+    toggle.setAttribute('aria-expanded', 'false');
+    const label = document.createElement('span');
+    label.textContent = 'Histórico';
+    const sign = document.createElement('span');
+    sign.className = 'club-history-sign';
+    sign.textContent = '＋';
+    toggle.append(label, sign);
+
+    const panel = document.createElement('div');
+    panel.className = 'club-history-panel';
+    panel.hidden = true;
+
+    let loaded = false;
+    toggle.addEventListener('click', async () => {
+        const expanding = panel.hidden;
+        panel.hidden = !expanding;
+        toggle.setAttribute('aria-expanded', String(expanding));
+        sign.textContent = expanding ? '－' : '＋';
+        if (!expanding || loaded) return;
+        loaded = true;
+        panel.innerHTML = '<p class="club-history-empty">Carregando histórico...</p>';
+        try {
+            const response = await fetch(
+                '/api/clubes/historico?tag=' + encodeURIComponent(clubTag),
+                { cache: 'no-store' }
+            );
+            if (!response.ok) throw new Error('Histórico indisponível');
+            const data = await response.json();
+            panel.innerHTML = '';
+            const items = Array.isArray(data.items) ? data.items : [];
+            if (items.length === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'club-history-empty';
+                empty.textContent = data.startedAt
+                    ? 'Nenhuma movimentação registrada ainda. O histórico começou em ' +
+                        formatHistoryDate(data.startedAt).split(' às')[0] + '.'
+                    : 'Nenhuma movimentação registrada ainda.';
+                panel.appendChild(empty);
+                return;
+            }
+            items.forEach(item => {
+                const joined = item.event === 'joined';
+                const row = document.createElement('div');
+                row.className = 'club-history-row';
+                const badge = document.createElement('span');
+                badge.className = 'club-history-badge ' + (joined ? 'is-joined' : 'is-left');
+                badge.textContent = joined ? 'Entrou' : 'Saiu';
+                const name = document.createElement('span');
+                name.className = 'club-history-name';
+                name.textContent = item.name || 'Jogador';
+                const when = document.createElement('span');
+                when.className = 'club-history-when';
+                when.textContent = formatHistoryDate(item.createdAt);
+                row.append(badge, name, when);
+                panel.appendChild(row);
+            });
+        } catch (error) {
+            console.error('Erro ao buscar histórico do clube:', error);
+            loaded = false;
+            panel.innerHTML = '<p class="club-history-empty">Não foi possível carregar o histórico. Toque para tentar de novo.</p>';
+        }
+    });
+
+    block.append(toggle, panel);
+    return block;
+}
+
 async function verMembrosDoClube(tag) {
     if (typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
     const cleanTag = tag.replace('#', '');
@@ -295,6 +380,7 @@ async function verMembrosDoClube(tag) {
         } else {
             listEl.innerHTML = '<p>Nenhum membro encontrado.</p>';
         }
+        listEl.appendChild(createClubHistoryBlock(cleanTag.toUpperCase()));
 
     } catch (error) {
         console.error('Erro ao buscar membros:', error);

@@ -6,11 +6,16 @@ compatibility_date = "2026-12-04"
 # Mesmo conjunto de gatilhos do wrangler-bbr-api.toml da raiz: ranqueado a
 # cada 15 min (01:00 UTC é o fechamento diário) e fama numa invocação
 # separada, deslocada em 7 min, um clube inteiro por execução.
-crons = ["*/15 * * * *", "7,22,37,52 * * * *"]
+crons = ["*/15 * * * *", "7,22,37,52 * * * *", "3,18,33,48 * * * *"]
 
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"
 id = "6d3d3a70e88e462fb07462c2e5c7b74f"
+
+[[d1_databases]]
+binding = "BBR_ACCOUNTS_DB"
+database_name = "bbr-contas-production"
+database_id = "5f73683b-542e-45b8-8e7d-462b29e307f6"
 
 [vars]
 SUPERCELL_API_BASE = "https://bsproxy.royaleapi.dev"
