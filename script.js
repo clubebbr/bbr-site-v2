@@ -293,8 +293,10 @@ function createClubHistoryBlock(clubTag) {
                 const badge = document.createElement('span');
                 badge.className = 'club-history-badge ' + (joined ? 'is-joined' : 'is-left');
                 badge.textContent = joined ? 'Entrou' : 'Saiu';
-                const name = document.createElement('span');
+                const playerTag = String(item.playerTag || '').replace(/^#/, '');
+                const name = document.createElement(playerTag ? 'a' : 'span');
                 name.className = 'club-history-name';
+                if (playerTag) name.href = '/player/' + encodeURIComponent(playerTag);
                 name.textContent = item.name || 'Jogador';
                 const when = document.createElement('span');
                 when.className = 'club-history-when';
