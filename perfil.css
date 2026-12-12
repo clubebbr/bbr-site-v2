@@ -577,3 +577,5 @@
 #perfil .profile-history-empty{margin:6px 2px;color:#cbb8e8;font-size:.85rem}
 #perfil .profile-history-note{margin:12px 2px 0;color:#a98bc9;font-size:.75rem}
 #perfil #profile-result.profile-capturing .profile-history-panel{display:none!important}
+
+#perfil .profile-history-panel[hidden]{display:none}
