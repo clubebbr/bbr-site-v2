@@ -171,6 +171,7 @@
   // nos clubes BBR (a API oficial não fornece esse histórico).
   let accountHistoryTag = '';
   let accountHistoryLoaded = false;
+  let accountHistoryData = null;
   function formatHistoryDate(value) {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
@@ -180,17 +181,34 @@
       hour: '2-digit', minute: '2-digit'
     }).format(date).replace(',', ' às');
   }
-  function setupAccountHistory(tag) {
+  function setupAccountHistory(tag, isBbrClub) {
     accountHistoryTag = tag;
     accountHistoryLoaded = false;
+    accountHistoryData = null;
     const toggle = byId('profile-history-toggle');
     const content = byId('profile-history-content');
     const sign = byId('profile-history-sign');
+    const panel = document.querySelector('.profile-history-panel');
     if (!toggle || !content) return;
     content.hidden = true;
     content.innerHTML = '';
     toggle.setAttribute('aria-expanded', 'false');
     if (sign) sign.textContent = '＋';
+    // Quem está em clube BBR sempre vê o botão. Quem não está só vê se
+    // tiver algum registro (ex.: já foi da BBR); senão o bloco fica oculto.
+    if (panel) panel.hidden = !isBbrClub;
+    if (!isBbrClub && panel) {
+      fetch('/api/perfil/historico?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          if (!data || tag !== accountHistoryTag) return;
+          accountHistoryData = data;
+          const hasRecords = (Array.isArray(data.nameChanges) && data.nameChanges.length > 0) ||
+            (Array.isArray(data.clubEvents) && data.clubEvents.length > 0);
+          panel.hidden = !hasRecords;
+        })
+        .catch(() => {});
+    }
   }
   function historyRow(badgeText, badgeClass, mainText, whenText) {
     const row = document.createElement('div');
@@ -221,9 +239,13 @@
     const tag = accountHistoryTag;
     content.innerHTML = '<p class="profile-history-empty">Carregando histórico...</p>';
     try {
-      const response = await fetch('/api/perfil/historico?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
-      if (!response.ok) throw new Error('Histórico indisponível');
-      const data = await response.json();
+      let data = accountHistoryData;
+      if (!data) {
+        const response = await fetch('/api/perfil/historico?tag=' + encodeURIComponent(tag), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Histórico indisponível');
+        data = await response.json();
+        accountHistoryData = data;
+      }
       if (tag !== accountHistoryTag) return;
       content.innerHTML = '';
       const nameChanges = Array.isArray(data.nameChanges) ? data.nameChanges : [];
@@ -473,8 +495,8 @@
       setText('profile-club-trophies', 'Não disponível');
       loadProfileCustomization(tag, club?.name || '');
       setupProfileDownload(tag);
-      setupAccountHistory(tag);
       const isBbrClub = !!club && ['#882UJP9GR','#CQYU8RQP','#882GLYJ8C','#2GLJJJQU9','#2GP2RLLVL','#2UCVYQGGP','#2GLJJVJ9V'].includes(String(club.tag || '').toUpperCase());
+      setupAccountHistory(tag, isBbrClub);
       setImage('profile-club-badge', clubIcon);
       const brawlers = Array.isArray(player.brawlers) ? [...player.brawlers].sort((a,b) => Number(b.trophies || 0) - Number(a.trophies || 0)) : [];
       for (const [prefix, b] of [['profile-best', brawlers[0]],['profile-lowest', brawlers[brawlers.length - 1]]]) {
