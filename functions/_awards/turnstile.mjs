@@ -1,7 +1,8 @@
-export async function verifyTurnstile(token, secret, request, fetcher=fetch) {
+export async function verifyTurnstile(token, secret, request, options={}, fetcher=fetch) {
+  if (typeof options === 'function') { fetcher = options; options = {}; }
   if (typeof secret !== 'string' || !secret.trim() || typeof token !== 'string' || !token || token.length > 2048) return false;
 
-  const expectedAction = 'awards_nomination';
+  const expectedAction = options.action || 'awards_nomination';
   const expectedHostnames = new Set(['clubebbr.com']);
   const body = new URLSearchParams({ secret, response: token });
   const ip = request.headers.get('CF-Connecting-IP');
@@ -16,9 +17,11 @@ export async function verifyTurnstile(token, secret, request, fetcher=fetch) {
     });
     if (!res.ok) return false;
     const data = await res.json();
+    const hostOk = expectedHostnames.has(data.hostname) ||
+      (options.allowPreview && typeof data.hostname === 'string' && data.hostname.endsWith('.pages.dev'));
     return data.success === true &&
       data.action === expectedAction &&
-      expectedHostnames.has(data.hostname);
+      hostOk;
   } catch {
     return false;
   }
