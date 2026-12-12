@@ -39,6 +39,11 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 .cf-turnstile{display:flex;justify-content:center;margin:16px 0 4px}
 .notice{border:1px solid rgba(174,99,255,.5);border-radius:18px;background:rgba(36,16,68,.85);padding:30px 22px;text-align:center;margin:28px 0}
 .notice h2{color:#fff;margin-top:0}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:22px auto 6px}
+.countdown-item{background:linear-gradient(155deg,rgba(36,16,68,.9),rgba(90,20,160,.55));border:1px solid rgba(213,154,255,.55);border-radius:16px;padding:16px 6px;box-shadow:0 8px 24px #0006}
+.countdown-number{display:block;font-size:clamp(1.9rem,8vw,3rem);font-weight:800;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
+.countdown-label{display:block;color:#d9c2f7;font-size:.78rem;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
+.waiting-sub{color:#e6d7ff;line-height:1.55}.waiting-sub b{color:#fff}
 [hidden]{display:none!important}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 </style><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207"></head><body><main>
@@ -54,7 +59,7 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 <p>• Todas as categorias são <b>opcionais</b>: vote só nas que quiser.</p>
 <p>• A votação é <b>anônima</b>.</p>
 </div>
-<div class="notice" id="waiting-panel" hidden><h2>Aguarde a votação começar</h2><p>Em breve você poderá votar aqui. 🏆</p></div>
+<div class="notice" id="waiting-panel" hidden><h2>🏆 A votação começa em</h2><div class="countdown" role="timer" aria-label="Contagem regressiva para o início da votação"><div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div><div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div><div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div><div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div></div><p class="waiting-sub">Abertura: <b>13 de dezembro de 2026, às 20h</b><br>Votação até <b>25 de dezembro, às 23:59</b> • Resultados em <b>27 de dezembro</b></p></div>
 <div class="notice" id="closed-panel" hidden><h2>Votação encerrada</h2><p>Obrigado a todos que participaram! Os resultados serão divulgados em 27 de dezembro de 2026. 🏆</p></div>
 <div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p></div>
 <form id="vote-form" hidden novalidate>
@@ -69,17 +74,42 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 </form>
 </main>
 <script>
-const VOTING_START_ISO=''; // abertura ainda não definida (editar aqui e em functions/_awards/voting.mjs)
+const VOTING_START_ISO='2026-12-13T20:00:00-03:00'; // abertura 13/12/2026 20h -03 (editar aqui e em functions/_awards/voting.mjs)
 const VOTING_END=Date.parse('2026-12-26T03:00:00Z'); // 25/12/2026 23:59 -03
 const CATEGORIES=[{"section": "bbr", "id": "membro_mais_legal", "title": "⭐ Membro Mais Legal", "desc": "Quem torna a convivência mais leve e acolhedora", "required": false, "type": "radio", "options": ["BBR | Adriss 🌠", "BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Helo (Heloisa)", "BBR | Jeferbr🦎", "BBR | K1LL3R ☠️", "BBR | LandonXPz", "BBR | Leozin", "BBR | ŁØÐƵin (Robson)", "BBR | Raposa (Bel)", "BBR | RคyColdV8🐉 (Gabriel)", "BBR | RodBoy 🫶🏽 (Rodrigo)", "BBR | 𝗦𝗮𝗹fado", "BBR | Sr Butão", "0987", "sr. banana"]}, {"section": "bbr", "id": "melhor_membro", "title": "⭐ Melhor Membro", "desc": "Quem mais ajuda, participa e representa a BBR", "required": false, "type": "radio", "options": ["BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Jeferbr🦎", "BBR | K1LL3R ☠️", "BBR | LandonXPz", "BBR | ŁØÐƵin (Robson)", "BBR | MIÓ DOS MIÓ", "BBR | Raposa (Bel)", "BBR | Renan 🐉", "BBR | THÏX💯 (Thiago)", "0987", "Mike Mentzer🐐 (Kaio)", "NoSkill", "sr. banana"]}, {"section": "bbr", "id": "melhor_jogador_ranqueado", "title": "⭐ Melhor Jogador Ranqueado", "desc": "", "required": false, "type": "radio", "options": ["BBR | Blackout〆", "BBR | CHY₱3RØN", "BBR | Felps", "BBR | Jeferbr🦎", "BBR | Ligeiro", "BBR | ŁØÐƵin", "BBR | Renan 🐉", "BBR | XxRenanxX", "Mike Mentzer🐐", "murisu desu!", "NoSkill", "Rapha", "Rzyyy", "Sae Itoshi 🇯🇵", "sr. banana"]}, {"section": "bbr", "id": "adm_mais_legal", "title": "⭐ Adm Mais Legal", "desc": "", "required": false, "type": "radio", "options": ["BBR | AMBULÂNCIA (Welliton)", "BBR | Berg (Bernardo)", "BBR | Cuscuz 🌽 (Mistha)", "BBR | Daniel🇧🇷", "BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Helo thv (Heloisa)", "BBR | Jeferbr🦎", "BBR | JPジ💜 (João Pedro)", "BBR | júlia🔆", "BBR | LandonXPz", "BBR | Leozin", "BBR | Ligeiro", "BBR | ŁØÐƵin (Robson)", "BBR | rafixs (Fael)", "BBR | Raposa (Bel)", "BBR | Renan 🐉", "BBR | Rodboy🫶 (Rodrigo)", "BBR | SHADØW (Luan)", "BBR | Sírius☀️", "BBR | Thiago 🔥", "BBR | Vilani", "NoSkill (João)", "sr. banana"]}, {"section": "bbr", "id": "perfil_mais_bonito", "title": "⭐ Perfil Mais Bonito", "desc": "Perfil no site da BBR", "required": false, "type": "radio", "options": ["Membro"]}, {"section": "bbr", "id": "melhor_clube", "title": "⭐ Melhor Clube BBR", "desc": "", "required": false, "type": "radio", "options": ["BBR | Elite", "BBR | ESPORTS", "BBR 1", "BBR 2", "BBR 3", "BBR 4", "BBR 5"]}, {"section": "bs", "id": "melhor_brawler", "title": "⭐ Melhor Brawler 2026", "desc": "", "required": false, "type": "radio", "options": ["Glowy", "Sirius", "Najia", "Damian", "Starr Nova", "Bolt", "Nori", "Wendy", "Cosmo", "Vince", "Sapos Voltaicos", "Rey e Ruby"]}, {"section": "bs", "id": "skin_mitica", "title": "⭐ Melhor Skin Mítica 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-mitica", "options": ["1. Brock Mandachuva", "2. Squeak Poção do Amor", "3. Pierce Caçador de Vampiros", "4. Pierce Invocado", "5. Pierce Tudo ou Nada", "6. 8-BIT Canópico", "7. Doug Faraônico", "8. Frank Feérico", "9. Maisie Dracônica", "10. YWOLG", "11. Nita Bruce", "12. Juju Patrulha Starr", "13. Finx Rei do Vácuo", "14. Wattson Marca-pontos", "15. Otis Quarterback", "16. Meeple Árbitro", "17. Tomura Shigaraki: Gus", "18. Bakugo: Edgar", "19. Tickoyaki", "20. Berry Marcial", "21. Tecnotara", "22. Kenji Veterano", "23. Sprout Energizado", "24. Moe Turbinado", "25. Najia Fanfarrista", "26. Ollie Acadêmico", "27. Darryl da Reciclagem", "28. Dra. Bellenstein", "29. Criatura da Bellenstein", "30. Chuck Chamas de Aço", "31. Alli Caça-ossos", "32. Lily Rainha Crepuscular", "33. Eve Luar", "34. Buzz Infiltrado", "35. Barley Caixa Dois", "36. Emz Dias Urbanos", "37. Emz Noites Urbanas", "38. Bolt Bola de Neve", "39. Pam Festas Brawl", "40. Jessie Elfa dos Brinquedos", "41. Penny Barco a Vapor"]}, {"section": "bs", "id": "skin_lendaria", "title": "⭐ Melhor Skin Lendária 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-lendaria", "options": ["1. Kaze Steampunk", "2. Shade Urso do Brawlentine", "3. Larry e Lawrie Gênios", "4. DraGrom", "5. Amber Patrulha Starr", "6. Amber Rainha do Vácuo", "7. Lou Superatacante", "8. All Might: Al Primo", "9. Shelly Cibernética", "10. Gray Vendaval", "11. Mandy Acadêmica", "12. Damian Terrornauta", "13. Kit Retrô", "14. Pierce Infiltrado", "15. Mortis Cartoon", "16. Starr Nova Biscoito de Gengibre"]}, {"section": "bs", "id": "skin_pro", "title": "⭐ Melhor Skin PRO 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-pro", "options": ["1. Corvo Dracônico", "2. Corvo Dracônico IV", "3. Corvo Cospe-Fogo", "4. Corvo Dragão Fantasma", "5. Corvo Forja-Cinzas", "6. Brock Cibernético", "7. Brock Cibernético IV", "8. Brock Cyberpunk", "9. Brock Corrompido", "10. Brock Cybercaos", "11. Bibi Estudante", "12. Bibi Patrulha Starr", "13. Bibi Nova", "14. Bibi Buraco Negro", "15. Bibi Luminosa"]}, {"section": "bs", "id": "melhor_modo", "title": "⭐ Melhor Modo de Jogo", "desc": "", "required": false, "type": "radio", "options": ["Combate Culinário", "Combate Repaginado", "Contraluz", "Derrube a Torre", "Esconde-Esconde", "Megabola", "Megacombate", "Reparo Robótico", "Troca-Brawler"]}, {"section": "bs", "id": "melhor_atualizacao", "title": "⭐ Melhor Atualização 2026", "desc": "", "required": false, "type": "radio", "options": ["Fevereiro: Reformulação do Sistema de troféus + Prestígio", "Abril: Reformulação da Loja + Colaboração com My Hero Academia", "Junho: Nanossorteios e Nanopoderes + Sorteios vitaminados + Derrube a Torre", "Setembro: Parceria Duolingo + Bala ao Brawler + Brawl-O-Ween", "Novembro: Reformulação do Ranqueado + Reações e Sprays Reformulados + Megacombate + Brawlidays"]}, {"section": "bs", "id": "melhor_brawl_pass", "title": "⭐ Melhor Brawl Pass 2026", "desc": "", "required": false, "type": "radio", "options": ["Janeiro - Steampunk", "Fevereiro - Brawlentine's", "Março - Areias do Tempo", "Abril - Fadas e Dragões", "Maio - Patrulha Starr", "Junho - Craques do Brawl", "Julho - NanoNoodles", "Agosto - Ventópole", "Setembro - Academia Real", "Outubro - Brawl-O-Ween", "Novembro - Brawl Vice", "Dezembro - Festas Brawl"]}, {"section": "bs", "id": "melhor_evento", "title": "⭐ Melhor Evento Comunitário", "desc": "", "required": false, "type": "radio", "options": ["#RandomBS — Janeiro", "#Brawlentines — Fevereiro", "#KeepBrawlAlive — Abril", "#FormulaBrawl — Junho", "Copa Starr da Adidas — Junho/Julho", "#PyramidQuest — Julho", "Brawl Stars x Duolingo — Setembro", "#FindGuS: Encontre o Gus — Outubro", "#CreatorCoffins: Caixões dos Criadores — Outubro"]}, {"section": "bs", "id": "melhor_super_creator", "title": "⭐ Melhor Super Creator", "desc": "", "required": false, "type": "radio", "options": ["+Igu", "Bruno Clash", "ClashDicas", "Gaebe", "Nery", "Pausa Nerd", "PitBullFera", "Power Couple", "ProthaGame", "Tio Gus", "United Sz", "Vinhô", "VTzim"]}, {"section": "bs", "id": "avaliacao_brawl_stars", "title": "⭐ Avalie sua experiência geral com Brawl Stars em 2026", "desc": "1 = muito ruim | 5 = excelente", "required": false, "type": "scale", "options": ["1", "2", "3", "4", "5"]}, {"section": "bs", "id": "avaliacao_bbr", "title": "⭐ Avalie sua experiência geral com a BBR em 2026", "desc": "1 = muito ruim | 5 = excelente", "required": false, "type": "scale", "options": ["1", "2", "3", "4", "5"]}];
 const isPreview=location.hostname.endsWith('.pages.dev');
 const answers={};
 const $=id=>document.getElementById(id);
 if(isPreview)$('preview-note').hidden=false;
-const now=Date.now(), start=VOTING_START_ISO?Date.parse(VOTING_START_ISO):NaN;
-if(!isPreview&&(!Number.isFinite(start)||now<start)){$('waiting-panel').hidden=false}
-else if(!isPreview&&now>=VOTING_END){$('closed-panel').hidden=false}
-else{$('vote-form').hidden=false;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';s.async=true;s.defer=true;document.head.appendChild(s)}
+const start=VOTING_START_ISO?Date.parse(VOTING_START_ISO):NaN;
+let turnstileLoaded=false;
+function showForm(){
+  $('waiting-panel').hidden=true;
+  document.querySelector('.intro').hidden=false;
+  document.querySelector('.topbar').hidden=false;
+  $('vote-form').hidden=false;
+  if(!turnstileLoaded){turnstileLoaded=true;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';s.async=true;s.defer=true;document.head.appendChild(s)}
+}
+const pad=n=>String(n).padStart(2,'0');
+function tickCountdown(){
+  const diff=start-Date.now();
+  if(diff<=0){clearInterval(countdownTimer);showForm();return}
+  $('cd-days').textContent=Math.floor(diff/86400000);
+  $('cd-hours').textContent=pad(Math.floor(diff/3600000)%24);
+  $('cd-minutes').textContent=pad(Math.floor(diff/60000)%60);
+  $('cd-seconds').textContent=pad(Math.floor(diff/1000)%60);
+}
+let countdownTimer;
+if(!isPreview&&(!Number.isFinite(start)||Date.now()<start)){
+  // Antes da abertura: só logo + cronômetro (sem intro/formulário).
+  document.querySelector('.intro').hidden=true;
+  document.querySelector('.topbar').hidden=true;
+  $('waiting-panel').hidden=false;
+  tickCountdown();
+  countdownTimer=setInterval(tickCountdown,1000);
+}
+else if(!isPreview&&Date.now()>=VOTING_END){$('closed-panel').hidden=false}
+else{showForm()}
 
 const GRID_META={'skin-mitica':{key:'MITICA',file:'skins-mitica.js',h:6200},'skin-lendaria':{key:'LENDARIA',file:'skins-lendaria.js',h:2734},'skin-pro':{key:'PRO',file:'skins-pro.js',h:2264}};
 const gridLoaded={};

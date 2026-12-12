@@ -1,10 +1,11 @@
 import { verifyTurnstile } from './turnstile.mjs';
 
 // ===== Janela de votação (editar aqui) =====
-// Abertura ainda não definida: enquanto VOTING_START_ISO estiver vazio,
-// a produção mostra "Aguarde a votação começar". Na prévia (*.pages.dev)
-// o voto é liberado para teste, gravando no banco de teste separado.
-export const VOTING_START_ISO = '';
+// Abertura: 13/12/2026 às 20h (America/Sao_Paulo). Antes disso, a
+// produção mostra só o cronômetro e o backend rejeita votos. Na prévia
+// (*.pages.dev) o formulário fica acessível para teste, gravando no
+// banco de teste separado.
+export const VOTING_START_ISO = '2026-12-13T20:00:00-03:00';
 export const VOTING_END_ISO = '2026-12-26T03:00:00Z'; // 25/12/2026 23:59 -03
 const MAX_VOTES_PER_IP = 3;
 const COOKIE_NAME = 'bbr_awards_vote_2026';
