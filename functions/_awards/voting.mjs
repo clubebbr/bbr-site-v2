@@ -160,7 +160,7 @@ export const VOTING_CATEGORIES = [
   "id": "melhor_brawler",
   "title": "⭐ Melhor Brawler 2026",
   "desc": "",
-  "required": true,
+  "required": false,
   "type": "radio",
   "options": [
    "Glowy",
@@ -174,8 +174,7 @@ export const VOTING_CATEGORIES = [
    "Cosmo",
    "Vince",
    "Sapos Voltaicos",
-   "Rey e Ruby",
-   "Prefiro não votar"
+   "Rey e Ruby"
   ]
  },
  {
@@ -183,7 +182,7 @@ export const VOTING_CATEGORIES = [
   "id": "skin_mitica",
   "title": "⭐ Melhor Skin Mítica 2026",
   "desc": "Toque na skin para votar",
-  "required": true,
+  "required": false,
   "type": "skin-mitica",
   "options": [
    "1. Brock Mandachuva",
@@ -226,8 +225,7 @@ export const VOTING_CATEGORIES = [
    "38. Bolt Bola de Neve",
    "39. Pam Festas Brawl",
    "40. Jessie Elfa dos Brinquedos",
-   "41. Penny Barco a Vapor",
-   "Prefiro não votar"
+   "41. Penny Barco a Vapor"
   ]
  },
  {
@@ -235,7 +233,7 @@ export const VOTING_CATEGORIES = [
   "id": "skin_lendaria",
   "title": "⭐ Melhor Skin Lendária 2026",
   "desc": "Toque na skin para votar",
-  "required": true,
+  "required": false,
   "type": "skin-lendaria",
   "options": [
    "1. Kaze Steampunk",
@@ -253,8 +251,7 @@ export const VOTING_CATEGORIES = [
    "13. Kit Retrô",
    "14. Pierce Infiltrado",
    "15. Mortis Cartoon",
-   "16. Starr Nova Biscoito de Gengibre",
-   "Prefiro não votar"
+   "16. Starr Nova Biscoito de Gengibre"
   ]
  },
  {
@@ -262,7 +259,7 @@ export const VOTING_CATEGORIES = [
   "id": "skin_pro",
   "title": "⭐ Melhor Skin PRO 2026",
   "desc": "Toque na skin para votar",
-  "required": true,
+  "required": false,
   "type": "skin-pro",
   "options": [
    "1. Corvo Dracônico",
@@ -279,8 +276,7 @@ export const VOTING_CATEGORIES = [
    "12. Bibi Patrulha Starr",
    "13. Bibi Nova",
    "14. Bibi Buraco Negro",
-   "15. Bibi Luminosa",
-   "Prefiro não votar"
+   "15. Bibi Luminosa"
   ]
  },
  {
@@ -288,7 +284,7 @@ export const VOTING_CATEGORIES = [
   "id": "melhor_modo",
   "title": "⭐ Melhor Modo de Jogo",
   "desc": "",
-  "required": true,
+  "required": false,
   "type": "radio",
   "options": [
    "Combate Culinário",
@@ -299,8 +295,7 @@ export const VOTING_CATEGORIES = [
    "Megabola",
    "Megacombate",
    "Reparo Robótico",
-   "Troca-Brawler",
-   "Prefiro não votar"
+   "Troca-Brawler"
   ]
  },
  {
@@ -308,15 +303,14 @@ export const VOTING_CATEGORIES = [
   "id": "melhor_atualizacao",
   "title": "⭐ Melhor Atualização 2026",
   "desc": "",
-  "required": true,
+  "required": false,
   "type": "radio",
   "options": [
    "Fevereiro: Reformulação do Sistema de troféus + Prestígio",
    "Abril: Reformulação da Loja + Colaboração com My Hero Academia",
    "Junho: Nanossorteios e Nanopoderes + Sorteios vitaminados + Derrube a Torre",
    "Setembro: Parceria Duolingo + Bala ao Brawler + Brawl-O-Ween",
-   "Novembro: Reformulação do Ranqueado + Reações e Sprays Reformulados + Megacombate + Brawlidays",
-   "Prefiro não votar"
+   "Novembro: Reformulação do Ranqueado + Reações e Sprays Reformulados + Megacombate + Brawlidays"
   ]
  },
  {
@@ -324,7 +318,7 @@ export const VOTING_CATEGORIES = [
   "id": "melhor_brawl_pass",
   "title": "⭐ Melhor Brawl Pass 2026",
   "desc": "",
-  "required": true,
+  "required": false,
   "type": "radio",
   "options": [
    "Janeiro - Steampunk",
@@ -338,8 +332,7 @@ export const VOTING_CATEGORIES = [
    "Setembro - Academia Real",
    "Outubro - Brawl-O-Ween",
    "Novembro - Brawl Vice",
-   "Dezembro - Festas Brawl",
-   "Prefiro não votar"
+   "Dezembro - Festas Brawl"
   ]
  },
  {
@@ -347,7 +340,7 @@ export const VOTING_CATEGORIES = [
   "id": "melhor_evento",
   "title": "⭐ Melhor Evento Comunitário",
   "desc": "",
-  "required": true,
+  "required": false,
   "type": "radio",
   "options": [
    "#RandomBS — Janeiro",
@@ -358,15 +351,14 @@ export const VOTING_CATEGORIES = [
    "#PyramidQuest — Julho",
    "Brawl Stars x Duolingo — Setembro",
    "#FindGuS: Encontre o Gus — Outubro",
-   "#CreatorCoffins: Caixões dos Criadores — Outubro",
-   "Prefiro não votar"
+   "#CreatorCoffins: Caixões dos Criadores — Outubro"
   ]
  },
  {
   "section": "bs",
   "id": "melhor_super_creator",
   "title": "⭐ Melhor Super Creator",
-  "desc": "Categoria opcional",
+  "desc": "",
   "required": false,
   "type": "radio",
   "options": [
@@ -459,9 +451,7 @@ export async function vote(request, env) {
     const cat = byId.get(id);
     if (!cat || typeof choice !== 'string' || !cat.options.includes(choice)) return reply(400, {error:'Confira seus votos.'});
   }
-  for (const cat of VOTING_CATEGORIES) {
-    if (cat.required && !(cat.id in votes)) return reply(400, {error:`Falta votar em: ${cat.title.replace('⭐ ','')}`});
-  }
+  if (!entries.length) return reply(400, {error:'Vote em pelo menos uma categoria para enviar.'});
   // Turnstile anti-robô. Na prévia o widget pode não carregar fora do
   // domínio oficial; lá o token é opcional (banco de teste separado).
   const secret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
