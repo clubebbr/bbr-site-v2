@@ -502,3 +502,61 @@ export async function vote(request, env) {
     return reply(503, {error:'Não foi possível salvar seu voto. Tente novamente.'});
   }
 }
+
+// ===== Sorteio (inscrição separada, só após votar) =====
+// A inscrição fica em tabela própria, sem nenhuma referência ao voto:
+// o voto continua anônimo. Uma inscrição por tag.
+const MAX_RAFFLE_PER_IP = 3;
+export function normalizeTag(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase().replace(/O/g, '0');
+}
+export async function raffle(request, env) {
+  const url = new URL(request.url);
+  const isPreview = url.hostname.endsWith('.pages.dev');
+  const now = Date.now();
+  if (!isPreview) {
+    const start = VOTING_START_ISO ? Date.parse(VOTING_START_ISO) : NaN;
+    if (!Number.isFinite(start) || now < start) return reply(403, {error:'A votação ainda não começou.'});
+    if (now >= Date.parse(VOTING_END_ISO)) return reply(403, {error:'A votação foi encerrada.'});
+  }
+  if (!env.AWARDS_DB) return reply(503, {error:'Formulário indisponível.'});
+  if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) return reply(415, {error:'Formato inválido.'});
+  const origin = request.headers.get('Origin');
+  if (origin) {
+    try { if (new URL(origin).host !== url.host) return reply(403, {error:'Origem inválida.'}); }
+    catch { return reply(403, {error:'Origem inválida.'}); }
+  }
+  // Só quem acabou de votar neste navegador pode se inscrever: o cookie
+  // do voto precisa existir. Ele não é gravado na inscrição (sem ligação
+  // com o voto), só comprova que a pessoa passou pela tela de sucesso.
+  if (!cookieValue(request, COOKIE_NAME)) return reply(403, {error:'Envie seu voto antes de se inscrever no sorteio.'});
+  let body;
+  try { body = await request.json(); } catch { return reply(400, {error:'Dados inválidos.'}); }
+  const nick = typeof body?.nick === 'string' ? body.nick.trim() : '';
+  const tag = normalizeTag(body?.tag);
+  if (!nick || nick.length > 40) return reply(400, {error:'Informe seu nick (até 40 caracteres).'});
+  if (!/^[0289PYLQGRJCUV]{3,15}$/.test(tag)) return reply(400, {error:'Confira sua tag: use só letras e números da tag do jogo, com ou sem #.'});
+  const db = env.AWARDS_DB;
+  try {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS awards_raffle (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nick TEXT NOT NULL,
+      tag TEXT NOT NULL UNIQUE,
+      ip_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    )`).run();
+    const existing = await db.prepare('SELECT id FROM awards_raffle WHERE tag = ?').bind(tag).first();
+    if (existing) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'});
+    const salt = typeof env.AWARDS_ADMIN_SECRET === 'string' ? env.AWARDS_ADMIN_SECRET : 'bbr-awards';
+    const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
+    const ipHash = await sha256(salt + ':ip:' + ip);
+    const ipCount = await db.prepare('SELECT COUNT(*) AS total FROM awards_raffle WHERE ip_hash = ?').bind(ipHash).first();
+    if ((ipCount?.total || 0) >= MAX_RAFFLE_PER_IP) return reply(429, {error:'Limite de inscrições desta rede atingido.'});
+    await db.prepare('INSERT INTO awards_raffle (nick, tag, ip_hash) VALUES (?, ?, ?)').bind(nick, tag, ipHash).run();
+    return reply(201, {ok:true});
+  } catch (err) {
+    if (String(err?.message || '').includes('UNIQUE')) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'});
+    return reply(503, {error:'Não foi possível salvar sua inscrição. Tente novamente.'});
+  }
+}

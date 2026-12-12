@@ -44,6 +44,15 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 .countdown-number{display:block;font-size:clamp(1.9rem,8vw,3rem);font-weight:800;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
 .countdown-label{display:block;color:#d9c2f7;font-size:.78rem;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
 .waiting-sub{color:#e6d7ff;line-height:1.55}.waiting-sub b{color:#fff}
+
+.raffle{margin-top:24px;border-top:1px solid rgba(174,99,255,.4);padding-top:20px;text-align:left}
+.raffle h3{color:#fff;margin:0 0 6px;font-size:1.05rem;text-align:center}
+.raffle p{color:#e6d7ff;line-height:1.5;text-align:center;margin:0 0 14px}
+.raffle label{display:block;color:#d9c7f5;font-size:.92rem;font-weight:650;margin:0 0 6px}
+.raffle input{width:100%;font:inherit;padding:13px;border-radius:11px;background:rgba(20,5,40,.65);color:#fff;border:1px solid rgba(174,99,255,.45);outline:none;margin-bottom:12px}
+.raffle input:focus{border-color:#d59aff;box-shadow:0 0 0 3px rgba(213,154,255,.25)}
+.raffle .btn{width:100%}
+#raffle-status{text-align:center;color:#ffd7ec;min-height:1.4em;margin:12px 0 0;font-weight:650}
 [hidden]{display:none!important}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 </style><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207"></head><body><main>
@@ -61,7 +70,7 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 </div>
 <div class="notice" id="waiting-panel" hidden><h2>🏆 A votação começa em</h2><div class="countdown" role="timer" aria-label="Contagem regressiva para o início da votação"><div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div><div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div><div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div><div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div></div></div>
 <div class="notice" id="closed-panel" hidden><h2>Votação encerrada</h2><p>Obrigado a todos que participaram! Os resultados serão divulgados em 27 de dezembro de 2026. 🏆</p></div>
-<div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p></div>
+<div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p><div class="raffle" id="raffle-block"><h3>🎁 Quer participar do sorteio?</h3><p>Concorra a um prêmio do BBR Awards. Uma inscrição por tag.</p><form id="raffle-form" novalidate><label for="raffle-nick">Seu nick no jogo</label><input id="raffle-nick" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: BBR | SeuNick"><label for="raffle-tag">Sua tag</label><input id="raffle-tag" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="Ex.: #9PYLQGRJ"><button type="submit" class="btn" id="raffle-btn">Inscrever no sorteio</button><p id="raffle-status" role="status"></p></form></div></div>
 <form id="vote-form" hidden novalidate>
 <div class="progress"><span id="page-label">Página 1 de 2</span><div class="progress-bar"><i id="progress-fill"></i></div></div>
 <section id="section-bbr"><div class="section-banner">CATEGORIAS BBR</div><div id="cards-bbr"></div>
@@ -219,6 +228,22 @@ $('vote-form').addEventListener('submit',async e=>{
     status.textContent=err.message;
     if(window.turnstile)window.turnstile.reset();
   }finally{btn.disabled=false}
+});
+
+$('raffle-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const status=$('raffle-status'),btn=$('raffle-btn');
+  const nick=$('raffle-nick').value.trim();
+  const tag=$('raffle-tag').value.trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase().replace(/O/g,'0');
+  if(!nick){status.textContent='Informe seu nick para se inscrever.';return}
+  if(!/^[0289PYLQGRJCUV]{3,15}$/.test(tag)){status.textContent='Confira sua tag: use só letras e números da tag do jogo, com ou sem #.';return}
+  btn.disabled=true;status.textContent='Inscrevendo...';
+  try{
+    const res=await fetch('/api/awards/raffle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nick,tag})});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||'Não foi possível se inscrever.');
+    $('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Boa sorte, '+nick.replace(/[<>&"]/g,'')+'! 🍀</p>';
+  }catch(err){status.textContent=err.message;btn.disabled=false}
 });
 </script>
 <script src="/site-nav.js?v=no-buscar-20261209" defer></script>
