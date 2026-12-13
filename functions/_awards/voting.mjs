@@ -523,6 +523,33 @@ export async function vote(request, env) {
 // A inscrição fica em tabela própria, sem nenhuma referência ao voto:
 // o voto continua anônimo. Uma inscrição por tag.
 const MAX_RAFFLE_PER_IP = 3;
+const RAFFLE_DONE_COOKIE = 'bbr_awards_raffle_done_2026';
+// Cookie separado só para lembrar, neste navegador, que o sorteio já foi
+// concluído ('1') ou dispensado ('skip') — sem ligação com o voto nem com
+// a inscrição. Permite reexibir o formulário do sorteio para quem votou,
+// saiu da página (ex.: buscar a tag no jogo) e voltou depois.
+function raffleDoneCookie(value) {
+  const maxAge = Math.max(3600, Math.floor((Date.parse(VOTING_END_ISO) - Date.now()) / 1000) + 86400);
+  return `${RAFFLE_DONE_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+export function raffleStatus(request) {
+  const done = cookieValue(request, RAFFLE_DONE_COOKIE);
+  return reply(200, {
+    voted: Boolean(cookieValue(request, COOKIE_NAME)),
+    raffleDone: done === '1' || done === 'skip',
+    raffleState: done === '1' ? 'done' : (done === 'skip' ? 'skip' : ''),
+  });
+}
+export function raffleDismiss(request) {
+  const url = new URL(request.url);
+  const origin = request.headers.get('Origin');
+  if (origin) {
+    try { if (new URL(origin).host !== url.host) return reply(403, {error:'Origem inválida.'}); }
+    catch { return reply(403, {error:'Origem inválida.'}); }
+  }
+  if (!cookieValue(request, COOKIE_NAME)) return reply(403, {error:'Envie seu voto antes de se inscrever no sorteio.'});
+  return reply(200, {ok:true}, {'Set-Cookie': raffleDoneCookie('skip')});
+}
 export function normalizeTag(raw) {
   if (typeof raw !== 'string') return '';
   return raw.trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase().replace(/O/g, '0');
@@ -563,16 +590,16 @@ export async function raffle(request, env) {
       created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
     )`).run();
     const existing = await db.prepare('SELECT id FROM awards_raffle WHERE tag = ?').bind(tag).first();
-    if (existing) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'});
+    if (existing) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'}, {'Set-Cookie': raffleDoneCookie('1')});
     const salt = typeof env.AWARDS_ADMIN_SECRET === 'string' ? env.AWARDS_ADMIN_SECRET : 'bbr-awards';
     const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
     const ipHash = await sha256(salt + ':ip:' + ip);
     const ipCount = await db.prepare('SELECT COUNT(*) AS total FROM awards_raffle WHERE ip_hash = ?').bind(ipHash).first();
     if ((ipCount?.total || 0) >= MAX_RAFFLE_PER_IP) return reply(429, {error:'Limite de inscrições desta rede atingido.'});
     await db.prepare('INSERT INTO awards_raffle (nick, tag, ip_hash) VALUES (?, ?, ?)').bind(nick, tag, ipHash).run();
-    return reply(201, {ok:true});
+    return reply(201, {ok:true}, {'Set-Cookie': raffleDoneCookie('1')});
   } catch (err) {
-    if (String(err?.message || '').includes('UNIQUE')) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'});
+    if (String(err?.message || '').includes('UNIQUE')) return reply(409, {error:'Essa tag já está inscrita no sorteio. Boa sorte! 🍀'}, {'Set-Cookie': raffleDoneCookie('1')});
     return reply(503, {error:'Não foi possível salvar sua inscrição. Tente novamente.'});
   }
 }
