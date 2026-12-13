@@ -11,7 +11,7 @@ const MAX_VOTES_PER_IP = 3;
 const COOKIE_NAME = 'bbr_awards_vote_2026';
 
 // Categorias e opções — manter em sincronia com awards/index.html.
-// Perfil Mais Bonito: participantes provisórios, editar a lista depois.
+// Perfil Mais Bonito: 17 indicados com imagem e link de perfil no front.
 export const VOTING_CATEGORIES = [
  {
   "section": "bbr",
@@ -132,11 +132,27 @@ export const VOTING_CATEGORIES = [
   "section": "bbr",
   "id": "perfil_mais_bonito",
   "title": "⭐ Perfil Mais Bonito",
-  "desc": "Perfil no site da BBR",
+  "desc": "Toque no perfil para votar — ou visite o perfil antes de escolher",
   "required": false,
-  "type": "radio",
+  "type": "perfil",
   "options": [
-   "Membro"
+   "BBR | Alves",
+   "BBR | Blackout〆",
+   "BBR | Cuscuz 🌽",
+   "BBR | Del Grayy🍒",
+   "BBR | Emy",
+   "BBR | Felps",
+   "BBR | Helo thv",
+   "BBR | Jeferbr🦎",
+   "BBR | KOU☆",
+   "BBR | LandonXPz",
+   "BBR | Leozin",
+   "BBR | ŁØÐƵin",
+   "BBR | Raposa",
+   "BBR | SHADØW",
+   "BBR | Sr. Butão",
+   "BBR | THÏX💯",
+   "sr. banana"
   ]
  },
  {
