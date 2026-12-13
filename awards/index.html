@@ -21,12 +21,6 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 .opt input{accent-color:#c44dff;width:18px;height:18px;flex:none;margin:0}
 .opt:has(input:checked){border-color:#ff5fa2;background:rgba(160,40,140,.35)}
 .clear-btn{margin-top:10px;background:none;border:0;color:#d59aff;font-size:.85rem;cursor:pointer;padding:4px 0;text-decoration:underline}
-.skin-wrap{position:relative;border-radius:12px;overflow:hidden;background:#2a0a52;min-height:120px}
-.skin-wrap img{display:block;width:100%;height:auto}
-.skin-cell{position:absolute;background:transparent;border:3px solid transparent;border-radius:10px;cursor:pointer;padding:0}
-.skin-cell.selected{border-color:#ff5fa2;box-shadow:inset 0 0 0 2px #fff8,0 0 14px #ff5fa2}
-.skin-cell.selected::after{content:'✓';position:absolute;top:2px;right:6px;color:#fff;background:#ff2f92;border-radius:50%;width:22px;height:22px;line-height:22px;font-weight:800;font-size:14px}
-.skin-loading{padding:28px;text-align:center;color:#d9c7f5}
 .perfil-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:640px){.perfil-grid{grid-template-columns:repeat(3,1fr)}}
 .perfil-card{position:relative;border:2px solid rgba(174,99,255,.4);border-radius:14px;background:rgba(20,5,40,.55);overflow:hidden;display:flex;flex-direction:column}
@@ -39,6 +33,8 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 .perfil-visit:hover,.perfil-visit:focus-visible{border-color:#ff5fa2;background:rgba(160,40,140,.5)}
 .perfil-card.creator .perfil-select img{aspect-ratio:1/1;object-position:center}
 .perfil-card.creator .perfil-nick{padding-bottom:12px}
+.perfil-card.skin .perfil-select img{aspect-ratio:400/237;object-position:center}
+.perfil-card.skin .perfil-nick{padding-bottom:12px;font-size:.9rem}
 .chosen{margin:10px 2px 0;color:#ffd7ec;font-weight:650;min-height:1.2em}
 .scale{display:flex;gap:8px}
 .scale .opt{flex:1;justify-content:center;padding:12px 0;font-weight:700}
@@ -106,6 +102,13 @@ function loadPerfilImages(){
   if(window.BBR_PERFIL_IMAGES){apply();return}
   const s=document.createElement('script');s.src='perfil-imagens.js';s.onload=apply;document.head.appendChild(s);
 }
+let skinLoaded=false;
+function loadSkinImages(){
+  if(skinLoaded)return;skinLoaded=true;
+  const apply=()=>{const imgs=window.BBR_SKIN_IMAGES||{};document.querySelectorAll('img[data-skin-key]').forEach(img=>{const [k,i]=img.dataset.skinKey.split(':');const uri=(imgs[k]||[])[+i];if(uri)img.src=uri})};
+  if(window.BBR_SKIN_IMAGES){apply();return}
+  const s=document.createElement('script');s.src='skins-cards.js';s.onload=apply;document.head.appendChild(s);
+}
 let creatorLoaded=false;
 function loadCreatorImages(){
   if(creatorLoaded)return;creatorLoaded=true;
@@ -148,34 +151,6 @@ if(!isPreview&&(!Number.isFinite(start)||Date.now()<start)){
 else if(!isPreview&&Date.now()>=VOTING_END){$('closed-panel').hidden=false}
 else{showForm()}
 
-const GRID_META={'skin-mitica':{key:'MITICA',file:'skins-mitica.js',h:6200},'skin-lendaria':{key:'LENDARIA',file:'skins-lendaria.js',h:2734},'skin-pro':{key:'PRO',file:'skins-pro.js',h:2264}};
-const gridLoaded={};
-function loadGrid(type,wrap){
-  const meta=GRID_META[type];
-  const render=()=>{
-    const uri=window['BBR_SKIN_GRID_'+meta.key];
-    if(!uri){wrap.innerHTML='<div class="skin-loading">Não foi possível carregar as imagens.</div>';return}
-    const img=document.createElement('img');img.src=uri;img.alt='Skins numeradas';img.loading='lazy';
-    wrap.replaceChildren(img);
-    const cat=CATEGORIES.find(c=>c.type===type);
-    cat.options.forEach((opt,i)=>{
-      const col=i%3,row=Math.floor(i/3);
-      const b=document.createElement('button');b.type='button';b.className='skin-cell';
-      b.style.left=((72+col*614)/2000*100)+'%';b.style.top=((64+row*434)/meta.h*100)+'%';
-      b.style.width=(568/2000*100)+'%';b.style.height=(400/meta.h*100)+'%';
-      b.setAttribute('aria-label',opt);b.dataset.value=opt;
-      b.addEventListener('click',()=>selectOption(cat,opt));
-      wrap.appendChild(b);
-    });
-    refreshCard(cat);
-  };
-  if(window['BBR_SKIN_GRID_'+meta.key]){render();return}
-  if(gridLoaded[type]){gridLoaded[type].then(render);return}
-  gridLoaded[type]=new Promise(res=>{
-    const s=document.createElement('script');s.src=meta.file;s.onload=res;s.onerror=res;document.head.appendChild(s);
-  });
-  gridLoaded[type].then(render);
-}
 function selectOption(cat,value){
   answers[cat.id]=value;
   refreshCard(cat);
@@ -184,10 +159,9 @@ function refreshCard(cat){
   const card=document.querySelector(`[data-cat="${cat.id}"]`);
   if(!card)return;
   card.querySelectorAll('input[type=radio]').forEach(r=>{r.checked=answers[cat.id]===r.value});
-  card.querySelectorAll('.skin-cell').forEach(b=>b.classList.toggle('selected',answers[cat.id]===b.dataset.value));
   card.querySelectorAll('.perfil-card').forEach(b=>b.classList.toggle('selected',answers[cat.id]===b.dataset.value));
   const chosen=card.querySelector('.chosen');
-  if(chosen)chosen.textContent=answers[cat.id]?((cat.type==='perfil'||cat.type==='creator'?'Selecionado: ':'Selecionada: ')+answers[cat.id]):'';
+  if(chosen)chosen.textContent=answers[cat.id]?((cat.type==='perfil'||cat.type==='creator'?'Selecionado: ':'Selecionada: ')+answers[cat.id].replace(/^\d+\.\s*/,'')):'';
   const clear=card.querySelector('.clear-btn');
   if(clear)clear.hidden=!answers[cat.id];
 }
@@ -196,15 +170,10 @@ function buildCard(cat){
   const h=document.createElement('h2');h.textContent=cat.title;
   card.appendChild(h);
   if(cat.desc){const d=document.createElement('p');d.className='desc';d.textContent=cat.desc;card.appendChild(d)}
-  if(cat.type==='perfil'||cat.type==='creator'){
+  if(cat.type==='perfil'||cat.type==='creator'||cat.type.startsWith('skin-')){
     const grid=document.createElement('div');grid.className='perfil-grid';
-    cat.options.forEach(o=>grid.appendChild(cat.type==='creator'?creatorCard(cat,o):perfilCard(cat,o)));
+    cat.options.forEach((o,i)=>grid.appendChild(cat.type==='creator'?creatorCard(cat,o):cat.type==='perfil'?perfilCard(cat,o):skinCard(cat,o,i)));
     card.appendChild(grid);
-    const chosen=document.createElement('p');chosen.className='chosen';card.appendChild(chosen);
-  }else if(cat.type.startsWith('skin-')){
-    const wrap=document.createElement('div');wrap.className='skin-wrap';wrap.dataset.grid=cat.type;
-    wrap.innerHTML='<div class="skin-loading">Carregando skins…</div>';
-    card.appendChild(wrap);
     const chosen=document.createElement('p');chosen.className='chosen';card.appendChild(chosen);
   }else{
     const opts=document.createElement('div');opts.className='options'+(cat.type==='scale'?' scale':'');
@@ -242,6 +211,18 @@ function creatorCard(cat,name){
   wrap.appendChild(btn);
   return wrap;
 }
+function skinCard(cat,value,index){
+  const name=value.replace(/^\d+\.\s*/,'');
+  const wrap=document.createElement('div');wrap.className='perfil-card skin';wrap.dataset.value=value;
+  const btn=document.createElement('button');btn.type='button';btn.className='perfil-select';
+  btn.setAttribute('aria-label','Votar em '+name);
+  const img=document.createElement('img');img.alt='Skin '+name;img.loading='lazy';img.dataset.skinKey=cat.type.replace('skin-','')+':'+index;
+  const label=document.createElement('span');label.className='perfil-nick';label.textContent=name;
+  btn.append(img,label);
+  btn.addEventListener('click',()=>selectOption(cat,value));
+  wrap.appendChild(btn);
+  return wrap;
+}
 function radioOption(cat,value){
   const label=document.createElement('label');label.className='opt';
   const input=document.createElement('input');input.type='radio';input.name=cat.id;input.value=value;
@@ -263,9 +244,7 @@ function goPage(p){
   window.scrollTo({top:0,behavior:'smooth'});
   if(p===2){
     loadCreatorImages();
-    document.querySelectorAll('.skin-wrap').forEach(w=>{
-      if(!w.dataset.loaded){w.dataset.loaded='1';loadGrid(w.dataset.grid,w)}
-    });
+    loadSkinImages();
   }
 }
 $('next-btn').addEventListener('click',()=>goPage(2));
