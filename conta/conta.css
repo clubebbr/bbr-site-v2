@@ -98,4 +98,4 @@ button.danger:disabled{opacity:.6;cursor:wait}
 .password-toggle:hover{background:rgba(157,78,221,.18)}
 
 .email-toggle .toggle-label{color:#f2e5ff;font-size:.9rem}
-.email-toggle #accounts-total{color:var(--light);font-size:.9rem;font-weight:700}
+.email-toggle #accounts-total,.email-toggle #invites-total{color:var(--light);font-size:.9rem;font-weight:700}
