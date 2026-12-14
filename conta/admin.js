@@ -15,6 +15,7 @@ function matches(item){
   return [item.email,item.player_name,item.player_tag].some(v=>String(v||'').toLowerCase().replace(/^#/,'').includes(q));
 }
 function renderInvites(){
+  const total=document.querySelector('#invites-total');if(total)total.textContent='('+invites.length+')';
   const list=$('#invite-list');list.replaceChildren();
   const visible=invites.filter(matches);
   if(!visible.length){list.innerHTML='<p class="help">Nenhum convite encontrado.</p>';return}
