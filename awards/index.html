@@ -61,6 +61,7 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 .raffle input:focus{border-color:#d59aff;box-shadow:0 0 0 3px rgba(213,154,255,.25)}
 .raffle .btn{width:100%}
 #raffle-status{text-align:center;color:#ffd7ec;min-height:1.4em;margin:12px 0 0;font-weight:650}
+.raffle-skip{display:block;margin:14px auto 0;background:none;border:0;color:#c9a8f5;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;padding:6px}
 [hidden]{display:none!important}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 </style><link rel="stylesheet" href="/site-nav.css?v=drawer-home-20261207"></head><body><main>
@@ -78,7 +79,7 @@ header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height
 </div>
 <div class="notice" id="waiting-panel" hidden><h2>🏆 A votação começa em</h2><div class="countdown" role="timer" aria-label="Contagem regressiva para o início da votação"><div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div><div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div><div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div><div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div></div></div>
 <div class="notice" id="closed-panel" hidden><h2>Votação encerrada</h2><p>Obrigado a todos que participaram! Os resultados serão divulgados em 27 de dezembro de 2026. 🏆</p></div>
-<div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p><div class="raffle" id="raffle-block"><h3>🎁 Quer participar do sorteio?</h3><p>Concorra à prêmios. Uma inscrição por tag.</p><form id="raffle-form" novalidate><label for="raffle-nick">Seu nick no jogo</label><input id="raffle-nick" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: BBR | SeuNick"><label for="raffle-tag">Sua tag</label><input id="raffle-tag" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="Ex.: #9PYLQGRJ"><button type="submit" class="btn" id="raffle-btn">Inscrever no sorteio</button><p id="raffle-status" role="status"></p></form></div></div>
+<div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p><div class="raffle" id="raffle-block"><h3>🎁 Quer participar do sorteio?</h3><p>Concorra à prêmios. Uma inscrição por tag.</p><form id="raffle-form" novalidate><label for="raffle-nick">Seu nick no jogo</label><input id="raffle-nick" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: BBR | SeuNick"><label for="raffle-tag">Sua tag</label><input id="raffle-tag" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="Ex.: #9PYLQGRJ"><button type="submit" class="btn" id="raffle-btn">Inscrever no sorteio</button><p id="raffle-status" role="status"></p></form><button type="button" class="raffle-skip" id="raffle-skip">Não quero participar</button></div></div>
 <form id="vote-form" hidden novalidate>
 <div class="progress"><span id="page-label">Página 1 de 2</span><div class="progress-bar"><i id="progress-fill"></i></div></div>
 <section id="section-bbr"><div class="section-banner">CATEGORIAS BBR</div><div id="cards-bbr"></div>
@@ -149,7 +150,26 @@ if(!isPreview&&(!Number.isFinite(start)||Date.now()<start)){
   countdownTimer=setInterval(tickCountdown,1000);
 }
 else if(!isPreview&&Date.now()>=VOTING_END){$('closed-panel').hidden=false}
-else{showForm()}
+else{initOpen()}
+// Quem já votou neste navegador e ainda não concluiu o sorteio (ex.: saiu
+// para buscar a tag no jogo e voltou) vê de novo a tela de sucesso com o
+// formulário do sorteio, em vez do formulário de votação.
+async function initOpen(){
+  try{
+    const res=await fetch('/api/awards/raffle-status',{headers:{'Accept':'application/json'}});
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&data.voted){
+      document.querySelector('.intro').hidden=false;
+      document.querySelector('.topbar').hidden=false;
+      $('vote-form').hidden=true;
+      $('success-panel').hidden=false;
+      if(data.raffleState==='done')$('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Boa sorte! 🍀</p>';
+      else if(data.raffleState==='skip')$('raffle-block').innerHTML='<h3>🎁 Sorteio</h3><p>Tudo bem! Obrigado por participar do BBR AWARDS 2026. 🏆</p>';
+      return;
+    }
+  }catch(e){/* sem status, segue para o formulário */}
+  showForm();
+}
 
 function selectOption(cat,value){
   answers[cat.id]=value;
@@ -281,9 +301,18 @@ $('raffle-form').addEventListener('submit',async e=>{
   try{
     const res=await fetch('/api/awards/raffle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nick,tag})});
     const data=await res.json().catch(()=>({}));
+    if(res.status===409&&String(data.error||'').includes('já está inscrita')){
+      $('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Essa tag já está inscrita no sorteio. Boa sorte! 🍀</p>';
+      return;
+    }
     if(!res.ok)throw new Error(data.error||'Não foi possível se inscrever.');
     $('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Boa sorte, '+nick.replace(/[<>&"]/g,'')+'! 🍀</p>';
   }catch(err){status.textContent=err.message;btn.disabled=false}
+});
+$('raffle-skip').addEventListener('click',async()=>{
+  try{await fetch('/api/awards/raffle-status',{method:'POST'})}catch(e){}
+  $('raffle-block').innerHTML='<h3>🎁 Sorteio</h3><p>Tudo bem! Obrigado por participar do BBR AWARDS 2026. Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p>';
+  window.scrollTo({top:0,behavior:'smooth'});
 });
 </script>
 <script src="/site-nav.js?v=no-buscar-20261209" defer></script>
