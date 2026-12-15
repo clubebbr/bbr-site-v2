@@ -383,6 +383,7 @@ export const VOTING_CATEGORIES = [
    "Bruno Clash",
    "ClashDicas",
    "Gaebe",
+   "KING JOE",
    "Nery",
    "Pausa Nerd",
    "PitBullFera",
