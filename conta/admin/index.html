@@ -1,5 +1,13 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Administração de contas | BBR</title><link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=invites-total-20261214"></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Administração de contas | BBR</title><link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=invites-total-20261214"><style>
+.adm-points{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.adm-points h2{margin:0 0 4px}
+.adm-points .form-view{margin-top:14px}
+.adm-points-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.adm-points-row strong{overflow-wrap:anywhere}
+.adm-points-total{color:var(--light);font-weight:800;white-space:nowrap}
+.adm-points h3{font-size:.9rem;margin:22px 0 0}
+</style></head>
 <body><header class="top"><a class="brand" href="/"><img src="/imagens/logobbrbranco.png" alt="BBR"><span>BBR <small>ADMINISTRAÇÃO</small></span></a><a class="back" href="/conta/">Área de membros ↗</a></header>
 <main class="wrap admin-wrap"><section class="intro"><span class="eyebrow">PAINEL RESTRITO</span><h1>Contas e <em>convites</em></h1><p>Gerencie os acessos privados dos membros.</p></section>
 <section class="auth-card"><div id="admin-notice" class="notice" role="status" hidden></div>
@@ -19,7 +27,23 @@
 <button class="email-toggle" id="invites-toggle" type="button" aria-expanded="false" aria-controls="invites-content"><span class="toggle-label">Convites recentes <span id="invites-total"></span></span><span aria-hidden="true">＋</span></button>
 <div id="invites-content" hidden>
 <div class="list-head"><span></span><button id="refresh" class="secondary small" type="button">Atualizar</button></div><div id="invite-list" class="invite-list"><p class="help">Nenhum convite carregado.</p></div>
-</div></div></section><footer>Somente administradores autorizados devem acessar esta página.</footer><div class="confirm-modal" id="admin-delete-modal" hidden>
+</div>
+<div class="adm-points" id="adm-points-section">
+<h2>⭐ Pontos Adm</h2>
+<p class="help">Ranking interno dos adms — <span id="adm-points-period-title">período atual</span>. O período vira todo dia 1º às 07h e o TOP 3 aparece na home. Para lançar o acumulado desde o início do período, lance o total de uma vez por membro.</p>
+<form id="adm-points-form" class="form-view">
+<label>Período<select id="adm-points-period" name="period"></select></label>
+<label>Membro<select id="adm-points-member" name="member" required></select></label>
+<label>Pontos<input name="points" type="number" min="1" max="100000" step="1" placeholder="Ex.: 10" required></label>
+<label>Motivo (opcional)<input name="reason" placeholder="Ex.: ajudou no recrutamento" maxlength="120"></label>
+<button class="primary" type="submit">Lançar pontos</button>
+</form>
+<h3>Ranking do período</h3>
+<div id="adm-points-ranking" class="invite-list"><p class="help">Carregando...</p></div>
+<h3>Lançamentos recentes</h3>
+<div id="adm-points-entries" class="invite-list"><p class="help">Carregando...</p></div>
+</div>
+</div></section><footer>Somente administradores autorizados devem acessar esta página.</footer><div class="confirm-modal" id="admin-delete-modal" hidden>
   <div class="confirm-backdrop" data-close-admin-delete></div>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="admin-delete-title">
     <h3 id="admin-delete-title">Apagar esta conta?</h3>
@@ -30,4 +54,4 @@
     </div>
   </div>
 </div>
-</main><script src="/conta/admin.js?v=invites-total-20261214"></script></body></html>
+</main><script src="/conta/admin.js?v=invites-total-20261214"></script><script src="/conta/adm-points-admin.js?v=top3-adm-20261215"></script></body></html>
