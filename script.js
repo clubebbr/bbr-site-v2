@@ -1657,12 +1657,110 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(()=>{});
 })();
 
-/* Cronômetro da temporada ranqueada: fim 16/12 05h, nova temporada 17/12 05h (-03) */
+/* Cronômetro da temporada ranqueada — automático pela regra do calendário.
+   Regra: a temporada termina na 3ª quarta-feira do mês às 05:00
+   (America/Sao_Paulo) e a próxima começa na 3ª quinta-feira às 05:00,
+   ou seja, 24h de intervalo. Ex.: fim 16/12/2026, início 17/12/2026;
+   fim 20/01/2027, início 21/01/2027. Se a Supercell mudar o calendário,
+   é só ajustar esta regra (dia da semana / semana do mês / hora). */
 (function () {
-  var end = new Date('2026-12-16T05:00:00-03:00').getTime();
-  var start = new Date('2026-12-17T05:00:00-03:00').getTime();
+  var TZ = 'America/Sao_Paulo';
+  var HOUR = 5; // hora da virada em America/Sao_Paulo
+  var END_WEEKDAY = 3; // quarta-feira (0 = domingo)
+  var WEEK_OF_MONTH = 3; // 3ª quarta-feira do mês
   var week = 7 * 24 * 60 * 60 * 1000;
+
   function pad(n) { return String(n).padStart(2, '0'); }
+
+  // Partes da data/hora de um instante no fuso de São Paulo,
+  // independente do fuso do aparelho do visitante.
+  function partsInTZ(date) {
+    var fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: TZ, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    var out = {};
+    fmt.formatToParts(date).forEach(function (p) {
+      if (p.type !== 'literal') out[p.type] = Number(p.value);
+    });
+    return out;
+  }
+
+  // Deslocamento do fuso (ms) num dado instante.
+  function tzOffsetMs(date) {
+    var p = partsInTZ(date);
+    var asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    return asUTC - Math.floor(date.getTime() / 1000) * 1000;
+  }
+
+  // Instante UTC correspondente a uma hora de parede em São Paulo.
+  function zonedToUtc(year, month, day, hour) {
+    var guess = Date.UTC(year, month - 1, day, hour, 0, 0);
+    var offset = tzOffsetMs(new Date(guess));
+    var utc = guess - offset;
+    var offset2 = tzOffsetMs(new Date(utc));
+    if (offset2 !== offset) utc = guess - offset2;
+    return utc;
+  }
+
+  // Dia do mês da n-ésima ocorrência de um dia da semana (ex.: 3ª quarta).
+  function nthWeekdayDay(year, month, weekday, n) {
+    var firstDow = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    return 1 + ((weekday - firstDow + 7) % 7) + (n - 1) * 7;
+  }
+
+  // Fim e início (24h depois) da virada de um mês.
+  function eventsForMonth(year, month) {
+    var endDay = nthWeekdayDay(year, month, END_WEEKDAY, WEEK_OF_MONTH);
+    var startDay = endDay + 1; // 3ª quinta-feira, sempre no mesmo mês
+    return {
+      end: zonedToUtc(year, month, endDay, HOUR),
+      start: zonedToUtc(year, month, startDay, HOUR),
+      startDay: startDay,
+      startMonth: month
+    };
+  }
+
+  function addMonths(year, month, delta) {
+    var total = year * 12 + (month - 1) + delta;
+    return { year: Math.floor(total / 12), month: (total % 12) + 1 };
+  }
+
+  // Estado do cronômetro num instante: 'season' (contando pro fim) ou
+  // 'gap' (24h de intervalo, contando pra nova temporada).
+  function stateAt(now) {
+    var p = partsInTZ(new Date(now));
+    var candidates = [-1, 0, 1, 2].map(function (delta) {
+      var ym = addMonths(p.year, p.month, delta);
+      return eventsForMonth(ym.year, ym.month);
+    });
+    for (var i = 0; i < candidates.length; i++) {
+      var ev = candidates[i];
+      if (now >= ev.end && now < ev.start) {
+        return { phase: 'gap', end: ev.end, start: ev.start, startDay: ev.startDay, startMonth: ev.startMonth };
+      }
+    }
+    var nextEnd = null;
+    candidates.forEach(function (ev) {
+      if (ev.end > now && (nextEnd === null || ev.end < nextEnd)) nextEnd = ev.end;
+    });
+    return { phase: 'season', end: nextEnd };
+  }
+
+  // Simulação de data só na prévia (*.pages.dev), para conferir os estados:
+  // /ranqueado?simular-temporada=2027-01-20T12:00:00-03:00
+  var simOffset = 0;
+  try {
+    if (/(^|\.)pages\.dev$/.test(location.hostname)) {
+      var sim = new URLSearchParams(location.search).get('simular-temporada');
+      if (sim) {
+        var simTime = new Date(sim).getTime();
+        if (!isNaN(simTime)) simOffset = simTime - Date.now();
+      }
+    }
+  } catch (e) { /* sem simulação */ }
+
   function fmt(diff) {
     var d = Math.floor(diff / 86400000);
     var h = Math.floor(diff % 86400000 / 3600000);
@@ -1670,30 +1768,31 @@ document.addEventListener('DOMContentLoaded', () => {
     var s = Math.floor(diff % 60000 / 1000);
     return (d > 0 ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
   }
+
   function tick() {
     var label = document.getElementById('ranked-season-label');
     var el = document.getElementById('ranked-season-countdown');
     var bar = document.getElementById('ranked-season-bar-fill');
     var caption = document.getElementById('ranked-season-caption');
     if (!label || !el || !bar || !caption) return;
-    var now = Date.now();
-    if (now < end) {
-      label.textContent = 'Fim da temporada';
-      el.textContent = fmt(end - now);
-      bar.style.width = Math.min(100, (end - now) / week * 100) + '%';
-      caption.textContent = '';
-    } else if (now < start) {
+    var now = Date.now() + simOffset;
+    var state = stateAt(now);
+    if (state.phase === 'gap') {
       label.textContent = 'Temporada encerrada!';
-      el.textContent = fmt(start - now);
-      bar.style.width = Math.min(100, (start - now) / (start - end) * 100) + '%';
-      caption.textContent = 'Uma nova temporada começa em 17/12 às 05h';
+      el.textContent = fmt(state.start - now);
+      bar.style.width = Math.min(100, (state.start - now) / (state.start - state.end) * 100) + '%';
+      caption.textContent = 'Uma nova temporada começa em ' + pad(state.startDay) + '/' + pad(state.startMonth) + ' às 05h';
     } else {
-      label.textContent = 'Nova temporada começou!';
-      el.textContent = 'Boa sorte!';
-      bar.style.width = '100%';
-      caption.textContent = '17/12 às 05h';
+      label.textContent = 'Fim da temporada';
+      el.textContent = fmt(state.end - now);
+      bar.style.width = Math.min(100, (state.end - now) / week * 100) + '%';
+      caption.textContent = '';
     }
   }
+
+  // Exposto para testes/conferência da regra no console.
+  window.BBR_rankedSeason = { eventsForMonth: eventsForMonth, stateAt: stateAt };
+
   tick();
   setInterval(tick, 1000);
 })();
