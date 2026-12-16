@@ -1,5 +1,6 @@
-// TOP 3 Adm na home: pontos internos do período atual (reset mensal
-// dia 1º às 07h). Dados de /api/adm/top; só aparece quem tem pontos.
+// TOP 3 Adm na home: pontos internos do período manual vigente
+// (sem reset automático — só zera quando o Fábio encerra o período
+// no painel). Dados de /api/adm/top; só aparece quem tem pontos.
 // Linha igual aos demais rankings: posição (1º, 2º, 3º), foto, nick, clube e
 // pontos; com tag conhecida, clique abre o perfil (/player/TAG).
 (() => {

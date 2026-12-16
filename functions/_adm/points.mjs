@@ -157,37 +157,96 @@ export async function participantsWithProfiles(participants) {
 
 const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
-// Período mensal: do dia 1º às 07:00 (America/Sao_Paulo) até o dia 1º
-// do mês seguinte às 07:00. Antes do dia 1º às 07h, ainda conta o mês
-// anterior. A chave do período é o ano-mês do início (ex.: 2026-12 =
-// 01/12/2026 07h a 01/01/2027 07h).
+// Mês corrente (America/Sao_Paulo), usado só como rótulo/base de um
+// período novo. O período vigente NÃO vira sozinho: ele é manual e
+// fica guardado na tabela adm_period (ver currentAdmPeriod abaixo).
+// O ranking atual vai até 01/01/2027 às 23:59, mas depois do prazo o
+// TOP 3 continua na home até o Fábio encerrar o período no painel.
 export function periodKeyFor(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Sao_Paulo',
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', hourCycle: 'h23',
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit',
   }).formatToParts(date);
-  const get = t => Number(parts.find(p => p.type === t)?.value);
-  let year = get('year'), month = get('month');
-  const day = get('day'), hour = get('hour');
-  if (day === 1 && hour < 7) {
-    month -= 1;
-    if (month === 0) { month = 12; year -= 1; }
-  }
-  return `${year}-${String(month).padStart(2, '0')}`;
+  const get = t => parts.find(p => p.type === t)?.value;
+  return `${get('year')}-${get('month')}`;
 }
 
 export function periodLabel(periodKey) {
-  const [year, month] = periodKey.split('-').map(Number);
+  const [year, month, seq] = String(periodKey).split('-').map(Number);
   const name = MONTHS_PT[month - 1] || '';
-  return `${name.charAt(0).toUpperCase() + name.slice(1)} de ${year}`;
+  const label = `${name.charAt(0).toUpperCase() + name.slice(1)} de ${year}`;
+  return seq > 1 ? `${label} (${seq}º período)` : label;
 }
 
 export function isValidPeriodKey(value) {
-  if (typeof value !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return false;
-  // Aceita o período atual e os anteriores (lançamento retroativo /
-  // correção), nunca um período futuro.
-  return value <= periodKeyFor();
+  // AAAA-MM, com sufixo -N quando um segundo período manual começa no
+  // mesmo mês (ex.: 2027-01-2). A validade de verdade (período atual
+  // ou já arquivado) é conferida no endpoint contra o banco.
+  return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])(-\d+)?$/.test(value);
+}
+
+// Período manual vigente, persistido no D1. Semeado uma única vez:
+// se já existem lançamentos (produção, período 2026-12 com os pontos
+// do Fábio), o período vigente nasce sendo o mais recente deles —
+// nada zera na migração. Sem lançamentos, nasce dezembro/2026 com
+// prazo 01/01/2027 às 23:59 (America/Sao_Paulo). O prazo é só
+// informativo: vencido ele, home e painel seguem mostrando o mesmo
+// ranking até o encerramento manual pelo painel.
+export const ADM_PERIOD_ENDS_AT = '2027-01-01T23:59:59-03:00';
+export const ADM_PERIOD_ENDS_LABEL = '01/01/2027 às 23:59';
+
+export async function ensureAdmPeriodTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS adm_period (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    period_key TEXT NOT NULL,
+    ends_at TEXT,
+    ends_label TEXT,
+    started_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+  )`).run();
+  const existing = await db.prepare('SELECT period_key FROM adm_period WHERE id = 1').first();
+  if (existing) return;
+  await ensureAdmPointsTable(db);
+  const latest = await db.prepare(
+    'SELECT MAX(period_key) AS period_key FROM adm_points_entries'
+  ).first();
+  const key = latest?.period_key || '2026-12';
+  const endsAt = key === '2026-12' ? ADM_PERIOD_ENDS_AT : null;
+  const endsLabel = key === '2026-12' ? ADM_PERIOD_ENDS_LABEL : null;
+  await db.prepare(
+    'INSERT OR IGNORE INTO adm_period (id, period_key, ends_at, ends_label) VALUES (1, ?, ?, ?)'
+  ).bind(key, endsAt, endsLabel).run();
+}
+
+export async function currentAdmPeriod(db) {
+  await ensureAdmPeriodTable(db);
+  const row = await db.prepare(
+    'SELECT period_key, ends_at, ends_label FROM adm_period WHERE id = 1'
+  ).first();
+  return {
+    key: row.period_key,
+    label: periodLabel(row.period_key),
+    endsAt: row.ends_at || null,
+    endsLabel: row.ends_label || null,
+  };
+}
+
+// Encerra o período vigente e começa outro do zero: os lançamentos
+// antigos ficam arquivados sob a chave antiga (consultáveis no
+// seletor do painel) e o ranking novo nasce vazio. Participantes não
+// mudam. O período novo não tem prazo automático.
+export async function closeAdmPeriod(db, now = new Date()) {
+  const current = await currentAdmPeriod(db);
+  await ensureAdmPointsTable(db);
+  const { results } = await db.prepare(
+    'SELECT DISTINCT period_key FROM adm_points_entries'
+  ).all();
+  const used = new Set([current.key, ...(results || []).map(r => r.period_key)]);
+  const base = periodKeyFor(now);
+  let key = base, seq = 1;
+  while (used.has(key)) { seq += 1; key = `${base}-${seq}`; }
+  await db.prepare(
+    "UPDATE adm_period SET period_key = ?, ends_at = NULL, ends_label = NULL, started_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = 1"
+  ).bind(key).run();
+  return { closed: current, current: { key, label: periodLabel(key), endsAt: null, endsLabel: null } };
 }
 
 // Ordena por pontos (desc), desempate alfabético pelo nome.
@@ -292,7 +351,7 @@ export async function seedPreviewDemoIfEmpty(request, db) {
   if (!host.endsWith('.pages.dev')) return false;
   const row = await db.prepare('SELECT COUNT(*) AS total FROM adm_points_entries').first();
   if ((row?.total || 0) > 0) return false;
-  const period = periodKeyFor();
+  const period = (await currentAdmPeriod(db)).key;
   await db.batch(DEMO_ENTRIES.map(([name, points, reason]) =>
     db.prepare('INSERT INTO adm_points_entries (member_name, points, reason, period_key) VALUES (?, ?, ?, ?)')
       .bind(name, points, reason, period)));
