@@ -1,13 +1,13 @@
 // TOP 3 Adm na home: pontos internos do período atual (reset mensal
 // dia 1º às 07h). Dados de /api/adm/top; só aparece quem tem pontos.
-// Linha igual aos demais rankings: medalha, foto, nick, clube e
+// Linha igual aos demais rankings: posição (1º, 2º, 3º), foto, nick, clube e
 // pontos; com tag conhecida, clique abre o perfil (/player/TAG).
 (() => {
   'use strict';
   const list = document.getElementById('home-adm-top');
   if (!list) return;
   const periodEl = document.getElementById('home-adm-period');
-  const medals = ['🥇', '🥈', '🥉'];
+  const places = ['1º', '2º', '3º'];
 
   function renderEmpty(text) {
     list.replaceChildren();
@@ -37,7 +37,7 @@
         if (item.tag) row.href = '/player/' + encodeURIComponent(item.tag);
         const place = document.createElement('span');
         place.className = 'home-top-place home-place-' + (i + 1);
-        place.textContent = medals[i] || String(i + 1);
+        place.textContent = places[i] || (i + 1) + 'º';
         const avatar = document.createElement('img');
         avatar.className = 'home-top-avatar';
         avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (item.iconId || 28000000) + '.png';
