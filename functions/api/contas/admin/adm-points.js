@@ -2,6 +2,7 @@ import { json, adminOK, sameOrigin, clean } from '../../contas/_utils.js';
 import {
   ADM_PARTICIPANTS, ensureAdmPointsTable, seedPreviewDemoIfEmpty,
   periodKeyFor, periodLabel, isValidPeriodKey, rankingForPeriod,
+  enrichRanking, participantsWithProfiles, displayNameFor,
 } from '../../../_adm/points.mjs';
 
 // Pontos Adm: mesma chave administrativa do painel de contas.
@@ -26,7 +27,8 @@ export async function onRequestGet({ request, env }) {
     const current = periodKeyFor();
     const period = url.searchParams.get('period') || current;
     if (!isValidPeriodKey(period)) return json(400, { error: 'Período inválido.' });
-    const ranking = await rankingForPeriod(db, period);
+    const ranking = await enrichRanking(await rankingForPeriod(db, period));
+    const participants = await participantsWithProfiles();
     const { results: entries } = await db.prepare(
       'SELECT id, member_name, points, reason, period_key, created_at FROM adm_points_entries WHERE period_key = ? ORDER BY id DESC LIMIT 100'
     ).bind(period).all();
@@ -40,9 +42,9 @@ export async function onRequestGet({ request, env }) {
       period,
       periodLabel: periodLabel(period),
       currentPeriod: current,
-      participants: ADM_PARTICIPANTS,
+      participants,
       ranking,
-      entries: entries || [],
+      entries: (entries || []).map(e => ({ ...e, displayName: displayNameFor(e.member_name) })),
       periods,
     });
   } catch (e) {

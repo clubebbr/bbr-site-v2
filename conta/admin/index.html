@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Administração de contas | BBR</title><link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=invites-total-20261214"><style>
-.adm-points{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
 .adm-points h2{margin:0 0 4px}
 .adm-points .form-view{margin-top:14px}
-.adm-points-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.adm-points-row strong{overflow-wrap:anywhere}
+.adm-points-row{display:flex;align-items:center;gap:10px}
+.adm-points-place{color:var(--light);font-weight:800;min-width:30px;text-align:center}
+.adm-points-avatar{width:34px;height:34px;object-fit:contain;flex:0 0 auto}
+.adm-points-identity{display:flex;flex-direction:column;min-width:0;flex:1}
+.adm-points-identity strong{overflow-wrap:anywhere}
+.adm-points-identity small{margin-top:2px}
 .adm-points-total{color:var(--light);font-weight:800;white-space:nowrap}
 .adm-points h3{font-size:.9rem;margin:22px 0 0}
 </style></head>
@@ -12,7 +15,13 @@
 <main class="wrap admin-wrap"><section class="intro"><span class="eyebrow">PAINEL RESTRITO</span><h1>Contas e <em>convites</em></h1><p>Gerencie os acessos privados dos membros.</p></section>
 <section class="auth-card"><div id="admin-notice" class="notice" role="status" hidden></div>
 <form id="admin-auth"><label>Chave administrativa<input name="key" type="password" autocomplete="current-password" placeholder="Chave privada do administrador" required></label><button class="primary" type="submit">Acessar painel</button></form>
-<div id="admin-panel" hidden><form id="invite-form" class="form-view">
+<div id="admin-panel" hidden>
+<div class="tabs" role="tablist" aria-label="Seções do painel">
+<button class="tab active" id="admin-tab-contas" type="button" role="tab" aria-selected="true" aria-controls="admin-tabpanel-contas" data-admin-tab="contas">Contas e convites</button>
+<button class="tab" id="admin-tab-pontos" type="button" role="tab" aria-selected="false" aria-controls="admin-tabpanel-pontos" data-admin-tab="pontos">⭐ Pontos Adm</button>
+</div>
+<div id="admin-tabpanel-contas" role="tabpanel" aria-labelledby="admin-tab-contas">
+<form id="invite-form" class="form-view">
 <h2>Gerar convite</h2>
 <label>Nick no Brawl Stars<input name="playerName" placeholder="Nick do jogador" required maxlength="80"></label>
 <label>Tag do jogador<input name="playerTag" placeholder="#XXXXXXXX" required maxlength="16"></label>
@@ -28,6 +37,8 @@
 <div id="invites-content" hidden>
 <div class="list-head"><span></span><button id="refresh" class="secondary small" type="button">Atualizar</button></div><div id="invite-list" class="invite-list"><p class="help">Nenhum convite carregado.</p></div>
 </div>
+</div>
+<div id="admin-tabpanel-pontos" role="tabpanel" aria-labelledby="admin-tab-pontos" hidden>
 <div class="adm-points" id="adm-points-section">
 <h2>⭐ Pontos Adm</h2>
 <p class="help">Ranking interno dos adms — <span id="adm-points-period-title">período atual</span>. O período vira todo dia 1º às 07h e o TOP 3 aparece na home. Para lançar o acumulado desde o início do período, lance o total de uma vez por membro.</p>
@@ -43,6 +54,7 @@
 <h3>Lançamentos recentes</h3>
 <div id="adm-points-entries" class="invite-list"><p class="help">Carregando...</p></div>
 </div>
+</div>
 </div></section><footer>Somente administradores autorizados devem acessar esta página.</footer><div class="confirm-modal" id="admin-delete-modal" hidden>
   <div class="confirm-backdrop" data-close-admin-delete></div>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="admin-delete-title">
@@ -54,4 +66,4 @@
     </div>
   </div>
 </div>
-</main><script src="/conta/admin.js?v=invites-total-20261214"></script><script src="/conta/adm-points-admin.js?v=top3-adm-20261215"></script></body></html>
+</main><script src="/conta/admin.js?v=invites-total-20261214"></script><script src="/conta/adm-points-admin.js?v=top3-adm-tabs-20261215"></script></body></html>

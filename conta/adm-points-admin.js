@@ -1,6 +1,7 @@
-// Seção "Pontos Adm" do painel de administração de contas.
-// Usa a mesma chave administrativa (sessionStorage do admin.js) e o
-// endpoint /api/contas/admin/adm-points.
+// Abas do painel de administração ("Contas e convites" | "⭐ Pontos
+// Adm") + seção Pontos Adm. Usa a mesma chave administrativa
+// (sessionStorage do admin.js) e o endpoint
+// /api/contas/admin/adm-points. A última aba aberta fica lembrada.
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -15,6 +16,24 @@
   const periodTitle = $('#adm-points-period-title');
   let loaded = false;
   let currentPeriod = '';
+
+  // Abas: troca sem recarregar; lembra a última aberta neste aparelho.
+  const tabButtons = [...document.querySelectorAll('[data-admin-tab]')];
+  function selectTab(name) {
+    tabButtons.forEach(btn => {
+      const active = btn.dataset.adminTab === name;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+      const panelEl = document.getElementById('admin-tabpanel-' + btn.dataset.adminTab);
+      if (panelEl) panelEl.hidden = !active;
+    });
+    try { localStorage.setItem('bbrAdminTab', name); } catch { /* sem memória */ }
+  }
+  tabButtons.forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.adminTab)));
+  try {
+    const saved = localStorage.getItem('bbrAdminTab');
+    if (saved && tabButtons.some(b => b.dataset.adminTab === saved)) selectTab(saved);
+  } catch { /* sem memória */ }
 
   function msg(t, type = '') {
     if (!notice) return;
@@ -40,12 +59,13 @@
   function render(data) {
     currentPeriod = data.currentPeriod;
     if (periodTitle) periodTitle.textContent = data.periodLabel;
-    // Participantes no formulário (uma vez)
+    // Participantes no formulário (uma vez): valor é a chave interna,
+    // rótulo é o nick do jogo (sem nome real entre parênteses).
     if (!memberSel.options.length) {
-      data.participants.forEach(name => {
+      data.participants.forEach(p => {
         const o = document.createElement('option');
-        o.value = name;
-        o.textContent = name;
+        o.value = p.name;
+        o.textContent = p.displayName + (p.clubName ? ' — ' + p.clubName : '');
         memberSel.append(o);
       });
     }
@@ -60,17 +80,35 @@
     });
     periodSel.value = [...periodSel.options].some(o => o.value === selected) ? selected : data.period;
 
-    // Ranking completo do período (todos os participantes)
+    // Ranking completo do período: foto, nick e clube, como nos
+    // demais rankings (sem tag conhecida, fica só o nome da lista).
     rankingList.replaceChildren();
     data.ranking.forEach((r, i) => {
       const el = document.createElement('div');
       el.className = 'invite-item adm-points-row';
+      const place = document.createElement('span');
+      place.className = 'adm-points-place';
+      place.textContent = (i + 1) + 'º';
+      const avatar = document.createElement('img');
+      avatar.className = 'adm-points-avatar';
+      avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' + (r.iconId || 28000000) + '.png';
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.onerror = () => { avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/28000000.png'; };
+      const identity = document.createElement('div');
+      identity.className = 'adm-points-identity';
       const strong = document.createElement('strong');
-      strong.textContent = (i + 1) + 'º ' + r.name;
+      strong.textContent = r.displayName || r.name;
+      identity.append(strong);
+      if (r.clubName) {
+        const club = document.createElement('small');
+        club.textContent = r.clubName;
+        identity.append(club);
+      }
       const pts = document.createElement('span');
       pts.className = 'adm-points-total';
       pts.textContent = Number(r.points).toLocaleString('pt-BR') + ' pts';
-      el.append(strong, pts);
+      el.append(place, avatar, identity, pts);
       rankingList.append(el);
     });
 
@@ -84,7 +122,7 @@
       const el = document.createElement('div');
       el.className = 'invite-item';
       const strong = document.createElement('strong');
-      strong.textContent = '+' + Number(e.points).toLocaleString('pt-BR') + ' pts — ' + e.member_name;
+      strong.textContent = '+' + Number(e.points).toLocaleString('pt-BR') + ' pts — ' + (e.displayName || e.member_name);
       const small = document.createElement('small');
       const when = new Date(e.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
       small.textContent = when + (e.reason ? ' • ' + e.reason : '');
@@ -92,7 +130,7 @@
       del.type = 'button';
       del.textContent = 'Excluir lançamento';
       del.addEventListener('click', async () => {
-        if (!confirm('Excluir este lançamento de ' + e.points + ' pts de ' + e.member_name + '?')) return;
+        if (!confirm('Excluir este lançamento de ' + e.points + ' pts de ' + (e.displayName || e.member_name) + '?')) return;
         del.disabled = true;
         try {
           await api('DELETE', null, '/api/contas/admin/adm-points?id=' + e.id);
@@ -127,7 +165,7 @@
         reason: f.get('reason') || '',
         period: periodSel.value || currentPeriod,
       });
-      msg('Pontos lançados para ' + f.get('member') + '.', 'success');
+      msg('Pontos lançados para ' + String(f.get('member')).replace(/\s*\([^)]*\)\s*$/, '') + '.', 'success');
       form.reset();
       if (periodSel.value) periodSel.value = periodSel.value;
       await load(periodSel.value);

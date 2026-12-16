@@ -30,6 +30,107 @@ export const ADM_PARTICIPANTS = [
   'sr. banana',
 ];
 
+// Tags dos participantes, casadas em 15/12/2026 com os membros atuais
+// dos 7 clubes via Worker bbr-api (nick idêntico ou só diferença de
+// espaço no "BBR |"). Faltam 3, que não estão nos clubes com esses
+// nicks — o Fábio vai passar as tags: "BBR | AMBULÂNCIA (Welliton)",
+// "BBR | júlia🔆" e "BBR | Vilani". Sem tag, a exibição usa o nome da
+// lista sem o nome real entre parênteses, sem foto/clube.
+export const ADM_TAGS = {
+  'BBR | Berg (Bernardo)': '9280UUL8Q',
+  'BBR | Daniel🇧🇷': 'LQ8880090',
+  'BBR | Del Grayy🍒': '8LU0929P',
+  'BBR | Emy': '2VRRLPRYJ',
+  'BBR | Felps (Felipe)': '90VVRP2Y0',
+  'BBR | Firmininhoツ (Firmino)': 'CRPRU9YY',
+  'BBR | Helo thv (Heloisa)': '22Y9PJJC9',
+  'BBR | Jeferbr🦎': 'LJLC8G00G',
+  'BBR | JPジ💜 (João Pedro)': 'QCQVJC9CG',
+  'BBR | LandonXPz': '820C2UG80',
+  'BBR | Leozin': '20QJ99GRJC',
+  'BBR | Ligeiro': 'PUR8QRYLL',
+  'BBR | ŁØÐƵin (Robson)': 'PLY9L9QPR',
+  'BBR | rafixs (Fael)': 'JQVGRVC0L',
+  'BBR | Raposa (Bel)': '2UPYYGC9VV',
+  'BBR | Renan 🐉': '20URGYY9J',
+  'BBR | Rodboy🫶 (Rodrigo)': 'Y9LRPVVJC',
+  'BBR | SHADØW (Luan)': 'GRR982GV',
+  'BBR | Sírius☀️': 'PJULR8LPV',
+  'BBR | Thiago 🔥': 'GRLLL8Y9',
+  'NoSkill (João)': '9G9Q8R0J9',
+  'sr. banana': '2J90VLYLR',
+};
+
+// Nome de exibição a partir do nome da lista: sem o nome real entre
+// parênteses (a chave interna continua sendo o nome completo).
+export function displayNameFor(name) {
+  return String(name || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+}
+
+const BBR_API_BASE = 'https://bbr-api.clubebrawlersbrasil.workers.dev/v1';
+const BBR_CLUB_TAGS = ['882UJP9GR', 'CQYU8RQP', '882GLYJ8C', '2GLJJJQU9', '2GP2RLLVL', '2UCVYQGGP', '2GLJJVJ9V'];
+
+// Perfil atual (nick do jogo, ícone, clube) de cada participante,
+// buscado nos 7 clubes pelo Worker que o site já usa. Cache curto em
+// memória do isolate (5 min), zero KV. Se o Worker falhar, devolve o
+// básico (tag conhecida + nome da lista sem parênteses) sem quebrar.
+let profilesCache = { at: 0, promise: null };
+export function admProfiles() {
+  const now = Date.now();
+  if (profilesCache.promise && now - profilesCache.at < 5 * 60 * 1000) {
+    return profilesCache.promise;
+  }
+  const promise = (async () => {
+    const byTag = new Map();
+    try {
+      const clubs = await Promise.all(BBR_CLUB_TAGS.map(async tag => {
+        const r = await fetch(`${BBR_API_BASE}/clubs/${tag}`, {
+          headers: { Origin: 'https://clubebbr.com' },
+        });
+        if (!r.ok) throw new Error('clube indisponível');
+        return r.json();
+      }));
+      for (const club of clubs) {
+        for (const m of club.members || []) {
+          byTag.set(String(m.tag || '').replace(/^#/, ''), {
+            displayName: m.name,
+            iconId: m.icon?.id || null,
+            clubName: club.name || null,
+          });
+        }
+      }
+    } catch {
+      // Sem dados ao vivo: cai para o básico abaixo.
+    }
+    const profiles = new Map();
+    for (const name of ADM_PARTICIPANTS) {
+      const tag = ADM_TAGS[name] || null;
+      const live = tag ? byTag.get(tag) : null;
+      profiles.set(name, {
+        name,
+        displayName: live?.displayName || displayNameFor(name),
+        tag,
+        iconId: live?.iconId || null,
+        clubName: live?.clubName || null,
+      });
+    }
+    return profiles;
+  })();
+  profilesCache = { at: now, promise };
+  return promise;
+}
+
+// Acrescenta displayName/tag/iconId/clubName às linhas do ranking.
+export async function enrichRanking(rows) {
+  const profiles = await admProfiles();
+  return rows.map(row => ({ ...row, ...(profiles.get(row.name) || { displayName: displayNameFor(row.name), tag: null, iconId: null, clubName: null }) }));
+}
+
+export async function participantsWithProfiles() {
+  const profiles = await admProfiles();
+  return ADM_PARTICIPANTS.map(name => profiles.get(name));
+}
+
 const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 // Período mensal: do dia 1º às 07:00 (America/Sao_Paulo) até o dia 1º
