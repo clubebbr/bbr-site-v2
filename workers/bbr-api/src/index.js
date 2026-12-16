@@ -596,6 +596,8 @@ async function refreshClubHistory(env) {
   // Nicks observados nesta coleta (só de clubes que responderam bem),
   // para detectar mudança de nick comparando com o snapshot global.
   const observedNames = new Map();
+  // Quem saiu de um clube nesta coleta: { tag, name (último nick visto), clubTag }.
+  const departedMembers = [];
 
   // Um clube que falhar na API é pulado sem gerar saídas falsas; os
   // demais seguem normalmente na mesma execução.
@@ -641,6 +643,7 @@ async function refreshClubHistory(env) {
           ).bind(clubTag, member.tag, member.name, now));
         }
         for (const member of diff.left) {
+          departedMembers.push({ tag: member.tag, name: member.name, clubTag });
           statements.push(db.prepare(
             "INSERT INTO club_member_history (club_tag, player_tag, name, event, created_at) VALUES (?, ?, ?, 'left', ?)"
           ).bind(clubTag, member.tag, member.name, now));
@@ -664,6 +667,39 @@ async function refreshClubHistory(env) {
       summary.push({ clubTag, ok: true, members: current.length, joined, left, firstRun: !meta });
     } catch (error) {
       summary.push({ clubTag, ok: false, error: String(error?.message || error).slice(0, 200) });
+    }
+  }
+
+  // Quem trocou de nick e saiu dentro da mesma janela de 15 min nunca
+  // seria visto com o nick novo dentro do clube, e a troca se perderia.
+  // Para quem saiu e não apareceu em outro clube BBR nesta coleta,
+  // consultamos o jogador na API (1 chamada extra por saída, evento raro;
+  // teto de 30 para ficar abaixo das 50 subrequisições da invocação) e
+  // tratamos o nick atual como observado: a comparação abaixo registra a
+  // troca e atualiza o snapshot, e o evento de saída passa a mostrar o
+  // nick novo. Se a consulta falhar, o snapshot antigo é mantido e a
+  // troca ainda é registrada se o jogador voltar para a BBR.
+  const departedToCheck = departedMembers
+    .filter(member => !observedNames.has(member.tag))
+    .slice(0, 30);
+  if (departedToCheck.length > 0) {
+    const checks = await Promise.allSettled(
+      departedToCheck.map(member => fetchPlayer(member.tag, env))
+    );
+    const renameStatements = [];
+    checks.forEach((check, index) => {
+      if (check.status !== "fulfilled") return;
+      const member = departedToCheck[index];
+      const currentName = check.value?.name;
+      if (!currentName || currentName === member.name) return;
+      observedNames.set(member.tag, currentName);
+      renameStatements.push(db.prepare(
+        `UPDATE club_member_history SET name = ?
+         WHERE club_tag = ? AND player_tag = ? AND event = 'left' AND created_at = ?`
+      ).bind(currentName, member.clubTag, member.tag, now));
+    });
+    if (renameStatements.length > 0) {
+      try { await db.batch(renameStatements); } catch { /* nome antigo fica no evento */ }
     }
   }
 
