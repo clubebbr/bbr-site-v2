@@ -502,7 +502,7 @@
 #perfil .profile-bio{margin:4px 0 0;font-style:italic;color:#e8dcf7;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
 #perfil .profile-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #perfil .profile-socials[hidden]{display:none}
-#perfil .profile-ranked-champion{display:inline-flex;align-items:center;margin-top:9px;padding:5px 12px;border:1px solid rgba(255,213,110,.55);border-radius:999px;background:linear-gradient(135deg,rgba(255,213,110,.22),rgba(255,170,60,.10));color:#ffd56e;font-size:.72rem;font-weight:800;letter-spacing:.05em;line-height:1.4;white-space:nowrap}
+#perfil .profile-ranked-champion{display:inline-flex;align-items:center;margin-top:9px;padding:5px 12px;border:1px solid #ffd56e;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#c026d3,#db2777);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);font-size:.72rem;font-weight:800;letter-spacing:.05em;line-height:1.4;white-space:nowrap}
 #perfil .profile-ranked-champion[hidden]{display:none}
 #perfil .profile-social{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(190,132,255,.35);border-radius:12px;background:linear-gradient(145deg,rgba(153,76,255,.2),rgba(94,43,153,.1));color:#fff;text-decoration:none}
 #perfil .profile-social svg{width:20px;height:20px;display:block}
