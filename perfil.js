@@ -80,18 +80,19 @@
   let profileHasCustomBio = false;
 
   // Baixar imagem do perfil: capa + identidade + primeira seção de recordes.
-  // Botão só aparece no próprio perfil de quem está conectado (na prévia, sempre, para testar).
+  // Botões (editar + baixar) só aparecem no próprio perfil de quem está
+  // conectado (na prévia, sempre, para testar).
   let downloadTag = '';
   async function setupProfileDownload(tag) {
     downloadTag = tag;
-    const btn = byId('profile-download-btn');
-    if (!btn) return;
-    btn.hidden = true;
-    if (location.hostname.endsWith('.pages.dev')) { btn.hidden = false; return; }
+    const actions = byId('profile-own-actions');
+    if (!actions) return;
+    actions.hidden = true;
+    if (location.hostname.endsWith('.pages.dev')) { actions.hidden = false; return; }
     try {
       const r = await fetch('/api/contas/session', { cache: 'no-store' });
       const data = await r.json();
-      if (data.user && cleanTag(data.user.player_tag) === tag) btn.hidden = false;
+      if (data.user && cleanTag(data.user.player_tag) === tag) actions.hidden = false;
     } catch (err) { console.error('downloadProfileImage', err);}
   }
   function loadHtmlToImage() {

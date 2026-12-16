@@ -547,13 +547,14 @@
 #perfil .profile-rank-progress{height:7px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0 6px}
 #perfil .profile-rank-progress span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width .6s ease}
 
-/* Botão de baixar imagem do perfil (só no próprio perfil logado) */
-#perfil .profile-download-btn{display:block;margin:14px 0 2px auto;padding:9px 18px;border-radius:99px;border:1px solid rgba(202,151,255,.55);background:rgba(123,44,191,.35);color:#fff;font:600 .85rem 'Poppins',sans-serif;cursor:pointer}
-#perfil .profile-download-btn[hidden]{display:none}
+/* Ações do próprio perfil logado: editar + baixar imagem */
+#perfil .profile-own-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin:14px 0 2px}
+#perfil .profile-own-actions[hidden]{display:none}
+#perfil .profile-download-btn,#perfil .profile-edit-btn{display:inline-flex;align-items:center;padding:9px 18px;border-radius:99px;border:1px solid rgba(202,151,255,.55);background:rgba(123,44,191,.35);color:#fff;font:600 .85rem 'Poppins',sans-serif;cursor:pointer;text-decoration:none}
 #perfil .profile-download-btn:disabled{opacity:.6;cursor:wait}
 /* Durante a captura: só capa + identidade + recordes */
 #perfil #profile-result.profile-capturing > .profile-panel:not(.profile-identity-panel),#perfil #profile-result.profile-capturing > .profile-columns{display:none!important}
-#perfil #profile-result.profile-capturing .profile-download-btn{display:none!important}
+#perfil #profile-result.profile-capturing .profile-own-actions{display:none!important}
 #perfil #profile-result.profile-capturing.profile-has-cover::before{left:0;width:100%;transform:none}
 
 #perfil #profile-result.profile-capturing .profile-identity-panel{backdrop-filter:none;-webkit-backdrop-filter:none}
