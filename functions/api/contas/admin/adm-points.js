@@ -1,6 +1,6 @@
 import { json, adminOK, sameOrigin, clean } from '../../contas/_utils.js';
 import {
-  ADM_PARTICIPANTS, ensureAdmPointsTable, seedPreviewDemoIfEmpty,
+  ensureAdmPointsTable, seedPreviewDemoIfEmpty, activeParticipants,
   periodKeyFor, periodLabel, isValidPeriodKey, rankingForPeriod,
   enrichRanking, participantsWithProfiles, displayNameFor,
 } from '../../../_adm/points.mjs';
@@ -27,8 +27,9 @@ export async function onRequestGet({ request, env }) {
     const current = periodKeyFor();
     const period = url.searchParams.get('period') || current;
     if (!isValidPeriodKey(period)) return json(400, { error: 'Período inválido.' });
-    const ranking = await enrichRanking(await rankingForPeriod(db, period));
-    const participants = await participantsWithProfiles();
+    const roster = await activeParticipants(db);
+    const ranking = await enrichRanking(await rankingForPeriod(db, period, roster), roster);
+    const participants = await participantsWithProfiles(roster);
     const { results: entries } = await db.prepare(
       'SELECT id, member_name, points, reason, period_key, created_at FROM adm_points_entries WHERE period_key = ? ORDER BY id DESC LIMIT 100'
     ).bind(period).all();
@@ -63,7 +64,7 @@ export async function onRequestPost({ request, env }) {
   const points = Number(b?.points);
   const reason = clean(b?.reason).slice(0, 120);
   const period = clean(b?.period) || periodKeyFor();
-  if (!ADM_PARTICIPANTS.includes(member)) return json(400, { error: 'Selecione um participante válido.' });
+  if (!member) return json(400, { error: 'Selecione um participante válido.' });
   if (!Number.isInteger(points) || points < 1 || points > 100000) {
     return json(400, { error: 'Informe uma quantidade de pontos válida (inteiro maior que zero).' });
   }
@@ -71,6 +72,10 @@ export async function onRequestPost({ request, env }) {
   try {
     const db = env.BBR_ACCOUNTS_DB;
     await ensureAdmPointsTable(db);
+    const roster = await activeParticipants(db);
+    if (!roster.some(p => p.name === member)) {
+      return json(400, { error: 'Selecione um participante válido.' });
+    }
     const r = await db.prepare(
       'INSERT INTO adm_points_entries (member_name, points, reason, period_key) VALUES (?, ?, ?, ?)'
     ).bind(member, points, reason, period).run();

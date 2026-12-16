@@ -1,4 +1,4 @@
-// Abas do painel de administração ("Contas e convites" | "⭐ Pontos
+// Abas do painel de administração ("Contas e convites" | "Pontos
 // Adm") + seção Pontos Adm. Usa a mesma chave administrativa
 // (sessionStorage do admin.js) e o endpoint
 // /api/contas/admin/adm-points. A última aba aberta fica lembrada.
@@ -9,6 +9,7 @@
   if (!section) return;
   const notice = $('#admin-notice');
   const form = $('#adm-points-form');
+  const memberForm = $('#adm-member-form');
   const memberSel = $('#adm-points-member');
   const periodSel = $('#adm-points-period');
   const rankingList = $('#adm-points-ranking');
@@ -59,15 +60,19 @@
   function render(data) {
     currentPeriod = data.currentPeriod;
     if (periodTitle) periodTitle.textContent = data.periodLabel;
-    // Participantes no formulário (uma vez): valor é a chave interna,
-    // rótulo é o nick do jogo (sem nome real entre parênteses).
-    if (!memberSel.options.length) {
-      data.participants.forEach(p => {
-        const o = document.createElement('option');
-        o.value = p.name;
-        o.textContent = p.displayName + (p.clubName ? ' — ' + p.clubName : '');
-        memberSel.append(o);
-      });
+    // Participantes no formulário: valor é a chave interna, rótulo é
+    // o nick do jogo (sem nome real entre parênteses). Reconstruído a
+    // cada carga para refletir membro adicionado/removido.
+    const selectedMember = memberSel.value;
+    memberSel.replaceChildren();
+    data.participants.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.name;
+      o.textContent = p.displayName + (p.clubName ? ' — ' + p.clubName : '');
+      memberSel.append(o);
+    });
+    if ([...memberSel.options].some(o => o.value === selectedMember)) {
+      memberSel.value = selectedMember;
     }
     // Períodos (atual + anteriores com dados)
     const selected = periodSel.value || data.period;
@@ -108,7 +113,12 @@
       const pts = document.createElement('span');
       pts.className = 'adm-points-total';
       pts.textContent = Number(r.points).toLocaleString('pt-BR') + ' pts';
-      el.append(place, avatar, identity, pts);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary small adm-points-remove';
+      remove.textContent = 'Remover';
+      remove.addEventListener('click', () => askRemoveMember(r));
+      el.append(place, avatar, identity, pts, remove);
       rankingList.append(el);
     });
 
@@ -152,6 +162,58 @@
     render(data);
     loaded = true;
   }
+
+  // Adicionar/remover membro do ranking (histórico de pontos fica).
+  const removeModal = $('#adm-member-remove-modal');
+  const removeText = $('#adm-member-remove-text');
+  const removeYes = $('#adm-member-remove-yes');
+  let pendingRemove = null;
+  function askRemoveMember(r) {
+    pendingRemove = r;
+    if (removeText) {
+      removeText.textContent = (r.displayName || r.name) +
+        ' sai do ranking e do seletor de lançamento. Os pontos já lançados ficam no histórico e ele pode ser readicionado depois.';
+    }
+    if (removeModal) removeModal.hidden = false;
+  }
+  function closeRemoveModal() {
+    pendingRemove = null;
+    if (removeModal) removeModal.hidden = true;
+  }
+  document.querySelectorAll('[data-close-adm-member-remove]').forEach(el =>
+    el.addEventListener('click', closeRemoveModal));
+  if (removeYes) removeYes.addEventListener('click', async () => {
+    if (!pendingRemove) return;
+    const member = pendingRemove;
+    removeYes.disabled = true;
+    try {
+      await api('DELETE', null, '/api/contas/admin/adm-participants?name=' + encodeURIComponent(member.name));
+      closeRemoveModal();
+      msg((member.displayName || member.name) + ' removido do ranking. Histórico de pontos preservado.', 'success');
+      await load(periodSel.value);
+    } catch (err) {
+      msg(err.message, 'error');
+    } finally {
+      removeYes.disabled = false;
+    }
+  });
+  if (memberForm) memberForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(memberForm);
+    const btn = memberForm.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      const d = await api('POST', { name: f.get('name'), tag: f.get('tag') || '' },
+        '/api/contas/admin/adm-participants');
+      msg(d.reactivated ? 'Membro readicionado ao ranking.' : 'Membro adicionado ao ranking.', 'success');
+      memberForm.reset();
+      await load(periodSel.value);
+    } catch (err) {
+      msg(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   form.addEventListener('submit', async e => {
     e.preventDefault();

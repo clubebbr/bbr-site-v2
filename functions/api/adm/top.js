@@ -1,6 +1,6 @@
 import { json } from '../contas/_utils.js';
 import {
-  ensureAdmPointsTable, seedPreviewDemoIfEmpty,
+  ensureAdmPointsTable, seedPreviewDemoIfEmpty, activeParticipants,
   periodKeyFor, periodLabel, rankingForPeriod, enrichRanking,
 } from '../../_adm/points.mjs';
 
@@ -16,8 +16,9 @@ export async function onRequestGet({ request, env }) {
     const demoRow = await db.prepare(
       "SELECT COUNT(*) AS total FROM adm_points_entries WHERE period_key = ? AND reason = 'Exemplo da prévia'"
     ).bind(period).first();
-    const ranking = await rankingForPeriod(db, period);
-    const top = await enrichRanking(ranking.filter(r => r.points > 0).slice(0, 3));
+    const roster = await activeParticipants(db);
+    const ranking = await rankingForPeriod(db, period, roster);
+    const top = await enrichRanking(ranking.filter(r => r.points > 0).slice(0, 3), roster);
     return json(200, {
       period,
       periodLabel: periodLabel(period),

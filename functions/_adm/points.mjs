@@ -1,7 +1,9 @@
 // TOP 3 Adm — pontos internos lançados manualmente pelo Fábio.
-// Participantes: mesma lista da categoria Adm Mais Legal do Awards
-// (functions/_awards/voting.mjs), sem "BBR | Cuscuz 🌽 (Mistha)",
-// que não está mais ativa (confirmado pelo Fábio em 15/12/2026).
+// Participantes iniciais: mesma lista da categoria Adm Mais Legal do
+// Awards (functions/_awards/voting.mjs), sem "BBR | Cuscuz 🌽
+// (Mistha)" e sem "BBR | Vilani" (Fábio, 15/12/2026). Esta lista só
+// semeia a tabela adm_participants na primeira execução; depois o
+// roster vive no D1 e o Fábio adiciona/remove pelo painel.
 export const ADM_PARTICIPANTS = [
   'BBR | AMBULÂNCIA (Welliton)',
   'BBR | Berg (Bernardo)',
@@ -25,18 +27,17 @@ export const ADM_PARTICIPANTS = [
   'BBR | SHADØW (Luan)',
   'BBR | Sírius☀️',
   'BBR | Thiago 🔥',
-  'BBR | Vilani',
   'NoSkill (João)',
   'sr. banana',
 ];
 
-// Tags dos participantes, casadas em 15/12/2026 com os membros atuais
-// dos 7 clubes via Worker bbr-api (nick idêntico ou só diferença de
-// espaço no "BBR |"). Faltam 3, que não estão nos clubes com esses
-// nicks — o Fábio vai passar as tags: "BBR | AMBULÂNCIA (Welliton)",
-// "BBR | júlia🔆" e "BBR | Vilani". Sem tag, a exibição usa o nome da
-// lista sem o nome real entre parênteses, sem foto/clube.
+// Tags dos participantes iniciais: 22 casadas em 15/12/2026 com os
+// membros atuais dos 7 clubes via Worker bbr-api; AMBULÂNCIA e júlia
+// foram passadas pelo Fábio (estão fora dos clubes BBR no momento —
+// nick/foto vêm do endpoint de jogador do Worker, sem clube).
 export const ADM_TAGS = {
+  'BBR | AMBULÂNCIA (Welliton)': 'GRVLCVR8U',
+  'BBR | júlia🔆': '88G2CGCYL',
   'BBR | Berg (Bernardo)': '9280UUL8Q',
   'BBR | Daniel🇧🇷': 'LQ8880090',
   'BBR | Del Grayy🍒': '8LU0929P',
@@ -74,10 +75,14 @@ const BBR_CLUB_TAGS = ['882UJP9GR', 'CQYU8RQP', '882GLYJ8C', '2GLJJJQU9', '2GP2R
 // buscado nos 7 clubes pelo Worker que o site já usa. Cache curto em
 // memória do isolate (5 min), zero KV. Se o Worker falhar, devolve o
 // básico (tag conhecida + nome da lista sem parênteses) sem quebrar.
-let profilesCache = { at: 0, promise: null };
-export function admProfiles() {
+let profilesCache = { at: 0, key: '', promise: null };
+export function admProfiles(participants) {
+  const roster = participants && participants.length
+    ? participants
+    : ADM_PARTICIPANTS.map(name => ({ name, tag: ADM_TAGS[name] || null }));
+  const cacheKey = roster.map(p => p.name + '#' + (p.tag || '')).join('|');
   const now = Date.now();
-  if (profilesCache.promise && now - profilesCache.at < 5 * 60 * 1000) {
+  if (profilesCache.promise && profilesCache.key === cacheKey && now - profilesCache.at < 5 * 60 * 1000) {
     return profilesCache.promise;
   }
   const promise = (async () => {
@@ -100,15 +105,34 @@ export function admProfiles() {
         }
       }
     } catch {
-      // Sem dados ao vivo: cai para o básico abaixo.
+      // Sem dados ao vivo dos clubes: tenta o jogador direto abaixo.
     }
+    // Quem tem tag mas não está num clube BBR (ex.: AMBULÂNCIA e
+    // júlia): nick/foto pelo endpoint de jogador, clube se tiver.
+    const missing = roster.filter(p => p.tag && !byTag.has(p.tag));
+    await Promise.all(missing.map(async p => {
+      try {
+        const r = await fetch(`${BBR_API_BASE}/players/${encodeURIComponent(p.tag)}`, {
+          headers: { Origin: 'https://clubebbr.com' },
+        });
+        if (!r.ok) return;
+        const player = await r.json();
+        if (player && player.name) {
+          byTag.set(p.tag, {
+            displayName: player.name,
+            iconId: player.icon?.id || null,
+            clubName: player.club?.name || null,
+          });
+        }
+      } catch { /* fica o básico */ }
+    }));
     const profiles = new Map();
-    for (const name of ADM_PARTICIPANTS) {
-      const tag = ADM_TAGS[name] || null;
+    for (const p of roster) {
+      const tag = p.tag || null;
       const live = tag ? byTag.get(tag) : null;
-      profiles.set(name, {
-        name,
-        displayName: live?.displayName || displayNameFor(name),
+      profiles.set(p.name, {
+        name: p.name,
+        displayName: live?.displayName || displayNameFor(p.name),
         tag,
         iconId: live?.iconId || null,
         clubName: live?.clubName || null,
@@ -116,19 +140,19 @@ export function admProfiles() {
     }
     return profiles;
   })();
-  profilesCache = { at: now, promise };
+  profilesCache = { at: now, key: cacheKey, promise };
   return promise;
 }
 
 // Acrescenta displayName/tag/iconId/clubName às linhas do ranking.
-export async function enrichRanking(rows) {
-  const profiles = await admProfiles();
-  return rows.map(row => ({ ...row, ...(profiles.get(row.name) || { displayName: displayNameFor(row.name), tag: null, iconId: null, clubName: null }) }));
+export async function enrichRanking(rows, participants) {
+  const profiles = await admProfiles(participants);
+  return rows.map(row => ({ ...row, ...(profiles.get(row.name) || { displayName: displayNameFor(row.name), tag: row.tag || null, iconId: null, clubName: null }) }));
 }
 
-export async function participantsWithProfiles() {
-  const profiles = await admProfiles();
-  return ADM_PARTICIPANTS.map(name => profiles.get(name));
+export async function participantsWithProfiles(participants) {
+  const profiles = await admProfiles(participants);
+  return (participants || []).map(p => profiles.get(p.name));
 }
 
 const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -172,6 +196,74 @@ export function sortRanking(rows) {
     (b.points - a.points) || a.name.localeCompare(b.name, 'pt-BR'));
 }
 
+
+// Roster persistido: quem participa do ranking. Semeado uma única
+// vez com os 24 iniciais (INSERT OR IGNORE pelo nome único — remover
+// alguém não faz a semeadura trazê-lo de volta, porque a linha fica
+// com active = 0). Remover não apaga adm_points_entries: o histórico
+// de lançamentos fica, só sai do ranking/seletor. Readicionar o
+// mesmo nome reativa a linha (e atualiza a tag, se informada).
+export async function ensureAdmParticipantsTable(db) {
+  await db.prepare(`CREATE TABLE IF NOT EXISTS adm_participants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_name TEXT NOT NULL UNIQUE,
+    player_tag TEXT,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+    removed_at TEXT
+  )`).run();
+  await db.batch(ADM_PARTICIPANTS.map(name =>
+    db.prepare('INSERT OR IGNORE INTO adm_participants (member_name, player_tag) VALUES (?, ?)')
+      .bind(name, ADM_TAGS[name] || null)));
+}
+
+export async function activeParticipants(db) {
+  await ensureAdmParticipantsTable(db);
+  const { results } = await db.prepare(
+    'SELECT member_name AS name, player_tag AS tag FROM adm_participants WHERE active = 1 ORDER BY id'
+  ).all();
+  return (results || []).map(r => ({ name: r.name, tag: r.tag || null }));
+}
+
+// Normaliza/valida tag do Brawl Stars: # opcional, O vira 0,
+// maiúsculas, só o alfabeto oficial das tags.
+export function normalizeTag(value) {
+  const tag = String(value || '').trim().replace(/^#/, '').toUpperCase().replace(/O/g, '0');
+  if (!tag) return '';
+  return /^[0289PYLQGRJCUV]{3,15}$/.test(tag) ? tag : null;
+}
+
+export async function addParticipant(db, name, tag) {
+  await ensureAdmParticipantsTable(db);
+  const existing = await db.prepare(
+    'SELECT id, active FROM adm_participants WHERE member_name = ?'
+  ).bind(name).first();
+  if (tag) {
+    const tagOwner = await db.prepare(
+      'SELECT member_name FROM adm_participants WHERE player_tag = ? AND member_name <> ? AND active = 1'
+    ).bind(tag, name).first();
+    if (tagOwner) return { error: 'Essa tag já está cadastrada para outro membro.' };
+  }
+  if (existing?.active) return { error: 'Esse membro já está no ranking.' };
+  if (existing) {
+    await db.prepare(
+      'UPDATE adm_participants SET active = 1, removed_at = NULL, player_tag = COALESCE(?, player_tag) WHERE id = ?'
+    ).bind(tag || null, existing.id).run();
+    return { ok: true, reactivated: true };
+  }
+  await db.prepare('INSERT INTO adm_participants (member_name, player_tag) VALUES (?, ?)')
+    .bind(name, tag || null).run();
+  return { ok: true, reactivated: false };
+}
+
+export async function removeParticipant(db, name) {
+  await ensureAdmParticipantsTable(db);
+  const r = await db.prepare(
+    "UPDATE adm_participants SET active = 0, removed_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE member_name = ? AND active = 1"
+  ).bind(name).run();
+  return (r.meta?.changes || 0) > 0;
+}
+
 export async function ensureAdmPointsTable(db) {
   await db.prepare(`CREATE TABLE IF NOT EXISTS adm_points_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -207,10 +299,11 @@ export async function seedPreviewDemoIfEmpty(request, db) {
   return true;
 }
 
-export async function rankingForPeriod(db, periodKey) {
+export async function rankingForPeriod(db, periodKey, participants) {
+  const roster = participants || await activeParticipants(db);
   const { results } = await db.prepare(
     'SELECT member_name AS name, SUM(points) AS points FROM adm_points_entries WHERE period_key = ? GROUP BY member_name'
   ).bind(periodKey).all();
   const totals = new Map((results || []).map(r => [r.name, Number(r.points) || 0]));
-  return sortRanking(ADM_PARTICIPANTS.map(name => ({ name, points: totals.get(name) || 0 })));
+  return sortRanking(roster.map(p => ({ name: p.name, tag: p.tag || null, points: totals.get(p.name) || 0 })));
 }
