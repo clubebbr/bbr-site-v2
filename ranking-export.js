@@ -48,7 +48,12 @@
         label(ctx,['1º LUGAR','2º LUGAR','3º LUGAR'][rank],x+cardW/2,cardY+46,cardW-22,29,color,800,'center');
         if(icons[rank]){try{ctx.drawImage(icons[rank],x+cardW/2-42,cardY+70,84,84);}catch(_){}}
         label(ctx,p.name,x+cardW/2,cardY+190,cardW-22,27,'#ffffff',800,'center');
-        if(String(p.tag||'').replace('#','').toUpperCase()==='RC0R9LG8')label(ctx,'★ CAMPEÃO RANQUEADO',x+cardW/2,cardY+222,cardW-20,17,'#ff656d',800,'center');
+        if(window.BBR_isRankedChampion&&window.BBR_isRankedChampion(p.tag)){
+          const grad=ctx.createLinearGradient(x+32,0,x+cardW-32,0);
+          grad.addColorStop(0,'#7c3aed');grad.addColorStop(.55,'#c026d3');grad.addColorStop(1,'#db2777');
+          rounded(ctx,x+32,cardY+202,cardW-64,28,999,grad,'#ffd56e');
+          label(ctx,'★ CAMPEÃO RANQUEADO',x+cardW/2,cardY+221,cardW-76,17,'#ffffff',800,'center');
+        }
         label(ctx,format(p.rankedElo)+' PONTOS',x+cardW/2,cardY+cardH-38,cardW-20,28,color,800,'center');
       }
       const listTop=cardY+cardH+48,footer=H-140,rowH=tall?65:51;

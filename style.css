@@ -689,8 +689,9 @@ body {
 .club-role-president { color: #ffd56e; background: rgba(255, 213, 110, 0.12); }
 .club-role-vice-president { color: #63e6a3; background: rgba(40, 190, 110, 0.14); }
 .club-role-senior { color: #ff85ca; background: rgba(235, 65, 155, 0.14); }
-/* Títulos sazonais: disponíveis, sem jogadores atribuídos por enquanto. */
-.club-role-ranked-champion { color: #ff656d; background: rgba(235, 55, 70, 0.15); }
+/* Títulos sazonais. Campeão Ranqueado: gradiente roxo/rosa BBR com borda
+   dourada fina — exclusivo, sem confundir com o dourado de Presidente. */
+.club-role-ranked-champion { color: #fff; border-color: #ffd56e; background: linear-gradient(135deg, #7c3aed, #c026d3, #db2777); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
 .club-role-trophy-champion { color: #ffa447; background: rgba(245, 135, 35, 0.15); }
 @media (max-width: 600px) {
     .club-role-badge { font-size: 0.53rem; padding: 1px 5px; margin-left: 4px; }
