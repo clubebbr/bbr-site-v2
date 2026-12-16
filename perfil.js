@@ -439,6 +439,8 @@
         }).catch(() => {});
       setText('profile-name', player.name || 'Jogador');
       setText('profile-tag', player.tag || '#' + tag);
+      const championEl = byId('profile-ranked-champion');
+      if (championEl) championEl.hidden = !(window.BBR_isRankedChampion && window.BBR_isRankedChampion(player.tag || tag));
       loadProfileMusic(tag);
       setImage('profile-avatar', CDN + '/profile-icons/regular/' + (player.icon?.id || 28000000) + '.png', CDN + '/profile-icons/regular/28000000.png');
       setText('profile-trophies', fmt(player.trophies));
