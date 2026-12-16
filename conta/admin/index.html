@@ -42,7 +42,9 @@
 <div id="admin-tabpanel-pontos" role="tabpanel" aria-labelledby="admin-tab-pontos" hidden>
 <div class="adm-points" id="adm-points-section">
 <h2>Pontos Adm</h2>
-<p class="help">Ranking interno dos adms — <span id="adm-points-period-title">período atual</span>. O período vira todo dia 1º às 07h e o TOP 3 aparece na home. Para lançar o acumulado desde o início do período, lance o total de uma vez por membro.</p>
+<p class="help">Ranking interno dos adms — <span id="adm-points-period-title">período atual</span>. O TOP 3 aparece na home e <strong>não zera sozinho</strong>: depois do prazo ele continua no ar até você encerrar o período aqui no painel. Para lançar o acumulado desde o início do período, lance o total de uma vez por membro.</p>
+<p class="help" id="adm-period-info">Período atual: carregando...</p>
+<button class="secondary" id="adm-period-close" type="button">Encerrar período e apagar pontos</button>
 <form id="adm-points-form" class="form-view">
 <label>Período<select id="adm-points-period" name="period"></select></label>
 <label>Membro<select id="adm-points-member" name="member" required></select></label>
@@ -74,6 +76,17 @@
     </div>
   </div>
 </div>
+<div class="confirm-modal" id="adm-period-close-modal" hidden>
+  <div class="confirm-backdrop" data-close-adm-period></div>
+  <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="adm-period-close-title">
+    <h3 id="adm-period-close-title">Encerrar o período?</h3>
+    <p id="adm-period-close-text"></p>
+    <div class="confirm-actions">
+      <button class="secondary" type="button" data-close-adm-period>Cancelar</button>
+      <button class="danger" id="adm-period-close-yes" type="button">Sim, encerrar e apagar</button>
+    </div>
+  </div>
+</div>
 <div class="confirm-modal" id="adm-member-remove-modal" hidden>
   <div class="confirm-backdrop" data-close-adm-member-remove></div>
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="adm-member-remove-title">
@@ -85,4 +98,4 @@
     </div>
   </div>
 </div>
-</main><script src="/conta/admin.js?v=invites-total-20261214"></script><script src="/conta/adm-points-admin.js?v=pontos-adm-membros-20261215"></script></body></html>
+</main><script src="/conta/admin.js?v=invites-total-20261214"></script><script src="/conta/adm-points-admin.js?v=pontos-adm-manual-20261215"></script></body></html>

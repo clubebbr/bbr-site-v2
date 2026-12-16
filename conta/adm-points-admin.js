@@ -17,6 +17,8 @@
   const periodTitle = $('#adm-points-period-title');
   let loaded = false;
   let currentPeriod = '';
+  let currentPeriodInfo = null;
+  const periodInfo = $('#adm-period-info');
 
   // Abas: troca sem recarregar; lembra a última aberta neste aparelho.
   const tabButtons = [...document.querySelectorAll('[data-admin-tab]')];
@@ -59,7 +61,14 @@
 
   function render(data) {
     currentPeriod = data.currentPeriod;
+    currentPeriodInfo = data.currentPeriodInfo || null;
     if (periodTitle) periodTitle.textContent = data.periodLabel;
+    if (periodInfo && currentPeriodInfo) {
+      periodInfo.textContent = 'Período atual: ' + currentPeriodInfo.label +
+        (currentPeriodInfo.endsLabel
+          ? ' — vai até ' + currentPeriodInfo.endsLabel + '. Depois disso o TOP 3 continua na home até você encerrar aqui.'
+          : ' — sem prazo automático; encerra quando você quiser, aqui no painel.');
+    }
     // Participantes no formulário: valor é a chave interna, rótulo é
     // o nick do jogo (sem nome real entre parênteses). Reconstruído a
     // cada carga para refletir membro adicionado/removido.
@@ -212,6 +221,41 @@
       msg(err.message, 'error');
     } finally {
       btn.disabled = false;
+    }
+  });
+
+  // Encerrar período: apaga os pontos de todos do ranking atual
+  // (lançamentos ficam arquivados para consulta) e começa outro do
+  // zero. Só acontece por este botão — nunca sozinho.
+  const closeModal = $('#adm-period-close-modal');
+  const closeText = $('#adm-period-close-text');
+  const closeYes = $('#adm-period-close-yes');
+  const closeBtn = $('#adm-period-close');
+  function closePeriodModal() { if (closeModal) closeModal.hidden = true; }
+  document.querySelectorAll('[data-close-adm-period]').forEach(el =>
+    el.addEventListener('click', closePeriodModal));
+  if (closeBtn) closeBtn.addEventListener('click', () => {
+    if (closeText) {
+      closeText.textContent = 'Isso apaga os pontos de todos os membros do período atual' +
+        (currentPeriodInfo ? ' (' + currentPeriodInfo.label + ')' : '') +
+        ' e o TOP 3 da home volta a ficar vazio, para começar outro período do zero. ' +
+        'Os lançamentos antigos ficam guardados para consulta no seletor de período, e os participantes continuam os mesmos.';
+    }
+    if (closeModal) closeModal.hidden = false;
+  });
+  if (closeYes) closeYes.addEventListener('click', async () => {
+    closeYes.disabled = true;
+    try {
+      const d = await api('POST', { action: 'close-period' });
+      closePeriodModal();
+      msg('Período encerrado. Ranking zerado — novo período: ' +
+        (d.currentPeriodInfo?.label || '') + '.', 'success');
+      periodSel.value = '';
+      await load(d.currentPeriodInfo?.key);
+    } catch (err) {
+      msg(err.message, 'error');
+    } finally {
+      closeYes.disabled = false;
     }
   });
 

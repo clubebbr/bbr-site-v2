@@ -1,7 +1,7 @@
 import { json } from '../contas/_utils.js';
 import {
   ensureAdmPointsTable, seedPreviewDemoIfEmpty, activeParticipants,
-  periodKeyFor, periodLabel, rankingForPeriod, enrichRanking,
+  currentAdmPeriod, rankingForPeriod, enrichRanking,
 } from '../../_adm/points.mjs';
 
 // TOP 3 Adm do período atual, para o bloco da home. Leitura pública:
@@ -12,7 +12,10 @@ export async function onRequestGet({ request, env }) {
     const db = env.BBR_ACCOUNTS_DB;
     await ensureAdmPointsTable(db);
     await seedPreviewDemoIfEmpty(request, db);
-    const period = periodKeyFor();
+    // Período manual: depois do prazo (01/01/2027 23:59) o TOP 3
+    // continua aqui até o Fábio encerrar o período no painel.
+    const current = await currentAdmPeriod(db);
+    const period = current.key;
     const demoRow = await db.prepare(
       "SELECT COUNT(*) AS total FROM adm_points_entries WHERE period_key = ? AND reason = 'Exemplo da prévia'"
     ).bind(period).first();
@@ -21,7 +24,9 @@ export async function onRequestGet({ request, env }) {
     const top = await enrichRanking(ranking.filter(r => r.points > 0).slice(0, 3), roster);
     return json(200, {
       period,
-      periodLabel: periodLabel(period),
+      periodLabel: current.label,
+      periodEndsAt: current.endsAt,
+      periodEndsLabel: current.endsLabel,
       demo: (demoRow?.total || 0) > 0,
       top,
     });
