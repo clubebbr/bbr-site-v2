@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <base href="/">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Clube BBR | Brawl Stars</title>
     <link rel="icon" type="image/png" href="imagens/favicon.png">
     <link rel="stylesheet" href="style.css?v=campeao-roxo-20261216">
     <link rel="stylesheet" href="perfil.css?v=editar-perfil-20261216">
+    <link rel="stylesheet" href="/site-nav.css?v=nav-inferior3-20261217">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
@@ -21,6 +22,7 @@
 
     <header class="header">
         <a class="nav-home-shortcut" href="/" aria-label="Ir para a página inicial">
+            <img class="nav-brand-logo" src="/imagens/logobbrbranco.png" alt="BBR">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 2.7 10.4a1 1 0 0 0 1.3 1.5l.8-.7V20a1.2 1.2 0 0 0 1.2 1.2h4.3v-6.1h3.4v6.1H18a1.2 1.2 0 0 0 1.2-1.2v-8.8l.8.7a1 1 0 1 0 1.3-1.5L12 2.8Z" fill="currentColor"/><path d="M10.3 21.2v-6.1h3.4v6.1" fill="none" stroke="#24113d" stroke-width="1.15" stroke-linejoin="round"/></svg>
         </a>
         <button class="profile-mobile-menu-toggle" id="profile-mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="site-nav-tabs" aria-expanded="false">
@@ -30,19 +32,19 @@
             <button class="profile-mobile-menu-close" id="profile-mobile-menu-close" type="button" aria-label="Fechar menu">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
-            <a class="tab-btn profile-mobile-menu-home" href="/" data-tab="home">
+            <a class="tab-btn profile-mobile-menu-home nav-primary-duplicate" href="/" data-tab="home">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
                 <span>Início</span>
             </a>
-            <a class="tab-btn" href="/clubes" data-tab="clubes">
+            <a class="tab-btn nav-primary-duplicate" href="/clubes" data-tab="clubes">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M12 9v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                 <span>Clubes</span>
             </a>
-            <a class="tab-btn" href="/membros" data-tab="ranking">
+            <a class="tab-btn nav-primary-duplicate" href="/membros" data-tab="ranking">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                 <span>Membros</span>
             </a>
-            <a class="tab-btn" href="/ranqueado" data-tab="ranqueada">
+            <a class="tab-btn nav-primary-duplicate" href="/ranqueado" data-tab="ranqueada">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>Ranqueado</span>
             </a>
@@ -53,6 +55,10 @@
             <a class="tab-btn nav-awards-link" href="/awards">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span>BBR Awards</span>
+            </a>
+            <a class="tab-btn nav-secondary-only" href="/regras">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Regras</span>
             </a>
         </nav>
     </header>
@@ -318,6 +324,7 @@
     <script src="script.js?v=temporada-auto-20261216"></script>
     <script src="perfil.js?v=editar-perfil-20261216"></script>
     <script src="adm-top.js?v=top3-adm-manual-20261215"></script>
+    <script src="/site-nav.js?v=nav-inferior3-20261217" defer></script>
     <!-- Modal de Membros do Clube -->
 <div id="club-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
     <div style="background: rgba(34,0,62,.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(174,99,255,.35); padding: 24px; border-radius: 14px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; color: white; position: relative; box-shadow: 0 18px 50px rgba(0,0,0,.45);">
