@@ -7,7 +7,8 @@
     ranqueado: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     conta: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    entrar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   /* Menu lateral: no mobile os destinos da barra inferior somem daqui (sem duplicar),
      exceto Minha conta, que fica no menu a pedido do Fábio; entra o secundário Regras.
@@ -19,7 +20,8 @@
     ['/ranqueado', 'Ranqueado', 'ranqueado', 'bbr-nav-primary'],
     ['/conta/', 'Minha conta', 'conta', ''],
     ['/awards', 'BBR Awards', 'awards', ''],
-    ['/regras', 'Regras', 'regras', 'bbr-nav-secondary']
+    ['/regras', 'Regras', 'regras', 'bbr-nav-secondary'],
+    ['https://chat.whatsapp.com/DwEVHuudXZcKQdIjm5Skmc?s=cl&p=a&ilr=1', 'Entrar na BBR', 'entrar', '']
   ];
   var bottomItems = [
     ['home', '/', 'Início', 'home', 'home'],
@@ -132,6 +134,7 @@
       var itemPath = item[0].replace(/\/$/, '') || '/';
       var active = path === itemPath || (itemPath !== '/' && path.indexOf(itemPath + '/') === 0);
       html += '<a class="bbr-nav-item' + (item[3] ? ' ' + item[3] : '') + (active ? ' active' : '') + '" href="' + item[0] + '"' +
+        (item[0].indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '') +
         (active ? ' aria-current="page"' : '') + '>' + svg(icons[item[2]]) +
         '<span>' + item[1] + '</span></a>';
     });
