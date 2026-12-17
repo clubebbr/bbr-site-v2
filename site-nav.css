@@ -27,3 +27,19 @@ body.bbr-nav-open .bbr-nav-backdrop{opacity:1;visibility:visible;pointer-events:
 .bbr-bottom-item:focus-visible{outline:2px solid #dfb3ff;outline-offset:-2px}
 body.bbr-has-bottom-nav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 }
+
+/* Topo enxuto no mobile: logo BBR à esquerda (leva ao início) + hambúrguer à direita.
+   Desktop sem mudança: a logo fica oculta e o botão de casa continua como era. */
+.nav-brand-logo{display:none}
+@media (min-width:769px){
+.bbr-nav-item.bbr-nav-secondary,.nav-tabs .tab-btn.nav-secondary-only{display:none!important}
+}
+@media (max-width:768px){
+.bbr-nav-item.bbr-nav-primary,.nav-tabs .tab-btn.nav-primary-duplicate{display:none!important}
+.header,.bbr-nav-header{padding:6px 14px!important;min-height:52px!important}
+body.home-mobile-route .header{height:54px!important;min-height:54px!important}
+.header>.nav-home-shortcut,.bbr-nav-home{flex:0 0 auto!important;width:auto!important;height:40px!important;min-width:0!important;min-height:40px!important;margin:0 auto 0 0!important;padding:2px 4px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.header>.nav-home-shortcut svg,.bbr-nav-home svg{display:none!important}
+.nav-brand-logo{display:block;height:36px;width:36px;object-fit:contain}
+.header>.profile-mobile-menu-toggle,.bbr-nav-toggle{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+}

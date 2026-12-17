@@ -5,32 +5,38 @@
     clubes: '<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M12 9v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     membros: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     ranqueado: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    buscar: '<circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     conta: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
-    awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    punicoes: '<path d="m13 4 7 7M10.5 6.5l7 7M8 9l7 7-2.5 2.5a2.1 2.1 0 0 1-3 0L5 14a2.1 2.1 0 0 1 0-3zM3 21h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
   };
+  /* Menu lateral: no mobile os destinos da barra inferior somem daqui (sem duplicar)
+     e entram os secundários Regras/Punições; no desktop o menu segue completo. */
   var items = [
-    ['/', 'Início', 'home'],
-    ['/clubes', 'Clubes', 'clubes'],
-    ['/membros', 'Membros', 'membros'],
-    ['/ranqueado', 'Ranqueado', 'ranqueado'],
-    ['/conta/', 'Minha conta', 'conta'],
-    ['/awards', 'BBR Awards', 'awards']
+    ['/', 'Início', 'home', 'bbr-nav-primary'],
+    ['/clubes', 'Clubes', 'clubes', 'bbr-nav-primary'],
+    ['/membros', 'Membros', 'membros', 'bbr-nav-primary'],
+    ['/ranqueado', 'Ranqueado', 'ranqueado', 'bbr-nav-primary'],
+    ['/conta/', 'Minha conta', 'conta', 'bbr-nav-primary'],
+    ['/awards', 'BBR Awards', 'awards', ''],
+    ['/regras', 'Regras', 'regras', 'bbr-nav-secondary'],
+    ['/punicoes', 'Punições', 'punicoes', 'bbr-nav-secondary']
   ];
   var bottomItems = [
     ['home', '/', 'Início', 'home', 'home'],
     ['clubes', '/clubes', 'Clubes', 'clubes', 'clubes'],
+    ['membros', '/membros', 'Membros', 'membros', 'ranking'],
     ['ranqueado', '/ranqueado', 'Ranqueado', 'ranqueado', 'ranqueada'],
-    ['buscar', '/#buscar', 'Buscar', 'buscar', null],
     ['conta', '/conta/', 'Conta', 'conta', null]
   ];
   function activeBottomKey() {
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     if (path === '/') return 'home';
     if (path === '/clubes' || path.indexOf('/clube/') === 0) return 'clubes';
+    if (path === '/membros') return 'membros';
     if (path === '/ranqueado') return 'ranqueado';
     if (path === '/conta') return 'conta';
-    return null; // /player/TAG, /membros, /awards etc.: nenhum destaque
+    return null; // /player/TAG, /awards etc.: nenhum destaque
   }
   function buildBottomNav() {
     if (document.querySelector('.bbr-bottom-nav')) return;
@@ -57,21 +63,6 @@
     nav.addEventListener('click', function (event) {
       var link = event.target.closest('.bbr-bottom-item');
       if (!link) return;
-      var key = link.getAttribute('data-bottom-key');
-      if (key === 'buscar') {
-        var input = document.getElementById('home-member-search-input');
-        if (input) {
-          event.preventDefault();
-          var homeTab = document.querySelector('.nav-tabs .tab-btn[data-tab="home"]');
-          if (homeTab && window.location.pathname !== '/') homeTab.click();
-          setTimeout(function () {
-            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            input.focus({ preventScroll: true });
-          }, 60);
-          sync();
-        }
-        return;
-      }
       var tab = link.getAttribute('data-bottom-tab');
       var tabBtn = tab && document.querySelector('.nav-tabs .tab-btn[data-tab="' + tab + '"]');
       if (tabBtn) {
@@ -82,15 +73,6 @@
     });
     window.addEventListener('popstate', function () { setTimeout(sync, 0); });
     sync();
-    if (window.location.hash === '#buscar') {
-      var searchInput = document.getElementById('home-member-search-input');
-      if (searchInput) {
-        setTimeout(function () {
-          searchInput.scrollIntoView({ block: 'center' });
-          searchInput.focus({ preventScroll: true });
-        }, 120);
-      }
-    }
   }
   function svg(inner) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
@@ -105,6 +87,7 @@
     header.className = 'bbr-nav-header';
     header.innerHTML =
       '<a class="bbr-nav-home" href="/" aria-label="Ir para a página inicial">' +
+      '<img class="nav-brand-logo" src="/imagens/logobbrbranco.png" alt="BBR">' +
       svg('<path d="M12 2.8 2.7 10.4a1 1 0 0 0 1.3 1.5l.8-.7V20a1.2 1.2 0 0 0 1.2 1.2h4.3v-6.1h3.4v6.1H18a1.2 1.2 0 0 0 1.2-1.2v-8.8l.8.7a1 1 0 1 0 1.3-1.5L12 2.8Z" fill="currentColor"/>') +
       '</a>' +
       '<button class="bbr-nav-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="bbr-site-nav" aria-expanded="false">' +
@@ -120,7 +103,7 @@
     items.forEach(function (item) {
       var itemPath = item[0].replace(/\/$/, '') || '/';
       var active = path === itemPath || (itemPath !== '/' && path.indexOf(itemPath + '/') === 0);
-      html += '<a class="bbr-nav-item' + (active ? ' active' : '') + '" href="' + item[0] + '"' +
+      html += '<a class="bbr-nav-item' + (item[3] ? ' ' + item[3] : '') + (active ? ' active' : '') + '" href="' + item[0] + '"' +
         (active ? ' aria-current="page"' : '') + '>' + svg(icons[item[2]]) +
         '<span>' + item[1] + '</span></a>';
     });
