@@ -7,36 +7,40 @@
     ranqueado: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     conta: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    punicoes: '<path d="m13 4 7 7M10.5 6.5l7 7M8 9l7 7-2.5 2.5a2.1 2.1 0 0 1-3 0L5 14a2.1 2.1 0 0 1 0-3zM3 21h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
   };
-  /* Menu lateral: no mobile os destinos da barra inferior somem daqui (sem duplicar)
-     e entram os secundários Regras/Punições; no desktop o menu segue completo. */
+  /* Menu lateral: no mobile os destinos da barra inferior somem daqui (sem duplicar),
+     exceto Minha conta, que fica no menu a pedido do Fábio; entra o secundário Regras.
+     Punições não entra no menu (só adms, por link direto). No desktop o menu segue completo. */
   var items = [
     ['/', 'Início', 'home', 'bbr-nav-primary'],
     ['/clubes', 'Clubes', 'clubes', 'bbr-nav-primary'],
     ['/membros', 'Membros', 'membros', 'bbr-nav-primary'],
     ['/ranqueado', 'Ranqueado', 'ranqueado', 'bbr-nav-primary'],
-    ['/conta/', 'Minha conta', 'conta', 'bbr-nav-primary'],
+    ['/conta/', 'Minha conta', 'conta', ''],
     ['/awards', 'BBR Awards', 'awards', ''],
-    ['/regras', 'Regras', 'regras', 'bbr-nav-secondary'],
-    ['/punicoes', 'Punições', 'punicoes', 'bbr-nav-secondary']
+    ['/regras', 'Regras', 'regras', 'bbr-nav-secondary']
   ];
   var bottomItems = [
     ['home', '/', 'Início', 'home', 'home'],
     ['clubes', '/clubes', 'Clubes', 'clubes', 'clubes'],
     ['membros', '/membros', 'Membros', 'membros', 'ranking'],
     ['ranqueado', '/ranqueado', 'Ranqueado', 'ranqueado', 'ranqueada'],
-    ['conta', '/conta/', 'Conta', 'conta', null]
+    // Perfil: logado vai ao próprio perfil (/player/TAG, resolvido pela sessão abaixo);
+    // deslogado cai em /conta/ (login/criar conta). O href inicial é o destino deslogado.
+    ['perfil', '/conta/', 'Perfil', 'conta', null]
   ];
+  var ownTag = null; // tag da sessão, quando logado
   function activeBottomKey() {
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     if (path === '/') return 'home';
     if (path === '/clubes' || path.indexOf('/clube/') === 0) return 'clubes';
     if (path === '/membros') return 'membros';
     if (path === '/ranqueado') return 'ranqueado';
-    if (path === '/conta') return 'conta';
-    return null; // /player/TAG, /awards etc.: nenhum destaque
+    if (path === '/conta') return 'perfil';
+    // Perfil de outra pessoa não destaca; o próprio destaca quando a sessão confirma a tag.
+    if (ownTag && path.toUpperCase() === '/PLAYER/' + ownTag) return 'perfil';
+    return null;
   }
   function buildBottomNav() {
     if (document.querySelector('.bbr-bottom-nav')) return;
@@ -60,9 +64,33 @@
         else link.removeAttribute('aria-current');
       });
     }
+    // Resolve o destino do item Perfil pela sessão (só mobile, onde a barra aparece).
+    var perfilLink = nav.querySelector('[data-bottom-key="perfil"]');
+    var sessionPromise = null;
+    if (perfilLink && window.matchMedia('(max-width: 768px)').matches) {
+      sessionPromise = fetch('/api/contas/session', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          var tag = data && data.user ? String(data.user.player_tag || '').replace(/^#/, '').toUpperCase() : '';
+          if (tag) {
+            ownTag = tag;
+            perfilLink.href = '/player/' + encodeURIComponent(tag);
+            sync();
+          }
+          return ownTag;
+        })
+        .catch(function () { return null; });
+    }
     nav.addEventListener('click', function (event) {
       var link = event.target.closest('.bbr-bottom-item');
       if (!link) return;
+      // Toque no Perfil antes de a sessão responder: espera a resposta para não
+      // mandar quem está logado para a tela de login por engano.
+      if (link === perfilLink && sessionPromise && !ownTag) {
+        event.preventDefault();
+        sessionPromise.then(function () { window.location.href = perfilLink.href; });
+        return;
+      }
       var tab = link.getAttribute('data-bottom-tab');
       var tabBtn = tab && document.querySelector('.nav-tabs .tab-btn[data-tab="' + tab + '"]');
       if (tabBtn) {
