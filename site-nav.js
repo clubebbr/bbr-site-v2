@@ -17,10 +17,88 @@
     ['/conta/', 'Minha conta', 'conta'],
     ['/awards', 'BBR Awards', 'awards']
   ];
+  var bottomItems = [
+    ['home', '/', 'Início', 'home', 'home'],
+    ['clubes', '/clubes', 'Clubes', 'clubes', 'clubes'],
+    ['ranqueado', '/ranqueado', 'Ranqueado', 'ranqueado', 'ranqueada'],
+    ['buscar', '/#buscar', 'Buscar', 'buscar', null],
+    ['conta', '/conta/', 'Conta', 'conta', null]
+  ];
+  function activeBottomKey() {
+    var path = window.location.pathname.replace(/\/$/, '') || '/';
+    if (path === '/') return 'home';
+    if (path === '/clubes' || path.indexOf('/clube/') === 0) return 'clubes';
+    if (path === '/ranqueado') return 'ranqueado';
+    if (path === '/conta') return 'conta';
+    return null; // /player/TAG, /membros, /awards etc.: nenhum destaque
+  }
+  function buildBottomNav() {
+    if (document.querySelector('.bbr-bottom-nav')) return;
+    var nav = document.createElement('nav');
+    nav.className = 'bbr-bottom-nav';
+    nav.setAttribute('aria-label', 'Navegação rápida');
+    nav.innerHTML = bottomItems.map(function (item) {
+      return '<a class="bbr-bottom-item" data-bottom-key="' + item[0] + '"' +
+        (item[4] ? ' data-bottom-tab="' + item[4] + '"' : '') +
+        ' href="' + item[1] + '">' + svg(icons[item[3]]) +
+        '<span>' + item[2] + '</span></a>';
+    }).join('');
+    document.body.appendChild(nav);
+    document.body.classList.add('bbr-has-bottom-nav');
+    function sync() {
+      var key = activeBottomKey();
+      nav.querySelectorAll('.bbr-bottom-item').forEach(function (link) {
+        var active = link.getAttribute('data-bottom-key') === key;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    nav.addEventListener('click', function (event) {
+      var link = event.target.closest('.bbr-bottom-item');
+      if (!link) return;
+      var key = link.getAttribute('data-bottom-key');
+      if (key === 'buscar') {
+        var input = document.getElementById('home-member-search-input');
+        if (input) {
+          event.preventDefault();
+          var homeTab = document.querySelector('.nav-tabs .tab-btn[data-tab="home"]');
+          if (homeTab && window.location.pathname !== '/') homeTab.click();
+          setTimeout(function () {
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus({ preventScroll: true });
+          }, 60);
+          sync();
+        }
+        return;
+      }
+      var tab = link.getAttribute('data-bottom-tab');
+      var tabBtn = tab && document.querySelector('.nav-tabs .tab-btn[data-tab="' + tab + '"]');
+      if (tabBtn) {
+        event.preventDefault();
+        tabBtn.click();
+        setTimeout(sync, 0);
+      }
+    });
+    window.addEventListener('popstate', function () { setTimeout(sync, 0); });
+    sync();
+    if (window.location.hash === '#buscar') {
+      var searchInput = document.getElementById('home-member-search-input');
+      if (searchInput) {
+        setTimeout(function () {
+          searchInput.scrollIntoView({ block: 'center' });
+          searchInput.focus({ preventScroll: true });
+        }, 120);
+      }
+    }
+  }
   function svg(inner) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
   }
   function build() {
+    buildBottomNav();
+    // Na página principal (SPA) o cabeçalho já existe no HTML: só a barra inferior entra.
+    if (document.getElementById('site-nav-tabs')) return;
     if (document.querySelector('.bbr-nav-header')) return;
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     var header = document.createElement('header');
