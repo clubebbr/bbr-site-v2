@@ -676,18 +676,22 @@ function createPlayerProfileLink(player, extraClass = '') {
 function normalizePlayerTag(tag) {
     return String(tag || '').replace('#', '').toUpperCase();
 }
-function appendPlayerBadges(container, player) {
+const clubRoleLabels = {
+    president: ['PRESIDENTE', 'president', 'Presidente'],
+    vicepresident: ['VICE-PRESIDENTE', 'vice-president', 'Vice-presidente'],
+    senior: ['PERITO', 'senior', 'Perito']
+};
+function playerClubRole(player) {
     const role = String(player.role || clubMemberRoles.get(normalizePlayerTag(player.tag)) || '')
         .toLowerCase().replace(/[^a-z]/g, '');
-    const roles = {
-        president: ['PRESIDENTE', 'president'],
-        vicepresident: ['VICE-PRESIDENTE', 'vice-president'],
-        senior: ['PERITO', 'senior']
-    };
+    return clubRoleLabels[role] || null;
+}
+function appendPlayerBadges(container, player) {
+    const role = playerClubRole(player);
     const badges = document.createElement('span');
     badges.className = 'ranking-badges';
-    if (roles[role]) {
-        badges.appendChild(rankingText('span', 'club-role-badge club-role-' + roles[role][1], '★ ' + roles[role][0]));
+    if (role) {
+        badges.appendChild(rankingText('span', 'club-role-badge club-role-' + role[1], '★ ' + role[0]));
     }
     if (isRankedSponsor(player)) {
         badges.appendChild(rankingText('span', 'ranked-sponsor-badge', '★ PATROCINADOR'));
@@ -696,6 +700,7 @@ function appendPlayerBadges(container, player) {
         badges.appendChild(rankingText('span', 'club-role-badge club-role-ranked-champion', '★ CAMPEÃO RANQUEADO'));
     }
     if (badges.childElementCount) container.appendChild(badges);
+    return badges;
 }
 
 
@@ -837,23 +842,47 @@ Object.assign(document.createElement('img'), {
     filtered.forEach(({ player, index }) => {
         const tr = document.createElement('tr');
 
-        const position = rankingText('td', '', '#' + (index + 1));
-        
-const name = document.createElement('td');
+        const position = rankingText('td', 'member-position', '#' + (index + 1));
 
-const avatar = document.createElement('img');
-avatar.src = `https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png`;
-avatar.alt = 'Ícone de perfil de ' + player.name;
-avatar.className = 'ranking-avatar';
+        const name = document.createElement('td');
+        name.className = 'member-name-cell';
 
-name.append(
-    avatar,
-    createPlayerProfileLink(player)
-);
-appendPlayerBadges(name, player);
+        const avatar = document.createElement('img');
+        avatar.src = `https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png`;
+        avatar.alt = 'Ícone de perfil de ' + player.name;
+        avatar.className = 'ranking-avatar';
 
+        const mainLine = document.createElement('div');
+        mainLine.className = 'member-main-line';
+        mainLine.append(avatar, createPlayerProfileLink(player, 'member-name-link'));
+
+        // Mobile: clube (e cargo) abaixo do nick. No desktop esta linha fica
+        // oculta e valem a coluna Clube e a etiqueta de cargo de sempre.
+        const clubLine = document.createElement('div');
+        clubLine.className = 'member-club-line';
+        const clubLineIcon = document.createElement('img');
+        clubLineIcon.src = 'imagens/club.png';
+        clubLineIcon.alt = '';
+        clubLineIcon.className = 'member-club-icon';
+        clubLine.append(
+            clubLineIcon,
+            rankingText('span', 'member-club-name', player.clubName || '')
+        );
+        const role = playerClubRole(player);
+        if (role) {
+            clubLine.appendChild(
+                rankingText('span', 'member-club-role club-role-' + role[1], '(' + role[2] + ')')
+            );
+        }
+
+        name.append(mainLine, clubLine);
+        const badges = appendPlayerBadges(name, player);
+        if (badges && !badges.querySelector('.ranked-sponsor-badge, .club-role-ranked-champion')) {
+            badges.classList.add('ranking-badges-role-only');
+        }
 
         const club = document.createElement('td');
+        club.className = 'member-club-cell';
         const clubIcon = document.createElement('img');
         clubIcon.src = 'imagens/club.png';
         clubIcon.alt = '';
@@ -865,6 +894,7 @@ appendPlayerBadges(name, player);
         );
 
         const trophies = document.createElement('td');
+        trophies.className = 'member-trophies-cell';
         const trophyIcon = document.createElement('img');
         trophyIcon.src = 'imagens/icon_trophy.png';
         trophyIcon.alt = '';
