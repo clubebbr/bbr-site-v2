@@ -2340,3 +2340,131 @@ body.profile-mobile-menu-open .nav-tabs {
 a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-decoration:underline}
 .club-history-when{margin-left:auto;flex:0 0 auto;color:#c9a4f1;font-size:.78rem}
 .club-history-empty{margin:6px 2px;color:#cbb8e8;font-size:.85rem}
+/* Membros mobile: sem coluna Clube — nome do clube (só texto) e cápsula de
+   cargo abaixo do nick. Larguras enxutas para o nick não truncar: posição e
+   troféus só com o necessário, coluna do membro com todo o resto.
+   Desktop intacto. */
+.member-heading-mobile { display: none; }
+.member-club-line { display: none; }
+.member-main-line { display: contents; }
+@media (max-width: 768px) {
+    #ranking .table-card { padding: 10px 6px; overflow-x: hidden; }
+    #ranking .data-table { width: 100%; min-width: 0; table-layout: fixed; }
+    #ranking .data-table th,
+    #ranking .data-table td {
+        padding: 9px 2px;
+        font-size: .95rem;
+        vertical-align: middle;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    #ranking .data-table th { font-size: .9rem; }
+    .member-heading-desktop { display: none; }
+    .member-heading-mobile { display: inline; }
+    #ranking .member-position-heading { color: transparent; }
+    #ranking .member-club-heading,
+    #ranking .member-club-cell { display: none; }
+    /* Posição: só o necessário para "#204" inteiro, sem truncar. */
+    #ranking .data-table th:nth-child(1),
+    #ranking .data-table td.member-position { width: 42px; }
+    #ranking .data-table td.member-position {
+        padding-left: 6px;
+        padding-right: 0;
+        white-space: nowrap;
+        font-size: .88rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: left;
+    }
+    /* Membro: todo o espaço restante (anula os 38% da regra antiga). */
+    #ranking .data-table th:nth-child(2),
+    #ranking .data-table td.member-name-cell {
+        width: auto;
+        min-width: 0;
+        max-width: none;
+    }
+    #ranking .data-table th:nth-child(2) { text-align: left; padding-left: 2px; }
+    #ranking .data-table td.member-name-cell {
+        padding-left: 2px;
+        padding-right: 4px;
+        white-space: normal;
+        overflow: visible;
+    }
+    /* Troféus: só ícone + número, colado à direita. */
+    #ranking .data-table th.member-trophies-heading,
+    #ranking .data-table td.member-trophies-cell {
+        width: 88px;
+        text-align: right;
+        white-space: nowrap;
+    }
+    #ranking .data-table th.member-trophies-heading { padding-right: 6px; }
+    #ranking .data-table td.member-trophies-cell {
+        padding-left: 2px;
+        padding-right: 6px;
+        font-size: .92rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    #ranking .member-trophies-cell img {
+        width: 17px !important;
+        height: 17px !important;
+        margin-right: 4px !important;
+        vertical-align: middle;
+    }
+    #ranking .member-main-line {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+    }
+    #ranking .member-main-line .ranking-avatar {
+        width: 28px;
+        height: 28px;
+        margin: 0;
+        flex: 0 0 28px;
+    }
+    #ranking .member-name-link {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
+        font-size: .98rem;
+    }
+    /* Clube + cargo abaixo do nick, alinhados com ele. O nome do clube nunca
+       trunca; se faltar espaço, a cápsula quebra para a linha seguinte. */
+    #ranking .member-club-line {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 3px 6px;
+        margin: 3px 0 0 35px;
+        font-size: .8rem;
+        color: #cbb8e8;
+    }
+    #ranking .member-club-name {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+    #ranking .member-club-role-badge {
+        margin: 0;
+        flex: 0 0 auto;
+        font-size: .52rem;
+        padding: 1px 5px;
+    }
+    /* Campeão/patrocinador continuam visíveis, em linha própria sob o clube;
+       a cápsula de cargo antiga some no mobile para não duplicar. */
+    #ranking .data-table td.member-name-cell .ranking-badges {
+        display: flex;
+        width: auto;
+        margin: 4px 0 0 35px;
+    }
+    #ranking .data-table td.member-name-cell .ranking-badges-role-only { display: none; }
+    #ranking .data-table td.member-name-cell .ranking-badges .club-role-badge:not(.club-role-ranked-champion) { display: none; }
+}
+/* Telas bem estreitas: a linha do clube usa a largura toda da célula
+   (sem o recuo do avatar) para clube + cápsula caberem na mesma linha. */
+@media (max-width: 380px) {
+    #ranking .member-club-line,
+    #ranking .data-table td.member-name-cell .ranking-badges { margin-left: 0; }
+}
