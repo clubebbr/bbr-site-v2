@@ -2340,3 +2340,114 @@ body.profile-mobile-menu-open .nav-tabs {
 a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-decoration:underline}
 .club-history-when{margin-left:auto;flex:0 0 auto;color:#c9a4f1;font-size:.78rem}
 .club-history-empty{margin:6px 2px;color:#cbb8e8;font-size:.85rem}
+/* Membros mobile: sem coluna Clube — clube e cargo abaixo do nick,
+   posição completa e fonte maior. Desktop intacto. */
+.member-heading-mobile { display: none; }
+.member-club-line { display: none; }
+.member-main-line { display: contents; }
+@media (max-width: 768px) {
+    #ranking .table-card { padding: 10px 8px; overflow-x: hidden; }
+    #ranking .data-table { width: 100%; min-width: 0; table-layout: fixed; }
+    #ranking .data-table th,
+    #ranking .data-table td {
+        padding: 10px 4px;
+        font-size: .95rem;
+        vertical-align: middle;
+        overflow: visible;
+        text-overflow: clip;
+    }
+    #ranking .data-table th { font-size: .9rem; }
+    .member-heading-desktop { display: none; }
+    .member-heading-mobile { display: inline; }
+    #ranking .member-position-heading { color: transparent; }
+    #ranking .member-club-heading,
+    #ranking .member-club-cell { display: none; }
+    #ranking .data-table th:nth-child(1),
+    #ranking .data-table td.member-position { width: 50px; }
+    #ranking .data-table td.member-position {
+        padding-left: 8px;
+        padding-right: 2px;
+        white-space: nowrap;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: left;
+    }
+    #ranking .data-table th.member-trophies-heading,
+    #ranking .data-table td.member-trophies-cell {
+        width: 94px;
+        text-align: right;
+        white-space: nowrap;
+    }
+    #ranking .data-table td.member-trophies-cell {
+        padding-right: 8px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    #ranking .member-trophies-cell img {
+        width: 20px !important;
+        height: 20px !important;
+        margin-right: 5px !important;
+    }
+    #ranking .data-table td.member-name-cell {
+        min-width: 0;
+        max-width: none;
+        white-space: normal;
+        overflow: visible;
+    }
+    #ranking .member-main-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+    #ranking .member-main-line .ranking-avatar {
+        width: 32px;
+        height: 32px;
+        margin: 0;
+        flex: 0 0 32px;
+    }
+    #ranking .member-name-link {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
+        font-size: 1rem;
+    }
+    #ranking .member-club-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 3px 0 0 40px;
+        max-width: calc(100% - 40px);
+        vertical-align: middle;
+        font-size: .85rem;
+        color: #e7d8f5;
+    }
+    #ranking .member-club-icon {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 18px;
+        object-fit: contain;
+    }
+    #ranking .member-club-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    #ranking .member-club-role {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-weight: 700;
+        background: transparent;
+    }
+    #ranking .data-table td.member-name-cell .ranking-badges {
+        display: inline-flex;
+        width: auto;
+        margin: 3px 0 0 6px;
+        vertical-align: middle;
+    }
+    #ranking .data-table td.member-name-cell .ranking-badges-role-only { display: none; }
+    #ranking .data-table td.member-name-cell .ranking-badges .club-role-badge:not(.club-role-ranked-champion) { display: none; }
+}
