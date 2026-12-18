@@ -677,9 +677,9 @@ function normalizePlayerTag(tag) {
     return String(tag || '').replace('#', '').toUpperCase();
 }
 const clubRoleLabels = {
-    president: ['PRESIDENTE', 'president', 'Presidente'],
-    vicepresident: ['VICE-PRESIDENTE', 'vice-president', 'Vice-presidente'],
-    senior: ['PERITO', 'senior', 'Perito']
+    president: ['PRESIDENTE', 'president'],
+    vicepresident: ['VICE-PRESIDENTE', 'vice-president'],
+    senior: ['PERITO', 'senior']
 };
 function playerClubRole(player) {
     const role = String(player.role || clubMemberRoles.get(normalizePlayerTag(player.tag)) || '')
@@ -856,22 +856,18 @@ Object.assign(document.createElement('img'), {
         mainLine.className = 'member-main-line';
         mainLine.append(avatar, createPlayerProfileLink(player, 'member-name-link'));
 
-        // Mobile: clube (e cargo) abaixo do nick. No desktop esta linha fica
-        // oculta e valem a coluna Clube e a etiqueta de cargo de sempre.
+        // Mobile: nome do clube (só texto, como nos destaques da home) e a
+        // cápsula de cargo logo depois, abaixo do nick. No desktop esta linha
+        // fica oculta e valem a coluna Clube e a etiqueta de sempre.
         const clubLine = document.createElement('div');
         clubLine.className = 'member-club-line';
-        const clubLineIcon = document.createElement('img');
-        clubLineIcon.src = 'imagens/club.png';
-        clubLineIcon.alt = '';
-        clubLineIcon.className = 'member-club-icon';
-        clubLine.append(
-            clubLineIcon,
+        clubLine.appendChild(
             rankingText('span', 'member-club-name', player.clubName || '')
         );
         const role = playerClubRole(player);
         if (role) {
             clubLine.appendChild(
-                rankingText('span', 'member-club-role club-role-' + role[1], '(' + role[2] + ')')
+                rankingText('span', 'club-role-badge member-club-role-badge club-role-' + role[1], '★ ' + role[0])
             );
         }
 
