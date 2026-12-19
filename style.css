@@ -2468,3 +2468,28 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
     #ranking .member-club-line,
     #ranking .data-table td.member-name-cell .ranking-badges { margin-left: 0; }
 }
+
+/* Texto em degradê animado (reutilizável): aplique a classe em qualquer
+   palavra/título para o efeito roxo -> rosa -> lilás se movendo nas letras.
+   Uso atual: "BBR" do título de boas-vindas da home. */
+.texto-degrade-animado {
+    color: #c084fc; /* fallback legível sem background-clip:text */
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .texto-degrade-animado {
+        background-image: linear-gradient(90deg, #a855f7, #ec4899, #c084fc, #a855f7);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        filter: drop-shadow(0 0 10px rgba(236, 72, 153, .35));
+        animation: texto-degrade-mover 7s linear infinite;
+    }
+}
+@keyframes texto-degrade-mover {
+    to { background-position: 200% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .texto-degrade-animado { animation: none; }
+}
