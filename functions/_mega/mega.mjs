@@ -216,7 +216,9 @@ export async function submit(request, env) {
   }
 }
 
-export async function results(request, env) {
+// Autenticação do painel: mesma chave do painel do Awards.
+// Retorna uma Response de erro ou null se estiver autorizado.
+async function adminAuthError(request, env) {
   const secret = adminSecret(env);
   if (secret.length < 32) return reply(503, {error:'Painel não configurado.'});
   const supplied = request.headers.get('Authorization') || '';
@@ -227,14 +229,51 @@ export async function results(request, env) {
     return reply(401, {error:'Acesso não autorizado.'});
   }
   if (!env.MEGA_DB) return reply(503, {error:'Painel não configurado.'});
+  return null;
+}
+
+export async function results(request, env) {
+  const authError = await adminAuthError(request, env);
+  if (authError) return authError;
   try {
     await ensureTable(env.MEGA_DB);
     const data = await env.MEGA_DB.prepare(
-      'SELECT nick, whatsapp, numbers, created_at FROM mega_entries WHERE superseded = 0 ORDER BY id'
+      'SELECT id, nick, whatsapp, numbers, created_at FROM mega_entries WHERE superseded = 0 ORDER BY id'
     ).all();
     const entries = data.results || [];
     return reply(200, {total: entries.length, entries});
   } catch {
     return reply(503, {error:'Resultados indisponíveis.'});
+  }
+}
+
+// Apaga uma aposta pelo X do painel (pedido do Fábio em 20/12/2026).
+// Mesma chave do painel + origin check estrito (Origin presente e do
+// próprio site). Apagar libera o WhatsApp para apostar de novo, pois a
+// linha sai da tabela e o índice único deixa de enxergá-la.
+export async function deleteEntry(request, env) {
+  const authError = await adminAuthError(request, env);
+  if (authError) return authError;
+  const origin = request.headers.get('Origin');
+  let sameOrigin = false;
+  try { sameOrigin = Boolean(origin) && new URL(origin).host === new URL(request.url).host; }
+  catch { sameOrigin = false; }
+  if (!sameOrigin) return reply(403, {error:'Origem inválida.'});
+  if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+    return reply(415, {error:'Formato inválido.'});
+  }
+  let body;
+  try { body = await request.json(); } catch { return reply(400, {error:'Dados inválidos.'}); }
+  const id = Number(body?.id);
+  if (!Number.isInteger(id) || id <= 0) return reply(400, {error:'Aposta inválida.'});
+  try {
+    await ensureTable(env.MEGA_DB);
+    const result = await env.MEGA_DB.prepare(
+      'DELETE FROM mega_entries WHERE id = ? AND superseded = 0'
+    ).bind(id).run();
+    if (!result?.meta?.changes) return reply(404, {error:'Aposta não encontrada.'});
+    return reply(200, {ok:true, id});
+  } catch {
+    return reply(503, {error:'Não foi possível apagar a aposta. Tente novamente.'});
   }
 }
