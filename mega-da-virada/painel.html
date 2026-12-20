@@ -66,11 +66,8 @@ document.querySelector('#auth').addEventListener('submit', async function(e){
     if (!res.ok) throw new Error(data.error || 'Não foi possível consultar.');
     var entries = data.entries || [];
     msg.textContent = '';
-    var official = entries.filter(function(e){ return !e.is_test; }).length;
-    var testCount = entries.length - official;
     var totalLabel = function(){
-      return 'Total: ' + official + (official === 1 ? ' aposta oficial' : ' apostas oficiais')
-        + (testCount ? ' • ' + testCount + ' de teste (não valem)' : '');
+      return 'Total: ' + entries.length + (entries.length === 1 ? ' aposta' : ' apostas');
     };
     var total = document.createElement('p');
     total.className = 'total';
@@ -105,7 +102,7 @@ document.querySelector('#auth').addEventListener('submit', async function(e){
         timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'
       }) : '';
       var cells = [
-        {text: item.nick + (item.is_test ? ' 🧪 TESTE' : ''), cls: ''},
+        {text: item.nick, cls: ''},
         {text: formatWhats(item.whatsapp), cls: 'whats'},
         {text: item.numbers, cls: 'numbers'},
         {text: when, cls: 'when'}

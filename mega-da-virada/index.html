@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mega da Virada na BBR — Aposte seus números</title><meta name="description" content="Mega da Virada na BBR: escolha 6 números de 01 a 60 e concorra a R$ 100,00. Apostas gratuitas de 28/12 a 01/01 às 10h."><link rel="icon" type="image/png" href="/imagens/favicon.png">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mega da Virada na BBR — Aposte seus números</title><meta name="description" content="Mega da Virada na BBR: escolha 6 números de 01 a 60 e concorra a R$ 100,00. Apostas gratuitas até 01/01 às 10h."><link rel="icon" type="image/png" href="/imagens/favicon.png">
 <style>
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -47,10 +47,6 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 .notice{border:1px solid rgba(255,213,79,.45);border-radius:18px;background:linear-gradient(160deg,rgba(4,54,20,.92),rgba(6,84,30,.9));box-shadow:0 10px 28px rgba(0,0,0,.4);padding:28px 20px;text-align:center;margin:16px 0}
 .notice h2{color:#ffe082;margin:0 0 8px;font-size:1.3rem}
 .notice p{color:#e2ffd9;line-height:1.55;margin:.4em 0}
-.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:500px;margin:20px auto 4px}
-.countdown-item{background:rgba(2,36,12,.65);border:1px solid rgba(255,213,79,.5);border-radius:15px;padding:14px 4px}
-.countdown-number{display:block;font-size:clamp(1.7rem,8vw,2.7rem);font-weight:900;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
-.countdown-label{display:block;color:#cdeeb9;font-size:.74rem;letter-spacing:.14em;margin-top:5px;text-transform:uppercase}
 .success-numbers{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
 .success-numbers .chip{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8e1,#ffd54f 55%,#e0a800);color:#4a3200;font-weight:900;font-size:1.1rem;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 [hidden]{display:none!important}
@@ -66,28 +62,16 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 </div>
 </header>
 <div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — as apostas aqui vão para um banco de teste separado, não contam na Mega oficial.</div>
-<div class="preview-note" id="test-note" hidden>🧪 Modo de teste — a Mega ainda não foi divulgada. Apostas feitas agora são só teste e <b>não valem</b>; as oficiais começam dia 28/12.</div>
 
 <section class="card">
 <h2>🍀 Como funciona</h2>
 <ul class="rules">
 <li>Escolha <b>6 números</b> de <b>01 a 60</b> e envie — é <b>grátis</b>.</li>
 <li><b>Uma aposta por membro.</b></li>
-<li>Apostas de <b>28/12</b> até <b>01/01 às 10h</b>. O sorteio é o da Mega da Virada oficial, dia <b>01/01 às 11h</b>.</li>
+<li>Apostas até <b>01/01 às 10h</b>. O sorteio é o da Mega da Virada oficial, dia <b>01/01 às 11h</b>.</li>
 <li>Ganha quem <b>acertar todos os números</b> ou <b>chegar mais perto</b>. Em caso de empate, o prêmio é <b>dividido</b>.</li>
 </ul>
 </section>
-
-<div class="notice" id="waiting-panel" hidden>
-<h2>🍀 As apostas começam em</h2>
-<div class="countdown" role="timer" aria-label="Contagem regressiva para a abertura das apostas">
-<div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div>
-<div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div>
-<div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div>
-<div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div>
-</div>
-<p>Volte dia <b>28/12</b> para enviar seus números. Boa sorte! 🍀</p>
-</div>
 
 <div class="notice" id="closed-panel" hidden>
 <h2>🍀 Apostas encerradas</h2>
@@ -100,7 +84,6 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 <p id="done-text">Seus números já estão valendo. Boa sorte! 🍀</p>
 <div class="success-numbers" id="done-numbers"></div>
 <p>Resultado: sorteio oficial da Mega da Virada, dia <b>01/01 às 11h</b>.</p>
-<button type="button" class="link-btn" id="again-btn">Apostar com outro WhatsApp</button>
 </div>
 
 <form class="card" id="mega-form" hidden novalidate>
@@ -128,13 +111,11 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 <script>
 (function(){
 'use strict';
-// A janela e o liga/desliga do cronômetro vêm do backend
-// (functions/_mega/mega.mjs, via /api/mega-da-virada/status) —
-// configuração num único lugar. Os valores abaixo são só fallback.
-var START = Date.parse('2026-12-28T00:00:00-03:00');
+// Sem cronômetro: o formulário fica aberto até o fechamento, que vem
+// do backend (functions/_mega/mega.mjs, via /api/mega-da-virada/status).
+// O valor abaixo é só fallback.
 var END = Date.parse('2027-01-01T10:00:00-03:00');
-var COUNTDOWN = false;
-var enteredOfficial = false;
+var entered = false;
 var isPreview = location.hostname.endsWith('.pages.dev');
 var $ = function(id){ return document.getElementById(id); };
 if (window.BBR_MEGA_LOGO) $('logo-mega').src = window.BBR_MEGA_LOGO;
@@ -217,8 +198,7 @@ $('whatsapp').addEventListener('input', function(e){
 
 var turnstileLoaded = false;
 function showForm(){
-  $('waiting-panel').hidden = true;
-  $('closed-panel').hidden = true;
+    $('closed-panel').hidden = true;
   $('done-panel').hidden = true;
   $('mega-form').hidden = false;
   if (!isPreview && !turnstileLoaded) {
@@ -234,14 +214,12 @@ function showForm(){
     document.head.appendChild(s);
   }
 }
-function showDone(numbersText, isTest){
+function showDone(numbersText){
   $('mega-form').hidden = true;
-  $('waiting-panel').hidden = true;
-  $('closed-panel').hidden = true;
+    $('closed-panel').hidden = true;
   $('done-panel').hidden = false;
-  $('done-title').textContent = isTest ? '🧪 Aposta de teste registrada!' : '✅ Aposta registrada!';
-  if (isTest) $('done-text').textContent = 'Isso foi só um teste e ainda não vale. Quando as apostas oficiais abrirem, dia 28/12, envie de novo para valer. 🍀';
-  else if (numbersText) $('done-text').textContent = 'Seus números já estão valendo. Boa sorte! 🍀';
+  $('done-title').textContent = '✅ Aposta registrada!';
+  if (numbersText) $('done-text').textContent = 'Seus números já estão valendo. Boa sorte! 🍀';
   var box = $('done-numbers');
   box.replaceChildren();
   (numbersText || '').split(/\s+/).filter(Boolean).forEach(function(num){
@@ -252,49 +230,23 @@ function showDone(numbersText, isTest){
   });
   if (!numbersText) $('done-text').textContent = 'Você já enviou sua aposta neste aparelho. É uma aposta por membro — boa sorte! 🍀';
 }
-$('again-btn').addEventListener('click', showForm);
 
-var pad = function(v){ return String(v).padStart(2, '0'); };
-var countdownTimer = null;
-function tickCountdown(){
-  var diff = START - now();
-  if (diff <= 0) { clearInterval(countdownTimer); initState(); return; }
-  $('cd-days').textContent = Math.floor(diff / 86400000);
-  $('cd-hours').textContent = pad(Math.floor(diff / 3600000) % 24);
-  $('cd-minutes').textContent = pad(Math.floor(diff / 60000) % 60);
-  $('cd-seconds').textContent = pad(Math.floor(diff / 1000) % 60);
-}
 function initState(){
-  var t = now();
-  // Cronômetro só aparece se estiver ligado no backend (divulgação).
-  // Na prévia, ?simular= continua mostrando os estados por data.
-  var showCountdown = t < START && (COUNTDOWN || (isPreview && simOffset));
-  if (showCountdown) {
-    $('waiting-panel').hidden = false;
-    tickCountdown();
-    countdownTimer = setInterval(tickCountdown, 1000);
-    return;
-  }
-  if (t >= END && (!isPreview || simOffset)) {
+  if (now() >= END && (!isPreview || simOffset)) {
     $('closed-panel').hidden = false;
     return;
   }
-  // Cronômetro desligado antes da abertura oficial = modo de teste.
-  if (!isPreview && !COUNTDOWN && t < START) $('test-note').hidden = false;
   showForm();
-  // Quem já tem aposta OFICIAL neste aparelho vê a confirmação ao voltar.
-  // Aposta de teste não esconde o formulário.
-  if (enteredOfficial && t >= START) showDone('');
+  // Quem já apostou neste aparelho vê a confirmação ao voltar.
+  if (entered) showDone('');
 }
-// Busca a configuração da janela no backend antes de decidir o estado.
+// Busca o fechamento no backend antes de decidir o estado.
 fetch('/api/mega-da-virada/status', {cache:'no-store'})
   .then(function(r){ return r.json(); })
   .then(function(data){
     if (data) {
-      if (data.officialStart) START = Date.parse(data.officialStart);
       if (data.end) END = Date.parse(data.end);
-      COUNTDOWN = Boolean(data.countdownEnabled);
-      enteredOfficial = Boolean(data.entered);
+      entered = Boolean(data.entered);
     }
   })
   .catch(function(){})
@@ -322,7 +274,7 @@ $('mega-form').addEventListener('submit', async function(e){
     var data = await res.json().catch(function(){ return {}; });
     if (!res.ok) throw new Error(data.error || 'Não foi possível enviar. Tente novamente.');
     status.textContent = '';
-    showDone(data.numbers || '', Boolean(data.test));
+    showDone(data.numbers || '');
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (err) {
     status.textContent = err.message;
