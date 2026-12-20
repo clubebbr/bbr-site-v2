@@ -116,7 +116,7 @@ export async function submit(request, env) {
   try {
     await ensureTable(db);
     const existing = await db.prepare('SELECT id FROM mega_entries WHERE whatsapp = ?').bind(whatsapp).first();
-    if (existing) return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por pessoa — boa sorte! 🍀'});
+    if (existing) return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por membro — boa sorte! 🍀'});
     const salt = adminSecret(env) || 'bbr-mega-virada';
     const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
     const ipHash = await sha256(salt + ':mega-ip:' + ip);
@@ -133,7 +133,7 @@ export async function submit(request, env) {
       {'Set-Cookie': `${COOKIE_NAME}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`});
   } catch (err) {
     if (String(err?.message || '').includes('UNIQUE')) {
-      return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por pessoa — boa sorte! 🍀'});
+      return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por membro — boa sorte! 🍀'});
     }
     return reply(503, {error:'Não foi possível salvar sua aposta. Tente novamente.'});
   }
