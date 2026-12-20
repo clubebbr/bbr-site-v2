@@ -38,7 +38,7 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 .num:active{transform:translateY(1px)}
 .num.selected{background:radial-gradient(circle at 32% 28%,#fff8e1,#ffd54f 55%,#e0a800);border-color:#ffe082;color:#4a3200;box-shadow:0 4px 12px rgba(255,213,79,.45)}
 .num:disabled{opacity:.38;cursor:not-allowed}
-.grid-actions{display:flex;gap:18px;margin-top:12px}
+.grid-actions{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
 .link-btn{background:none;border:0;color:#ffe082;font:inherit;font-size:.92rem;font-weight:650;text-decoration:underline;cursor:pointer;padding:4px 0}
 .btn{width:100%;padding:16px;border-radius:13px;font:inherit;font-size:1.05rem;font-weight:850;cursor:pointer;border:1px solid #ffe082;background:linear-gradient(110deg,#b8860b,#e0a800,#ffd54f);color:#3d2a00;box-shadow:0 8px 20px rgba(0,0,0,.35);margin-top:18px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -99,7 +99,7 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 <div class="chosen" id="chosen" aria-live="polite"><span class="empty">Nenhum número escolhido ainda</span></div>
 <div class="grid" id="grid" role="group" aria-labelledby="numbers-label"></div>
 <div class="grid-actions">
-<button type="button" class="link-btn" id="surprise-btn">Surpresinha 🎲</button>
+<button type="button" class="link-btn" id="surprise-btn">Gere números aleatórios 🎲</button>
 <button type="button" class="link-btn" id="clear-btn">Limpar números</button>
 </div>
 <div id="turnstile-box"></div>
