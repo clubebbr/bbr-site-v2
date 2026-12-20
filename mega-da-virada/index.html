@@ -1,0 +1,324 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mega da Virada na BBR — Aposte seus números</title><meta name="description" content="Mega da Virada na BBR: escolha 6 números de 01 a 60 e concorra a R$ 100,00. Apostas gratuitas de 28/12 a 01/01 às 10h."><link rel="icon" type="image/png" href="/imagens/favicon.png">
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;color:#eaffef;font:16px system-ui,-apple-system,sans-serif;min-height:100vh;background:#063d14}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(900px 520px at 85% -5%,rgba(255,213,79,.22),transparent 60%),
+ radial-gradient(820px 560px at -10% 30%,rgba(46,204,113,.28),transparent 60%),
+ linear-gradient(180deg,#0a6b24 0%,#075e1e 45%,#043d12 100%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='52' cy='42' r='13'/%3E%3Ccircle cx='68' cy='42' r='13'/%3E%3Ccircle cx='52' cy='58' r='13'/%3E%3Ccircle cx='68' cy='58' r='13'/%3E%3Cpath d='M60 58 q4 18 -6 30 l5 2 q12 -14 7 -32z'/%3E%3C/g%3E%3C/svg%3E");background-size:120px 120px}
+main{max-width:680px;margin:auto;padding:16px 14px 120px}
+@media(min-width:769px){main{padding-bottom:70px}}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:4px}
+.back-link{padding:8px 13px;border:1px solid rgba(255,213,79,.65);border-radius:9px;background:rgba(3,46,16,.55);color:#fff3c4;text-decoration:none;font-size:.85rem;font-weight:650}
+header{text-align:center}
+.logo-mega{display:block;width:min(74%,340px);height:auto;margin:2px auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.prize{margin:10px auto 16px;max-width:560px;text-align:center}
+.prize-label{display:block;color:#c6ff4d;font-weight:800;letter-spacing:.35em;font-size:.85rem;margin-bottom:2px}
+.prize-value{display:block;font-size:clamp(2.6rem,13vw,4.2rem);font-weight:900;line-height:1.05;color:#fffbe8;background:linear-gradient(100deg,rgba(0,150,90,.85),rgba(140,190,40,.85));border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:10px 8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.prize-sponsor{margin-top:9px;color:#d8ffb0;font-size:.9rem}
+.prize-sponsor b{color:#c6ff4d;letter-spacing:.06em}
+.preview-note{background:rgba(255,213,79,.16);border:1px solid #ffd54f;color:#fff3c4;border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;margin:0 auto 16px;max-width:600px}
+.card{border:1px solid rgba(255,213,79,.4);border-radius:18px;background:linear-gradient(160deg,rgba(4,54,20,.92),rgba(6,84,30,.9));box-shadow:0 10px 28px rgba(0,0,0,.4);padding:20px 18px;margin:16px 0}
+.card h2{margin:0 0 10px;font-size:1.12rem;color:#ffe082}
+.rules{margin:0;padding-left:1.15em;line-height:1.6;color:#e2ffd9;font-size:.97rem}
+.rules b{color:#fff}
+label{display:block;color:#cdeeb9;font-size:.92rem;font-weight:650;margin:0 0 6px}
+input[type=text],input[type=tel]{width:100%;font:inherit;padding:13px;border-radius:11px;background:rgba(2,36,12,.7);color:#fff;border:1px solid rgba(255,213,79,.4);outline:none;margin-bottom:14px}
+input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
+.numbers-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.numbers-count{color:#ffe082;font-weight:800;font-variant-numeric:tabular-nums}
+.chosen{display:flex;gap:7px;flex-wrap:wrap;min-height:38px;margin:4px 0 12px}
+.chosen .chip{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 6px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8e1,#ffd54f 55%,#e0a800);color:#4a3200;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.chosen .empty{color:#a9d69a;font-size:.92rem;align-self:center}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(10,1fr)}}
+.num{font:inherit;font-weight:750;font-variant-numeric:tabular-nums;min-height:46px;padding:8px 0;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(2,36,12,.6);color:#eaffef;cursor:pointer}
+.num:active{transform:translateY(1px)}
+.num.selected{background:radial-gradient(circle at 32% 28%,#fff8e1,#ffd54f 55%,#e0a800);border-color:#ffe082;color:#4a3200;box-shadow:0 4px 12px rgba(255,213,79,.45)}
+.num:disabled{opacity:.38;cursor:not-allowed}
+.grid-actions{display:flex;gap:18px;margin-top:12px}
+.link-btn{background:none;border:0;color:#ffe082;font:inherit;font-size:.92rem;font-weight:650;text-decoration:underline;cursor:pointer;padding:4px 0}
+.btn{width:100%;padding:16px;border-radius:13px;font:inherit;font-size:1.05rem;font-weight:850;cursor:pointer;border:1px solid #ffe082;background:linear-gradient(110deg,#b8860b,#e0a800,#ffd54f);color:#3d2a00;box-shadow:0 8px 20px rgba(0,0,0,.35);margin-top:18px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+#status{text-align:center;color:#ffe9a8;min-height:1.4em;margin:14px 0 0;font-weight:650;line-height:1.45}
+.cf-turnstile{display:flex;justify-content:center;margin:16px 0 0}
+.notice{border:1px solid rgba(255,213,79,.45);border-radius:18px;background:linear-gradient(160deg,rgba(4,54,20,.92),rgba(6,84,30,.9));box-shadow:0 10px 28px rgba(0,0,0,.4);padding:28px 20px;text-align:center;margin:16px 0}
+.notice h2{color:#ffe082;margin:0 0 8px;font-size:1.3rem}
+.notice p{color:#e2ffd9;line-height:1.55;margin:.4em 0}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:500px;margin:20px auto 4px}
+.countdown-item{background:rgba(2,36,12,.65);border:1px solid rgba(255,213,79,.5);border-radius:15px;padding:14px 4px}
+.countdown-number{display:block;font-size:clamp(1.7rem,8vw,2.7rem);font-weight:900;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
+.countdown-label{display:block;color:#cdeeb9;font-size:.74rem;letter-spacing:.14em;margin-top:5px;text-transform:uppercase}
+.success-numbers{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px}
+.success-numbers .chip{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff8e1,#ffd54f 55%,#e0a800);color:#4a3200;font-weight:900;font-size:1.1rem;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+[hidden]{display:none!important}
+.bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
+</style><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body><main>
+<div class="topbar"><a class="back-link" href="https://clubebbr.com">← Voltar ao site</a></div>
+<header>
+<img class="logo-mega" id="logo-mega" alt="Mega da Virada na BBR">
+<div class="prize">
+<span class="prize-label">PRÊMIO</span>
+<span class="prize-value">R$ 100,00</span>
+<div class="prize-sponsor">PATROCINADOR: <b>JDELEI</b></div>
+</div>
+</header>
+<div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — as apostas aqui vão para um banco de teste separado, não contam na Mega oficial.</div>
+
+<section class="card">
+<h2>🍀 Como funciona</h2>
+<ul class="rules">
+<li>Escolha <b>6 números</b> de <b>01 a 60</b> e envie — é <b>grátis</b>.</li>
+<li><b>Uma aposta por membro.</b></li>
+<li>Apostas de <b>28/12</b> até <b>01/01 às 10h</b>. O sorteio é o da Mega da Virada oficial, dia <b>01/01 às 11h</b>.</li>
+<li>Ganha quem <b>acertar todos os números</b> ou <b>chegar mais perto</b>. Em caso de empate, o prêmio é <b>dividido</b>.</li>
+</ul>
+</section>
+
+<div class="notice" id="waiting-panel" hidden>
+<h2>🍀 As apostas começam em</h2>
+<div class="countdown" role="timer" aria-label="Contagem regressiva para a abertura das apostas">
+<div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div>
+<div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div>
+<div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div>
+<div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div>
+</div>
+<p>Volte dia <b>28/12</b> para enviar seus números. Boa sorte! 🍀</p>
+</div>
+
+<div class="notice" id="closed-panel" hidden>
+<h2>🍀 Apostas encerradas</h2>
+<p>Obrigado a todos que participaram! O resultado sai do sorteio oficial da Mega da Virada, dia <b>01/01 às 11h</b>.</p>
+<p>Ganha quem acertar todos os números ou chegar mais perto — em caso de empate, o prêmio é dividido. Boa sorte! 🍀</p>
+</div>
+
+<div class="notice" id="done-panel" hidden>
+<h2>✅ Aposta registrada!</h2>
+<p id="done-text">Seus números já estão valendo. Boa sorte! 🍀</p>
+<div class="success-numbers" id="done-numbers"></div>
+<p>Resultado: sorteio oficial da Mega da Virada, dia <b>01/01 às 11h</b>.</p>
+<button type="button" class="link-btn" id="again-btn">Apostar com outro WhatsApp</button>
+</div>
+
+<form class="card" id="mega-form" hidden novalidate>
+<h2>🎟️ Envie sua aposta</h2>
+<label for="nick">Nick / Nome</label>
+<input type="text" id="nick" name="nick" maxlength="60" autocomplete="name" placeholder="Seu nick no jogo ou nome">
+<label for="whatsapp">WhatsApp (com DDD)</label>
+<input type="tel" id="whatsapp" name="whatsapp" maxlength="16" autocomplete="tel" inputmode="tel" placeholder="(11) 98765-4321">
+<div class="numbers-head">
+<label id="numbers-label">Escolha 6 números</label>
+<span class="numbers-count" id="numbers-count">0/6</span>
+</div>
+<div class="chosen" id="chosen" aria-live="polite"><span class="empty">Nenhum número escolhido ainda</span></div>
+<div class="grid" id="grid" role="group" aria-labelledby="numbers-label"></div>
+<div class="grid-actions">
+<button type="button" class="link-btn" id="surprise-btn">Surpresinha 🎲</button>
+<button type="button" class="link-btn" id="clear-btn">Limpar números</button>
+</div>
+<div id="turnstile-box"></div>
+<button type="submit" class="btn" id="submit-btn">Enviar aposta 🍀</button>
+<p id="status" role="status"></p>
+</form>
+</main>
+<script src="logo.js"></script>
+<script>
+(function(){
+'use strict';
+var START = Date.parse('2026-12-28T00:00:00-03:00');
+var END = Date.parse('2027-01-01T10:00:00-03:00');
+var isPreview = location.hostname.endsWith('.pages.dev');
+var $ = function(id){ return document.getElementById(id); };
+if (window.BBR_MEGA_LOGO) $('logo-mega').src = window.BBR_MEGA_LOGO;
+if (isPreview) $('preview-note').hidden = false;
+
+// Na prévia, ?simular=<data ISO> mostra os estados (antes/durante/depois)
+// sem esperar o calendário. Em produção o parâmetro é ignorado.
+var simOffset = 0;
+if (isPreview) {
+  var sim = new URLSearchParams(location.search).get('simular');
+  var simTime = sim ? Date.parse(sim) : NaN;
+  if (Number.isFinite(simTime)) simOffset = simTime - Date.now();
+}
+function now(){ return Date.now() + simOffset; }
+
+var selected = new Set();
+var grid = $('grid');
+var buttons = [];
+for (var n = 1; n <= 60; n++) {
+  (function(num){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'num';
+    b.textContent = String(num).padStart(2, '0');
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'Número ' + num);
+    b.addEventListener('click', function(){
+      if (selected.has(num)) selected.delete(num);
+      else if (selected.size < 6) selected.add(num);
+      renderNumbers();
+    });
+    buttons.push(b);
+    grid.appendChild(b);
+  })(n);
+}
+function renderNumbers(){
+  buttons.forEach(function(b, i){
+    var num = i + 1;
+    var on = selected.has(num);
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.disabled = !on && selected.size >= 6;
+  });
+  $('numbers-count').textContent = selected.size + '/6';
+  var chosen = $('chosen');
+  chosen.replaceChildren();
+  if (!selected.size) {
+    var empty = document.createElement('span');
+    empty.className = 'empty';
+    empty.textContent = 'Nenhum número escolhido ainda';
+    chosen.appendChild(empty);
+    return;
+  }
+  [...selected].sort(function(a,b){return a-b;}).forEach(function(num){
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = String(num).padStart(2, '0');
+    chosen.appendChild(chip);
+  });
+}
+$('clear-btn').addEventListener('click', function(){ selected.clear(); renderNumbers(); });
+$('surprise-btn').addEventListener('click', function(){
+  selected.clear();
+  while (selected.size < 6) selected.add(1 + Math.floor(Math.random() * 60));
+  renderNumbers();
+});
+renderNumbers();
+
+// Máscara leve do WhatsApp: (DD) 9XXXX-XXXX
+$('whatsapp').addEventListener('input', function(e){
+  var d = e.target.value.replace(/\D/g, '');
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+  d = d.slice(0, 11);
+  var out = d;
+  if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+  if (d.length > 7) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  else if (d.length > 6) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+  e.target.value = out;
+});
+
+var turnstileLoaded = false;
+function showForm(){
+  $('waiting-panel').hidden = true;
+  $('closed-panel').hidden = true;
+  $('done-panel').hidden = true;
+  $('mega-form').hidden = false;
+  if (!isPreview && !turnstileLoaded) {
+    turnstileLoaded = true;
+    var box = $('turnstile-box');
+    box.className = 'cf-turnstile';
+    box.setAttribute('data-sitekey', '0x4AAAAAAF9IfNym-K2_qp-6');
+    box.setAttribute('data-action', 'mega_virada');
+    box.setAttribute('data-theme', 'dark');
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
+}
+function showDone(numbersText){
+  $('mega-form').hidden = true;
+  $('waiting-panel').hidden = true;
+  $('closed-panel').hidden = true;
+  $('done-panel').hidden = false;
+  var box = $('done-numbers');
+  box.replaceChildren();
+  (numbersText || '').split(/\s+/).filter(Boolean).forEach(function(num){
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = num;
+    box.appendChild(chip);
+  });
+  if (!numbersText) $('done-text').textContent = 'Você já enviou sua aposta neste aparelho. É uma aposta por membro — boa sorte! 🍀';
+}
+$('again-btn').addEventListener('click', showForm);
+
+var pad = function(v){ return String(v).padStart(2, '0'); };
+var countdownTimer = null;
+function tickCountdown(){
+  var diff = START - now();
+  if (diff <= 0) { clearInterval(countdownTimer); initState(); return; }
+  $('cd-days').textContent = Math.floor(diff / 86400000);
+  $('cd-hours').textContent = pad(Math.floor(diff / 3600000) % 24);
+  $('cd-minutes').textContent = pad(Math.floor(diff / 60000) % 60);
+  $('cd-seconds').textContent = pad(Math.floor(diff / 1000) % 60);
+}
+function initState(){
+  var t = now();
+  if (!isPreview && t < START) {
+    $('waiting-panel').hidden = false;
+    tickCountdown();
+    countdownTimer = setInterval(tickCountdown, 1000);
+    return;
+  }
+  if (!isPreview && t >= END) {
+    $('closed-panel').hidden = false;
+    return;
+  }
+  // Prévia com simulação também mostra contagem/encerrado conforme a data.
+  if (isPreview && simOffset && t < START) {
+    $('waiting-panel').hidden = false;
+    tickCountdown();
+    countdownTimer = setInterval(tickCountdown, 1000);
+    return;
+  }
+  if (isPreview && simOffset && t >= END) {
+    $('closed-panel').hidden = false;
+    return;
+  }
+  showForm();
+  // Quem já apostou neste aparelho vê a confirmação ao voltar.
+  fetch('/api/mega-da-virada/status', {cache:'no-store'})
+    .then(function(r){ return r.json(); })
+    .then(function(data){ if (data && data.entered && !$('mega-form').hidden) showDone(''); })
+    .catch(function(){});
+}
+initState();
+
+$('mega-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var status = $('status');
+  var nick = $('nick').value.trim();
+  var whatsapp = $('whatsapp').value.trim();
+  if (nick.length < 2) { status.textContent = 'Informe seu nick/nome.'; $('nick').focus(); return; }
+  if (whatsapp.replace(/\D/g, '').length < 10) { status.textContent = 'Confira seu WhatsApp: informe DDD + número.'; $('whatsapp').focus(); return; }
+  if (selected.size !== 6) { status.textContent = 'Escolha exatamente 6 números (faltam ' + (6 - selected.size) + ').'; return; }
+  var token = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+  if (!token && !isPreview) { status.textContent = 'Aguarde a verificação de segurança e tente novamente.'; return; }
+  var btn = $('submit-btn');
+  btn.disabled = true;
+  status.textContent = 'Enviando...';
+  try {
+    var res = await fetch('/api/mega-da-virada/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({nick: nick, whatsapp: whatsapp, numbers: [...selected], turnstileToken: token})
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || 'Não foi possível enviar. Tente novamente.');
+    status.textContent = '';
+    showDone(data.numbers || '');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } catch (err) {
+    status.textContent = err.message;
+    if (window.turnstile) window.turnstile.reset();
+  } finally {
+    btn.disabled = false;
+  }
+});
+})();
+</script>
+<script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
+</body></html>

@@ -1,0 +1,136 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Mega da Virada na BBR — Painel</title><link rel="icon" type="image/png" href="/imagens/favicon.png">
+<link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217">
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;color:#eaffef;font:16px system-ui,-apple-system,sans-serif;min-height:100vh;background:#063d14}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(900px 520px at 85% -5%,rgba(255,213,79,.20),transparent 60%),
+ radial-gradient(820px 560px at -10% 30%,rgba(46,204,113,.26),transparent 60%),
+ linear-gradient(180deg,#0a6b24 0%,#075e1e 45%,#043d12 100%)}
+main{max-width:840px;margin:auto;padding:76px 14px 120px}
+@media(min-width:769px){main{padding-bottom:70px}}
+header{text-align:center}
+.logo-mega{display:block;width:min(80%,340px);height:auto;margin:0 auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+h1{margin:.2em 0 .1em;font-size:1.5rem;color:#ffe082;text-align:center}
+.subtitle{max-width:600px;margin:0 auto 18px;text-align:center;color:#d9f5cd;line-height:1.55;font-size:.97rem}
+.card{border:1px solid rgba(255,213,79,.4);border-radius:16px;background:linear-gradient(160deg,rgba(4,54,20,.92),rgba(6,84,30,.9));box-shadow:0 10px 28px rgba(0,0,0,.4);padding:18px;margin:16px 0}
+label{display:block;margin:0 0 7px;color:#cdeeb9;font-size:.92rem;font-weight:650}
+.auth-row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;min-width:0;font:inherit;padding:13px;border-radius:11px;background:rgba(2,36,12,.7);color:#fff;border:1px solid rgba(255,213,79,.4);outline:none}
+input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
+button{font:inherit;font-weight:800;padding:13px 22px;border-radius:11px;cursor:pointer;border:1px solid #ffe082;background:linear-gradient(110deg,#b8860b,#e0a800,#ffd54f);color:#3d2a00}
+button:active{transform:translateY(1px)}
+#message{text-align:center;color:#ffe9a8;min-height:1.4em;margin:14px 0 4px;font-weight:650}
+.total{text-align:center;color:#ffe082;font-weight:900;font-size:1.15rem;margin:18px 0 4px}
+.search-row{margin:14px 0 4px}
+.search-row input{width:100%}
+table{border-collapse:collapse;width:100%}
+td,th{padding:9px 6px;border-bottom:1px solid rgba(255,213,79,.22);text-align:left;vertical-align:top;word-break:break-word}
+th{color:#ffe082;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td.numbers{font-weight:850;color:#ffe082;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.whats{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.when{white-space:nowrap;color:#cdeeb9;font-size:.9rem}
+small{display:block;text-align:center;color:#a9d69a;margin-top:20px;line-height:1.5}
+.bbr-nav-home svg{width:25px!important;height:25px!important}
+@media(max-width:560px){main{padding:70px 10px 110px}.card{padding:14px}.auth-row{flex-direction:column}button{width:100%}td,th{padding:8px 4px;font-size:.93rem}}
+[hidden]{display:none!important}
+</style></head><body>
+<main>
+<header><img class="logo-mega" id="logo-mega" alt="Mega da Virada na BBR"><h1>🍀 Mega da Virada — Apostas</h1><p class="subtitle">Área de administração. Informe a chave de acesso (a mesma do painel do Awards) para consultar as apostas. O WhatsApp dos membros aparece só aqui.</p></header>
+<section class="card"><form id="auth"><label for="key">Chave de acesso</label><div class="auth-row"><input id="key" type="password" autocomplete="off" required><button>Consultar</button></div></form><p id="message" role="status"></p></section>
+<div id="results"></div>
+<small>Uma aposta por membro. Ganha quem acertar todos os números ou chegar mais perto; empate divide o prêmio de R$ 100,00.</small>
+</main>
+<script src="logo.js"></script>
+<script>
+if (window.BBR_MEGA_LOGO) document.getElementById('logo-mega').src = window.BBR_MEGA_LOGO;
+function formatWhats(digits){
+  var d = String(digits || '');
+  if (d.length === 11) return '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+  if (d.length === 10) return '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+  return d;
+}
+document.querySelector('#auth').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var msg = document.querySelector('#message'), out = document.querySelector('#results');
+  out.replaceChildren();
+  msg.textContent = 'Consultando...';
+  try {
+    var res = await fetch('/api/mega-da-virada/results', {
+      headers: {Authorization: 'Bearer ' + document.querySelector('#key').value},
+      cache: 'no-store'
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || 'Não foi possível consultar.');
+    var entries = data.entries || [];
+    msg.textContent = '';
+    var total = document.createElement('p');
+    total.className = 'total';
+    total.textContent = 'Total: ' + entries.length + (entries.length === 1 ? ' aposta' : ' apostas');
+    out.appendChild(total);
+    if (!entries.length) {
+      var p = document.createElement('p');
+      p.style.textAlign = 'center';
+      p.textContent = 'Ainda não há apostas.';
+      out.appendChild(p);
+      return;
+    }
+    var searchRow = document.createElement('div');
+    searchRow.className = 'search-row';
+    var search = document.createElement('input');
+    search.type = 'search';
+    search.placeholder = 'Buscar por nick, WhatsApp ou número (ex.: 07)';
+    search.setAttribute('aria-label', 'Buscar apostas');
+    searchRow.appendChild(search);
+    out.appendChild(searchRow);
+    var section = document.createElement('section');
+    section.className = 'card';
+    var table = document.createElement('table');
+    var thead = document.createElement('tr');
+    ['Nick / Nome', 'WhatsApp', 'Números', 'Data'].forEach(function(h){
+      var th = document.createElement('th'); th.textContent = h; thead.appendChild(th);
+    });
+    table.appendChild(thead);
+    var rows = entries.map(function(item){
+      var tr = document.createElement('tr');
+      var when = item.created_at ? new Date(item.created_at).toLocaleString('pt-BR', {
+        timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'
+      }) : '';
+      var cells = [
+        {text: item.nick, cls: ''},
+        {text: formatWhats(item.whatsapp), cls: 'whats'},
+        {text: item.numbers, cls: 'numbers'},
+        {text: when, cls: 'when'}
+      ];
+      cells.forEach(function(c){
+        var td = document.createElement('td');
+        if (c.cls) td.className = c.cls;
+        td.textContent = c.text;
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+      return {tr: tr, haystack: (item.nick + ' ' + item.whatsapp + ' ' + formatWhats(item.whatsapp) + ' ' + item.numbers).toLowerCase()};
+    });
+    section.appendChild(table);
+    out.appendChild(section);
+    search.addEventListener('input', function(){
+      var q = search.value.trim().toLowerCase();
+      var visible = 0;
+      rows.forEach(function(r){
+        var show = !q || r.haystack.includes(q);
+        r.tr.hidden = !show;
+        if (show) visible++;
+      });
+      total.textContent = q
+        ? visible + ' de ' + entries.length + (entries.length === 1 ? ' aposta' : ' apostas')
+        : 'Total: ' + entries.length + (entries.length === 1 ? ' aposta' : ' apostas');
+    });
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+});
+</script>
+<script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
+</body></html>
