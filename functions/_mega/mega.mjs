@@ -1,26 +1,15 @@
 import { verifyTurnstile } from '../_awards/turnstile.mjs';
 
 // ===== Mega da Virada BBR =====
-// ===== CONFIGURAÇÃO DA JANELA (único lugar) =====
-// Abertura oficial: 28/12/2026 às 00:00 (America/Sao_Paulo).
-// Fechamento: 01/01/2027 às 10:00 (1h antes do sorteio oficial).
-//
-// MEGA_COUNTDOWN_ENABLED controla o cronômetro:
-// - false (AGORA, a pedido do Fábio em 19/12): sem contagem regressiva,
-//   formulário aberto direto para ele testar na prática. Apostas feitas
-//   antes da abertura oficial são marcadas is_test=1: NÃO valem na Mega,
-//   NÃO aparecem como oficiais no painel e NÃO travam o WhatsApp de quem
-//   testou (a mesma pessoa aposta de novo, valendo, após a abertura).
-// - true (quando o Fábio mandar divulgar): volta a contagem regressiva
-//   até a abertura oficial e o backend rejeita apostas antes dela.
-// Para reativar o cronômetro, basta trocar false por true aqui e publicar;
-// a página lê esta configuração via /api/mega-da-virada/status.
-export const MEGA_OFFICIAL_START_ISO = '2026-12-28T00:00:00-03:00';
+// Decisão do Fábio em 19/12/2026: sem cronômetro e sem modo de teste.
+// As apostas já valem de verdade desde já (quando ele divulgar, o membro
+// aposta direto) e fecham em 01/01/2027 às 10:00 (America/Sao_Paulo),
+// 1h antes do sorteio oficial. Uma aposta por membro (trava WhatsApp).
+// Apostas gravadas no breve modo de teste (is_test=1) são convertidas
+// para oficiais na migração em ensureTable, sem apagar nada.
 export const MEGA_END_ISO = '2027-01-01T10:00:00-03:00';
-export const MEGA_COUNTDOWN_ENABLED = false;
-export const MEGA_START_ISO = MEGA_OFFICIAL_START_ISO;
 // Limite por rede: generoso para família/Wi-Fi compartilhado; a trava
-// principal de "uma aposta por pessoa" é o WhatsApp único.
+// principal de "uma aposta por membro" é o WhatsApp único.
 const MAX_ENTRIES_PER_IP = 5;
 const COOKIE_NAME = 'bbr_mega_virada_2026';
 
@@ -86,6 +75,7 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS mega_entries (
     ip_hash TEXT NOT NULL,
     cookie_hash TEXT NOT NULL,
     is_test INTEGER NOT NULL DEFAULT 0,
+    superseded INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
   )`;
 let tableReady = false;
@@ -100,15 +90,17 @@ async function ensureTable(db) {
     if (!/is_test/.test(info.sql || '')) {
       await db.prepare('ALTER TABLE mega_entries ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0').run();
     }
-    // Schema antigo tinha UNIQUE no WhatsApp, o que faria uma aposta de
-    // teste travar a oficial da mesma pessoa. Reconstrói sem esse UNIQUE;
-    // a unicidade oficial passa a ser o índice parcial abaixo.
+    if (!/superseded/.test(info.sql || '')) {
+      await db.prepare('ALTER TABLE mega_entries ADD COLUMN superseded INTEGER NOT NULL DEFAULT 0').run();
+    }
+    // Schema antigo tinha UNIQUE no WhatsApp. Reconstrói sem esse UNIQUE;
+    // a unicidade passa a ser o índice parcial abaixo.
     if (/whatsapp\s+TEXT\s+NOT\s+NULL\s+UNIQUE/i.test(info.sql || '')) {
       await db.batch([
         db.prepare(CREATE_TABLE.replace('mega_entries', 'mega_entries_new')),
         db.prepare(`INSERT INTO mega_entries_new
-          (id, nick, whatsapp, numbers, ip_hash, cookie_hash, is_test, created_at)
-          SELECT id, nick, whatsapp, numbers, ip_hash, cookie_hash, is_test, created_at
+          (id, nick, whatsapp, numbers, ip_hash, cookie_hash, is_test, superseded, created_at)
+          SELECT id, nick, whatsapp, numbers, ip_hash, cookie_hash, is_test, superseded, created_at
           FROM mega_entries`),
         db.prepare('DROP TABLE mega_entries'),
         db.prepare('ALTER TABLE mega_entries_new RENAME TO mega_entries'),
@@ -116,19 +108,37 @@ async function ensureTable(db) {
     }
   }
   await db.prepare('CREATE INDEX IF NOT EXISTS idx_mega_entries_ip ON mega_entries(ip_hash)').run();
-  // Uma aposta OFICIAL por WhatsApp; apostas de teste não entram aqui.
-  await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mega_official_whatsapp
-    ON mega_entries(whatsapp) WHERE is_test = 0`).run();
+  // Conversão do antigo modo de teste (19/12/2026): apostas is_test=1
+  // viram oficiais, sem apagar nada. Se o mesmo WhatsApp tiver mais de
+  // uma linha (teste + oficial, ou testes repetidos), a mais recente é
+  // a oficial vigente e as antigas ficam marcadas superseded=1 —
+  // preservadas no banco, fora do painel e da apuração.
+  const legacy = await db.prepare(
+    'SELECT COUNT(*) AS n FROM mega_entries WHERE is_test = 1'
+  ).first();
+  if (legacy?.n) {
+    await db.batch([
+      db.prepare('DROP INDEX IF EXISTS idx_mega_official_whatsapp'),
+      db.prepare(`UPDATE mega_entries SET superseded = 1 WHERE id IN (
+        SELECT e.id FROM mega_entries e WHERE EXISTS (
+          SELECT 1 FROM mega_entries newer
+          WHERE newer.whatsapp = e.whatsapp
+            AND (newer.created_at > e.created_at
+                 OR (newer.created_at = e.created_at AND newer.id > e.id))
+        ))`),
+      db.prepare('UPDATE mega_entries SET is_test = 0 WHERE is_test = 1'),
+    ]);
+  }
+  // Uma aposta vigente por WhatsApp.
+  await db.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_mega_whatsapp_unique
+    ON mega_entries(whatsapp) WHERE superseded = 0`).run();
   tableReady = true;
 }
 
 export async function megaStatus(request, env) {
   const data = {
-    countdownEnabled: MEGA_COUNTDOWN_ENABLED,
-    officialStart: MEGA_OFFICIAL_START_ISO,
     end: MEGA_END_ISO,
     entered: false,
-    testEntered: false,
   };
   const token = cookieValue(request, COOKIE_NAME);
   if (token && env?.MEGA_DB) {
@@ -136,13 +146,10 @@ export async function megaStatus(request, env) {
       await ensureTable(env.MEGA_DB);
       const salt = adminSecret(env) || 'bbr-mega-virada';
       const cookieHash = await sha256(salt + ':mega-cookie:' + token);
-      const rows = await env.MEGA_DB.prepare(
-        'SELECT is_test FROM mega_entries WHERE cookie_hash = ?'
-      ).bind(cookieHash).all();
-      for (const row of rows.results || []) {
-        if (row.is_test) data.testEntered = true;
-        else data.entered = true;
-      }
+      const row = await env.MEGA_DB.prepare(
+        'SELECT id FROM mega_entries WHERE cookie_hash = ? AND superseded = 0'
+      ).bind(cookieHash).first();
+      data.entered = Boolean(row);
     } catch { /* status é só dica de UI; formulário continua acessível */ }
   }
   return reply(200, data);
@@ -152,12 +159,10 @@ export async function submit(request, env) {
   const url = new URL(request.url);
   const isPreview = url.hostname.endsWith('.pages.dev');
   const now = Date.now();
-  // Antes da abertura oficial, aposta só entra como TESTE (is_test=1)
-  // e apenas com o cronômetro desligado; com ele ligado, rejeita.
-  const isTest = now < Date.parse(MEGA_OFFICIAL_START_ISO);
-  if (!isPreview) {
-    if (isTest && MEGA_COUNTDOWN_ENABLED) return reply(403, {error:'As apostas ainda não abriram. Elas começam dia 28/12.'});
-    if (now >= Date.parse(MEGA_END_ISO)) return reply(403, {error:'As apostas foram encerradas. Boa sorte! 🍀'});
+  // Sem cronômetro: aposta vale desde já, até o fechamento.
+  // (Na prévia o fechamento é ignorado para testar os estados.)
+  if (!isPreview && now >= Date.parse(MEGA_END_ISO)) {
+    return reply(403, {error:'As apostas foram encerradas. Boa sorte! 🍀'});
   }
   if (!env.MEGA_DB) return reply(503, {error:'Formulário indisponível.'});
   if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) return reply(415, {error:'Formato inválido.'});
@@ -171,7 +176,7 @@ export async function submit(request, env) {
   const numbers = normalizeNumbers(body?.numbers);
   if (!numbers) return reply(400, {error:'Escolha exatamente 6 números diferentes, de 01 a 60.'});
   // Turnstile anti-robô. Na prévia o widget pode não carregar fora do
-  // domínio oficial; lá o token é opcional (banco de teste separado).
+  // domínio oficial; lá o token é opcional (banco de prévia separado).
   const secret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
   if (!isPreview || body.turnstileToken) {
     if (typeof secret !== 'string' || !secret.trim()) return reply(503, {error:'Verificação de segurança indisponível.'});
@@ -190,26 +195,19 @@ export async function submit(request, env) {
     const numbersText = numbers.map(n => String(n).padStart(2, '0')).join(' ');
     const maxAge = Math.max(3600, Math.floor((Date.parse(MEGA_END_ISO) - now) / 1000) + 7 * 86400);
     const cookieHeader = {'Set-Cookie': `${COOKIE_NAME}=${token}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`};
-    // Duplicidade só dentro da mesma classe: teste não trava oficial.
     const existing = await db.prepare(
-      'SELECT id, is_test FROM mega_entries WHERE whatsapp = ? AND is_test = ?'
-    ).bind(whatsapp, isTest ? 1 : 0).first();
-    if (existing && !isTest) {
+      'SELECT id FROM mega_entries WHERE whatsapp = ? AND superseded = 0'
+    ).bind(whatsapp).first();
+    if (existing) {
       return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por membro — boa sorte! 🍀'});
     }
-    if (existing && isTest) {
-      // Re-teste com o mesmo WhatsApp só atualiza a aposta de teste.
-      await db.prepare('UPDATE mega_entries SET nick = ?, numbers = ?, ip_hash = ?, cookie_hash = ? WHERE id = ?')
-        .bind(nick, numbersText, ipHash, cookieHash, existing.id).run();
-      return reply(201, {ok:true, numbers:numbersText, test:true}, cookieHeader);
-    }
     const ipCount = await db.prepare(
-      'SELECT COUNT(*) AS total FROM mega_entries WHERE ip_hash = ? AND is_test = ?'
-    ).bind(ipHash, isTest ? 1 : 0).first();
+      'SELECT COUNT(*) AS total FROM mega_entries WHERE ip_hash = ? AND superseded = 0'
+    ).bind(ipHash).first();
     if ((ipCount?.total || 0) >= MAX_ENTRIES_PER_IP) return reply(429, {error:'Limite de apostas desta rede atingido.'});
-    await db.prepare('INSERT INTO mega_entries (nick, whatsapp, numbers, ip_hash, cookie_hash, is_test) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(nick, whatsapp, numbersText, ipHash, cookieHash, isTest ? 1 : 0).run();
-    return reply(201, {ok:true, numbers:numbersText, test:isTest}, cookieHeader);
+    await db.prepare('INSERT INTO mega_entries (nick, whatsapp, numbers, ip_hash, cookie_hash) VALUES (?, ?, ?, ?, ?)')
+      .bind(nick, whatsapp, numbersText, ipHash, cookieHash).run();
+    return reply(201, {ok:true, numbers:numbersText}, cookieHeader);
   } catch (err) {
     if (String(err?.message || '').includes('UNIQUE')) {
       return reply(409, {error:'Esse WhatsApp já tem uma aposta registrada. É uma aposta por membro — boa sorte! 🍀'});
@@ -232,11 +230,10 @@ export async function results(request, env) {
   try {
     await ensureTable(env.MEGA_DB);
     const data = await env.MEGA_DB.prepare(
-      'SELECT nick, whatsapp, numbers, is_test, created_at FROM mega_entries ORDER BY id'
+      'SELECT nick, whatsapp, numbers, created_at FROM mega_entries WHERE superseded = 0 ORDER BY id'
     ).all();
     const entries = data.results || [];
-    const testTotal = entries.filter(e => e.is_test).length;
-    return reply(200, {total: entries.length - testTotal, testTotal, entries});
+    return reply(200, {total: entries.length, entries});
   } catch {
     return reply(503, {error:'Resultados indisponíveis.'});
   }
