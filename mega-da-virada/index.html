@@ -66,6 +66,7 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 </div>
 </header>
 <div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — as apostas aqui vão para um banco de teste separado, não contam na Mega oficial.</div>
+<div class="preview-note" id="test-note" hidden>🧪 Modo de teste — a Mega ainda não foi divulgada. Apostas feitas agora são só teste e <b>não valem</b>; as oficiais começam dia 28/12.</div>
 
 <section class="card">
 <h2>🍀 Como funciona</h2>
@@ -95,7 +96,7 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 </div>
 
 <div class="notice" id="done-panel" hidden>
-<h2>✅ Aposta registrada!</h2>
+<h2 id="done-title">✅ Aposta registrada!</h2>
 <p id="done-text">Seus números já estão valendo. Boa sorte! 🍀</p>
 <div class="success-numbers" id="done-numbers"></div>
 <p>Resultado: sorteio oficial da Mega da Virada, dia <b>01/01 às 11h</b>.</p>
@@ -127,8 +128,13 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 <script>
 (function(){
 'use strict';
+// A janela e o liga/desliga do cronômetro vêm do backend
+// (functions/_mega/mega.mjs, via /api/mega-da-virada/status) —
+// configuração num único lugar. Os valores abaixo são só fallback.
 var START = Date.parse('2026-12-28T00:00:00-03:00');
 var END = Date.parse('2027-01-01T10:00:00-03:00');
+var COUNTDOWN = false;
+var enteredOfficial = false;
 var isPreview = location.hostname.endsWith('.pages.dev');
 var $ = function(id){ return document.getElementById(id); };
 if (window.BBR_MEGA_LOGO) $('logo-mega').src = window.BBR_MEGA_LOGO;
@@ -228,11 +234,14 @@ function showForm(){
     document.head.appendChild(s);
   }
 }
-function showDone(numbersText){
+function showDone(numbersText, isTest){
   $('mega-form').hidden = true;
   $('waiting-panel').hidden = true;
   $('closed-panel').hidden = true;
   $('done-panel').hidden = false;
+  $('done-title').textContent = isTest ? '🧪 Aposta de teste registrada!' : '✅ Aposta registrada!';
+  if (isTest) $('done-text').textContent = 'Isso foi só um teste e ainda não vale. Quando as apostas oficiais abrirem, dia 28/12, envie de novo para valer. 🍀';
+  else if (numbersText) $('done-text').textContent = 'Seus números já estão valendo. Boa sorte! 🍀';
   var box = $('done-numbers');
   box.replaceChildren();
   (numbersText || '').split(/\s+/).filter(Boolean).forEach(function(num){
@@ -257,35 +266,39 @@ function tickCountdown(){
 }
 function initState(){
   var t = now();
-  if (!isPreview && t < START) {
+  // Cronômetro só aparece se estiver ligado no backend (divulgação).
+  // Na prévia, ?simular= continua mostrando os estados por data.
+  var showCountdown = t < START && (COUNTDOWN || (isPreview && simOffset));
+  if (showCountdown) {
     $('waiting-panel').hidden = false;
     tickCountdown();
     countdownTimer = setInterval(tickCountdown, 1000);
     return;
   }
-  if (!isPreview && t >= END) {
+  if (t >= END && (!isPreview || simOffset)) {
     $('closed-panel').hidden = false;
     return;
   }
-  // Prévia com simulação também mostra contagem/encerrado conforme a data.
-  if (isPreview && simOffset && t < START) {
-    $('waiting-panel').hidden = false;
-    tickCountdown();
-    countdownTimer = setInterval(tickCountdown, 1000);
-    return;
-  }
-  if (isPreview && simOffset && t >= END) {
-    $('closed-panel').hidden = false;
-    return;
-  }
+  // Cronômetro desligado antes da abertura oficial = modo de teste.
+  if (!isPreview && !COUNTDOWN && t < START) $('test-note').hidden = false;
   showForm();
-  // Quem já apostou neste aparelho vê a confirmação ao voltar.
-  fetch('/api/mega-da-virada/status', {cache:'no-store'})
-    .then(function(r){ return r.json(); })
-    .then(function(data){ if (data && data.entered && !$('mega-form').hidden) showDone(''); })
-    .catch(function(){});
+  // Quem já tem aposta OFICIAL neste aparelho vê a confirmação ao voltar.
+  // Aposta de teste não esconde o formulário.
+  if (enteredOfficial && t >= START) showDone('');
 }
-initState();
+// Busca a configuração da janela no backend antes de decidir o estado.
+fetch('/api/mega-da-virada/status', {cache:'no-store'})
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    if (data) {
+      if (data.officialStart) START = Date.parse(data.officialStart);
+      if (data.end) END = Date.parse(data.end);
+      COUNTDOWN = Boolean(data.countdownEnabled);
+      enteredOfficial = Boolean(data.entered);
+    }
+  })
+  .catch(function(){})
+  .then(initState);
 
 $('mega-form').addEventListener('submit', async function(e){
   e.preventDefault();
@@ -309,7 +322,7 @@ $('mega-form').addEventListener('submit', async function(e){
     var data = await res.json().catch(function(){ return {}; });
     if (!res.ok) throw new Error(data.error || 'Não foi possível enviar. Tente novamente.');
     status.textContent = '';
-    showDone(data.numbers || '');
+    showDone(data.numbers || '', Boolean(data.test));
     window.scrollTo({top: 0, behavior: 'smooth'});
   } catch (err) {
     status.textContent = err.message;
