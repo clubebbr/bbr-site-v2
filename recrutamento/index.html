@@ -1,0 +1,156 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Recrutamento BBR — Entre para um clube</title><meta name="description" content="Quer entrar para a BBR? Informe sua tag do Brawl Stars e seu WhatsApp que um adm te chama."><link rel="icon" type="image/png" href="/imagens/favicon.png">
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;color:#fff;font:16px system-ui,-apple-system,sans-serif;min-height:100vh;background:#190033}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(900px 520px at 85% -5%,rgba(255,77,196,.20),transparent 60%),
+ radial-gradient(820px 560px at -10% 30%,rgba(117,0,214,.38),transparent 60%),
+ linear-gradient(180deg,#240046 0%,#190033 55%,#120024 100%)}
+main{max-width:620px;margin:auto;padding:16px 14px 120px}
+@media(min-width:769px){main{padding-bottom:70px}}
+header{text-align:center}
+.logo{display:block;width:min(52%,220px);height:auto;margin:6px auto 2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+h1{margin:.25em 0 .15em;font-size:clamp(1.55rem,6vw,2.1rem);line-height:1.15}
+h1 .grad{background:linear-gradient(100deg,#b26bff,#ff4dc4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{max-width:520px;margin:0 auto 18px;text-align:center;color:#d4c0e9;line-height:1.55;font-size:.98rem}
+.preview-note{background:rgba(255,213,79,.14);border:1px solid #ffd54f;color:#fff3c4;border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;margin:0 auto 16px;max-width:560px}
+.card{border:1px solid rgba(174,99,255,.4);border-radius:18px;background:rgba(43,5,83,.82);box-shadow:0 10px 28px rgba(0,0,0,.4);padding:20px 18px;margin:16px 0}
+label{display:block;color:#e7d8f5;font-size:.92rem;font-weight:650;margin:0 0 6px}
+.hint{color:#bfa8dd;font-size:.85rem;line-height:1.45;margin:-8px 0 14px}
+input[type=text],input[type=tel]{width:100%;font:inherit;padding:13px;border-radius:11px;background:rgba(15,0,36,.65);color:#fff;border:1px solid rgba(174,99,255,.45);outline:none;margin-bottom:14px;text-transform:none}
+#tag{text-transform:uppercase}
+input:focus{border-color:#ff4dc4;box-shadow:0 0 0 3px rgba(255,77,196,.25)}
+.btn{width:100%;padding:16px;border-radius:13px;font:inherit;font-size:1.05rem;font-weight:850;cursor:pointer;border:1px solid rgba(255,150,225,.7);background:linear-gradient(110deg,#7500d6,#c218c9,#ff4dc4);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.35);margin-top:6px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+#status{text-align:center;color:#ffd7f2;min-height:1.4em;margin:14px 0 0;font-weight:650;line-height:1.45}
+.cf-turnstile{display:flex;justify-content:center;margin:16px 0 0}
+.privacy{color:#bfa8dd;font-size:.85rem;line-height:1.5;text-align:center;margin:14px 6px 0}
+.notice{border:1px solid rgba(174,99,255,.45);border-radius:18px;background:rgba(43,5,83,.85);box-shadow:0 10px 28px rgba(0,0,0,.4);padding:28px 20px;text-align:center;margin:16px 0}
+.notice h2{margin:0 0 8px;font-size:1.35rem}
+.notice p{color:#e7d8f5;line-height:1.55;margin:.45em 0}
+.notice .club{display:inline-block;margin:10px 0 2px;padding:8px 16px;border-radius:999px;background:linear-gradient(110deg,rgba(117,0,214,.55),rgba(255,77,196,.45));border:1px solid rgba(255,150,225,.6);font-weight:850;font-size:1.05rem}
+[hidden]{display:none!important}
+.bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
+</style><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body><main>
+<header>
+<img class="logo" src="/imagens/logobbrbranco.png" alt="Clube BBR">
+<h1>Recrutamento <span class="grad">BBR</span></h1>
+<p class="subtitle">Quer entrar para um dos nossos clubes? Informe sua tag e seu WhatsApp que um adm te chama por lá.</p>
+</header>
+<div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — os cadastros aqui vão para um banco de teste separado e não contam no recrutamento oficial.</div>
+
+<div class="notice" id="done-panel" hidden>
+<h2 id="done-title">✅ Cadastro recebido!</h2>
+<p id="done-text"></p>
+<div><span class="club" id="done-club" hidden></span></div>
+<p id="done-note">Um adm vai te chamar no WhatsApp informado. Fica de olho por lá! 💜</p>
+</div>
+
+<form class="card" id="recrutamento-form" novalidate>
+<label for="tag">Sua tag no Brawl Stars</label>
+<input type="text" id="tag" name="tag" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="#2PP0VGR8Q">
+<p class="hint">A tag fica no seu perfil do jogo, embaixo do nick.</p>
+<label for="whatsapp">WhatsApp (com DDD)</label>
+<input type="tel" id="whatsapp" name="whatsapp" maxlength="16" autocomplete="tel" inputmode="tel" placeholder="(11) 98765-4321">
+<div id="turnstile-box"></div>
+<button type="submit" class="btn" id="submit-btn">Quero entrar na BBR 💜</button>
+<p id="status" role="status"></p>
+<p class="privacy">Seu número fica só com a administração da BBR, para te chamar sobre a vaga. Ele não aparece no site.</p>
+</form>
+</main>
+<script>
+(function(){
+'use strict';
+var isPreview = location.hostname.endsWith('.pages.dev');
+var $ = function(id){ return document.getElementById(id); };
+if (isPreview) $('preview-note').hidden = false;
+
+// Turnstile só em produção (na prévia o widget pode não carregar fora do
+// domínio oficial, mesmo padrão da Mega/Awards).
+if (!isPreview) {
+  var box = $('turnstile-box');
+  box.className = 'cf-turnstile';
+  box.setAttribute('data-sitekey', '0x4AAAAAAF9IfNym-K2_qp-6');
+  box.setAttribute('data-action', 'recrutamento');
+  box.setAttribute('data-theme', 'dark');
+  var s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+
+// Máscara leve do WhatsApp: (DD) 9XXXX-XXXX
+$('whatsapp').addEventListener('input', function(e){
+  var d = e.target.value.replace(/\D/g, '');
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+  d = d.slice(0, 11);
+  var out = d;
+  if (d.length > 2) out = '(' + d.slice(0, 2) + ') ' + d.slice(2);
+  if (d.length > 7) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  else if (d.length > 6) out = '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+  e.target.value = out;
+});
+
+function showDone(data){
+  $('recrutamento-form').hidden = true;
+  $('done-panel').hidden = false;
+  var nick = data.nick || '';
+  var club = $('done-club');
+  club.hidden = true;
+  if (data.alreadyMember) {
+    $('done-title').textContent = '✅ Cadastro recebido, ' + nick + '!';
+    $('done-text').textContent = 'Você já está em um clube da BBR:';
+    if (data.suggestedClub) { club.textContent = data.suggestedClub; club.hidden = false; }
+    $('done-note').textContent = 'Se a ideia é trocar de clube dentro da BBR, um adm te chama no WhatsApp informado. 💜';
+    return;
+  }
+  $('done-title').textContent = '✅ Cadastro recebido, ' + nick + '!';
+  if (data.suggestedClub && data.vacancies > 0) {
+    $('done-text').textContent = 'Pelos seus troféus, o clube indicado para você agora é:';
+    club.textContent = data.suggestedClub;
+    club.hidden = false;
+    $('done-note').textContent = 'Isso não garante a vaga: um adm confere seu perfil e te chama no WhatsApp informado. Fica de olho por lá! 💜';
+  } else if (data.suggestedClub) {
+    $('done-text').textContent = 'Pelos seus troféus, o clube indicado para você é o ' + data.suggestedClub + ', que está cheio no momento. Você entrou na lista de espera dele.';
+    $('done-note').textContent = 'Quando abrir vaga, um adm te chama no WhatsApp informado. 💜';
+  } else {
+    $('done-text').textContent = 'Seu cadastro foi salvo.';
+    $('done-note').textContent = 'Um adm vai conferir seu perfil e te chamar no WhatsApp informado. Fica de olho por lá! 💜';
+  }
+}
+
+$('recrutamento-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var status = $('status');
+  var tag = $('tag').value.trim();
+  var whatsapp = $('whatsapp').value.trim();
+  if (tag.replace(/[^a-z0-9]/gi, '').length < 3) { status.textContent = 'Informe sua tag do Brawl Stars.'; $('tag').focus(); return; }
+  if (whatsapp.replace(/\D/g, '').length < 10) { status.textContent = 'Confira seu WhatsApp: informe DDD + número.'; $('whatsapp').focus(); return; }
+  var token = document.querySelector('[name="cf-turnstile-response"]')?.value || '';
+  if (!token && !isPreview) { status.textContent = 'Aguarde a verificação de segurança e tente novamente.'; return; }
+  var btn = $('submit-btn');
+  btn.disabled = true;
+  status.textContent = 'Conferindo sua tag...';
+  try {
+    var res = await fetch('/api/recrutamento/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({tag: tag, whatsapp: whatsapp, turnstileToken: token})
+    });
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || 'Não foi possível enviar. Tente novamente.');
+    status.textContent = '';
+    showDone(data);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  } catch (err) {
+    status.textContent = err.message;
+    if (window.turnstile) window.turnstile.reset();
+  } finally {
+    btn.disabled = false;
+  }
+});
+})();
+</script>
+<script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
+</body></html>
