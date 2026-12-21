@@ -32,6 +32,22 @@ input:focus,select:focus{border-color:#ff4dc4;box-shadow:0 0 0 3px rgba(255,77,1
 .notice h2{margin:0 0 8px;font-size:1.35rem}
 .notice p{color:#e7d8f5;line-height:1.55;margin:.45em 0}
 .notice .club{display:inline-block;margin:10px 0 2px;padding:8px 16px;border-radius:999px;background:linear-gradient(110deg,rgba(117,0,214,.55),rgba(255,77,196,.45));border:1px solid rgba(255,150,225,.6);font-weight:850;font-size:1.05rem}
+
+#clubs-note{margin-top:0}
+.clubs-title{color:#e7d8f5;font-size:.92rem;font-weight:650;margin:2px 0 8px}
+.club-list{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+.club-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:#fff;background:rgba(15,0,36,.45);border:1px solid rgba(174,99,255,.35);border-radius:12px;padding:10px 12px;cursor:pointer}
+.club-row:hover{border-color:rgba(255,150,225,.65)}
+.club-row.selected{border-color:#ff4dc4;background:linear-gradient(110deg,rgba(117,0,214,.5),rgba(255,77,196,.28));box-shadow:0 0 0 2px rgba(255,77,196,.25)}
+.club-row .club-name{display:block;font-weight:800;font-size:.98rem;line-height:1.25}
+.club-row .club-req{display:block;color:#cdb2ea;font-size:.82rem;margin-top:2px}
+.vac-pill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:.74rem;font-weight:750;letter-spacing:.02em;white-space:nowrap}
+.vac-pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.vac-open{color:#4ade80;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.4)}
+.vac-open .dot{box-shadow:0 0 7px rgba(74,222,128,.9)}
+.vac-full{color:#ff8f8f;background:rgba(255,85,85,.1);border:1px solid rgba(255,85,85,.35)}
+.vac-wait{color:#cdb2ea;background:rgba(174,99,255,.12);border:1px solid rgba(174,99,255,.35)}
+@media(max-width:380px){.vac-pill{font-size:.68rem;padding:4px 8px}.club-row{padding:9px 10px}}
 [hidden]{display:none!important}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 </style><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body><main>
@@ -67,6 +83,9 @@ input:focus,select:focus{border-color:#ff4dc4;box-shadow:0 0 0 3px rgba(255,77,1
 <option value="2GLJJVJ9V">BBR⁵ — sem requisitos mínimos</option>
 </select>
 <p class="hint">É só uma preferência: a entrada depende de vaga e dos requisitos do clube.</p>
+<p class="clubs-title" id="clubs-title">Clubes e vagas</p>
+<div class="club-list" id="club-list" role="group" aria-labelledby="clubs-title"></div>
+<p class="hint" id="clubs-note">Toque em um clube para marcá-lo como sua preferência.</p>
 <div id="turnstile-box"></div>
 <button type="submit" class="btn" id="submit-btn">Quero entrar na BBR</button>
 <p id="status" role="status"></p>
@@ -93,6 +112,83 @@ if (!isPreview) {
   s.async = true; s.defer = true;
   document.head.appendChild(s);
 }
+
+// vagas:inicio
+var BBR_CLUBS_VAGAS = [
+  {tag:'882UJP9GR', name:'BBR | ESPORTS', requirement:'Lendária 1+'},
+  {tag:'CQYU8RQP', name:'BBR | Elite', requirement:'100 mil+ troféus'},
+  {tag:'882GLYJ8C', name:'BBR¹', requirement:'20 mil+ troféus'},
+  {tag:'2GLJJJQU9', name:'BBR²', requirement:'20 mil+ troféus'},
+  {tag:'2GP2RLLVL', name:'BBR³', requirement:'20 mil+ troféus'},
+  {tag:'2UCVYQGGP', name:'BBR⁴', requirement:'20 mil+ troféus'},
+  {tag:'2GLJJVJ9V', name:'BBR⁵', requirement:'sem requisitos mínimos'}
+];
+function vacancyInfo(memberCount){
+  var count = Number(memberCount);
+  if (!Number.isFinite(count) || count < 0) return {spots:null, label:'vagas indisponíveis', cls:'vac-wait'};
+  var spots = Math.max(0, 30 - count);
+  if (spots === 0) return {spots:0, label:'Cheio — entre na fila', cls:'vac-full'};
+  if (spots === 1) return {spots:1, label:'1 vaga disponível', cls:'vac-open'};
+  return {spots:spots, label:spots + ' vagas disponíveis', cls:'vac-open'};
+}
+// vagas:fim
+
+(function renderClubs(){
+  var list = $('club-list');
+  var select = $('preferred-club');
+  var rows = {};
+  BBR_CLUBS_VAGAS.forEach(function(club){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'club-row';
+    btn.dataset.tag = club.tag;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Preferir ' + club.name + ' (' + club.requirement + ')');
+    btn.innerHTML = '<span><span class="club-name"></span><span class="club-req"></span></span>' +
+      '<span class="vac-pill vac-wait"><span class="dot"></span><span class="vac-text">consultando vagas</span></span>';
+    btn.querySelector('.club-name').textContent = club.name;
+    btn.querySelector('.club-req').textContent = club.requirement;
+    btn.addEventListener('click', function(){
+      select.value = club.tag;
+      markSelected();
+    });
+    rows[club.tag] = btn;
+    list.appendChild(btn);
+  });
+  function markSelected(){
+    BBR_CLUBS_VAGAS.forEach(function(club){
+      var selected = select.value === club.tag;
+      rows[club.tag].classList.toggle('selected', selected);
+      rows[club.tag].setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+  select.addEventListener('change', markSelected);
+  markSelected();
+
+  // Mesma fonte/cache da página de Clubes: bbr-api /v1/clubs/:tag
+  // (cache transitório de 300s no Worker + Cache-Control de 60s).
+  var failures = 0;
+  BBR_CLUBS_VAGAS.forEach(function(club){
+    fetch('https://bbr-api.clubebrawlersbrasil.workers.dev/v1/clubs/' + club.tag)
+      .then(function(res){ if (!res.ok) throw new Error(res.status); return res.json(); })
+      .then(function(data){
+        var count = Array.isArray(data.members) ? data.members.length : data.membersCount;
+        var info = vacancyInfo(count);
+        var pill = rows[club.tag].querySelector('.vac-pill');
+        pill.className = 'vac-pill ' + info.cls;
+        pill.querySelector('.vac-text').textContent = info.label;
+      })
+      .catch(function(){
+        failures += 1;
+        var pill = rows[club.tag].querySelector('.vac-pill');
+        pill.className = 'vac-pill vac-wait';
+        pill.querySelector('.vac-text').textContent = 'vagas indisponíveis';
+        if (failures === BBR_CLUBS_VAGAS.length) {
+          $('clubs-note').textContent = 'Vagas indisponíveis no momento. Você ainda pode enviar o cadastro normalmente.';
+        }
+      });
+  });
+})();
 
 // Máscara leve do WhatsApp: (DD) 9XXXX-XXXX
 $('whatsapp').addEventListener('input', function(e){
