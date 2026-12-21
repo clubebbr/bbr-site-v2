@@ -93,7 +93,7 @@ function pillClass(status){
   return 'pill pill-novo';
 }
 function waLink(item){
-  var clube = item.suggested_club ? ' O clube indicado para você foi o ' + item.suggested_club + '.' : '';
+  var clube = item.preferred_club ? ' Sua preferência de clube foi: ' + item.preferred_club + '.' : '';
   var text = 'Olá, ' + item.nick + '! Aqui é da administração da BBR 💜 ' +
     'Você se cadastrou no recrutamento pelo site.' + clube +
     ' Podemos conversar sobre a sua entrada?';
@@ -239,9 +239,7 @@ $('auth').addEventListener('submit', async function(e){
     var lines = [
       '#' + item.tag + ' • ' + Number(item.trophies || 0).toLocaleString('pt-BR') + ' troféus',
       'Clube atual: ' + (item.current_club || 'sem clube'),
-      'Indicado: ' + (item.suggested_club || 'a definir') +
-        (item.vacancies === null || item.vacancies === undefined ? '' :
-          item.vacancies > 0 ? ' (' + item.vacancies + (item.vacancies === 1 ? ' vaga' : ' vagas') + ' no cadastro)' : ' (cheio no cadastro)'),
+      'Preferência: ' + (item.preferred_club || 'sem preferência'),
       'WhatsApp: ' + formatWhats(item.whatsapp) + (when ? ' • ' + when : '')
     ];
     lines.forEach(function(line, i){

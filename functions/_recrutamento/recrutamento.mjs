@@ -2,41 +2,44 @@ import { verifyTurnstile } from '../_awards/turnstile.mjs';
 import { normalizeWhatsapp } from '../_mega/mega.mjs';
 
 // ===== Recrutamento BBR =====
-// Formulário público em /recrutamento: o jogador informa tag + WhatsApp,
-// o servidor valida a tag na API oficial (via Worker bbr-api, que guarda a
-// chave da Supercell — ela nunca chega ao Pages nem ao navegador), indica
-// o clube da BBR compatível com vaga e grava no D1 (RECRUTAMENTO_DB).
+// Formulário público em /recrutamento: o jogador informa tag + WhatsApp e
+// pode indicar preferência por um clube (ou sem preferência); o servidor
+// valida a tag na API oficial (via Worker bbr-api, que guarda a chave da
+// Supercell — ela nunca chega ao Pages nem ao navegador) e grava no D1
+// (RECRUTAMENTO_DB). Não há indicação automática de clube.
 // O WhatsApp só aparece no painel /recrutamento/painel (mesma chave do
 // painel do Awards/Mega). Zero KV, zero R2: só linhas de texto no D1.
 //
-// Prévia (21/12/2026): RECRUTAMENTO_DB está ligado SÓ no ambiente preview
-// (banco bbr-recrutamento-preview). Produção não tem esse binding, então
-// mesmo que este código fosse publicado sem o binding de produção, o
-// formulário responderia "indisponível" em vez de gravar em outro banco.
+// RECRUTAMENTO_DB: produção usa bbr-recrutamento e a prévia usa
+// bbr-recrutamento-preview (bindings separados por ambiente).
 
 const BBR_API_BASE = 'https://bbr-api.clubebrawlersbrasil.workers.dev/v1';
 const TAG_PATTERN = /^[0289PYLQGRJCUV]{3,15}$/;
 const MAX_ENTRIES_PER_IP = 5;
 export const STATUSES = ['novo', 'contatado', 'entrou', 'lista de espera', 'recusado'];
 
-// Clubes da BBR em ordem de "nível" para a indicação. O requisito de
-// troféus vem do próprio clube na API (requiredTrophies), igual ao que a
-// home mostra; os valores abaixo são só fallback se a API não trouxer.
-// - ESPORTS fica fora da indicação automática: o requisito dele no site é
-//   "Lendária 1+" (ranqueado), que não dá para conferir só pelos troféus.
-//   Quem já está no ESPORTS é reconhecido como membro atual.
-// - BBR⁵ é "sem requisitos mínimos" no site, então entra com mínimo 0
-//   (a API do clube marca 10 mil, mas quem decide é o adm no contato).
-const BBR_CLUBS = [
-  { tag: 'CQYU8RQP', fallbackMin: 100000 }, // BBR | Elite — 100 mil+
-  { tag: '882GLYJ8C', fallbackMin: 20000 }, // BBR¹
-  { tag: '2GLJJJQU9', fallbackMin: 20000 }, // BBR²
-  { tag: '2GP2RLLVL', fallbackMin: 20000 }, // BBR³
-  { tag: '2UCVYQGGP', fallbackMin: 20000 }, // BBR⁴
-  { tag: '2GLJJVJ9V', fallbackMin: 0 },     // BBR⁵ — sem requisitos
+// Clubes da BBR na ordem do site (script.js), com os requisitos que a
+// home mostra nos cards. A preferência do jogador é validada contra esta
+// lista; o nome gravado vem daqui, nunca do navegador.
+export const BBR_CLUBS = [
+  { tag: '882UJP9GR', name: 'BBR | ESPORTS', requirement: 'Lendária 1+' },
+  { tag: 'CQYU8RQP', name: 'BBR | Elite', requirement: '100 mil+ troféus' },
+  { tag: '882GLYJ8C', name: 'BBR¹', requirement: '20 mil+ troféus' },
+  { tag: '2GLJJJQU9', name: 'BBR²', requirement: '20 mil+ troféus' },
+  { tag: '2GP2RLLVL', name: 'BBR³', requirement: '20 mil+ troféus' },
+  { tag: '2UCVYQGGP', name: 'BBR⁴', requirement: '20 mil+ troféus' },
+  { tag: '2GLJJVJ9V', name: 'BBR⁵', requirement: 'Sem requisitos mínimos' },
 ];
-const ESPORTS_TAG = '882UJP9GR';
-const ALL_BBR_TAGS = new Set([...BBR_CLUBS.map(c => c.tag), ESPORTS_TAG]);
+const CLUBS_BY_TAG = new Map(BBR_CLUBS.map(c => [c.tag, c]));
+
+// Preferência de clube: vazio/ausente = sem preferência (null). Qualquer
+// outro valor precisa ser a tag de um clube da BBR da lista acima.
+export function normalizePreference(raw) {
+  if (raw === undefined || raw === null || raw === '') return { ok: true, club: null };
+  if (typeof raw !== 'string') return { ok: false, club: null };
+  const club = CLUBS_BY_TAG.get(raw.trim().replace(/^#/, '').toUpperCase());
+  return club ? { ok: true, club } : { ok: false, club: null };
+}
 
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const reply = (status, data, extra = {}) => new Response(JSON.stringify(data), { status, headers: { ...headers, ...extra } });
@@ -73,41 +76,6 @@ export function normalizeTag(raw) {
 
 export { normalizeWhatsapp };
 
-// Indica o clube: o de maior nível que o jogador alcança pelos troféus E
-// que tem vaga agora. Se todos os que ele alcança estão cheios, indica o
-// de maior nível alcançado com vacancies=0 (lista de espera). clubs é um
-// mapa tag -> {name, members, requiredTrophies} vindo da API; clube que
-// falhou na consulta entra como desconhecido (vaga null) e não é indicado
-// como "com vaga".
-export function suggestClub(player, clubs) {
-  const currentTag = String(player?.club?.tag || '').replace(/^#/, '').toUpperCase();
-  if (ALL_BBR_TAGS.has(currentTag)) {
-    const known = clubs?.[currentTag];
-    return {
-      alreadyMember: true,
-      tag: currentTag,
-      name: player.club.name || known?.name || 'BBR',
-      vacancies: known ? Math.max(0, 30 - known.members) : null,
-    };
-  }
-  const trophies = Number(player?.trophies) || 0;
-  const eligible = [];
-  for (const club of BBR_CLUBS) {
-    const known = clubs?.[club.tag];
-    if (!known) continue;
-    const min = club.tag === '2GLJJVJ9V'
-      ? 0
-      : (Number.isFinite(known.requiredTrophies) ? known.requiredTrophies : club.fallbackMin);
-    if (trophies >= min) {
-      eligible.push({ tag: club.tag, name: known.name, vacancies: Math.max(0, 30 - known.members) });
-    }
-  }
-  if (!eligible.length) return { alreadyMember: false, tag: null, name: null, vacancies: null };
-  const withVacancy = eligible.find(c => c.vacancies > 0);
-  const chosen = withVacancy || eligible[0];
-  return { alreadyMember: false, tag: chosen.tag, name: chosen.name, vacancies: chosen.vacancies };
-}
-
 async function fetchJson(url, fetcher) {
   const res = await fetcher(url, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) {
@@ -118,25 +86,10 @@ async function fetchJson(url, fetcher) {
   return res.json();
 }
 
-// Busca jogador + os 7 clubes no Worker bbr-api (cache de 5 min lá).
-// fetcher injetável para teste.
-export async function fetchPlayerAndClubs(tag, fetcher = fetch) {
-  const player = await fetchJson(`${BBR_API_BASE}/players/${encodeURIComponent(tag)}`, fetcher);
-  const tags = [...BBR_CLUBS.map(c => c.tag), ESPORTS_TAG];
-  const results = await Promise.allSettled(
-    tags.map(t => fetchJson(`${BBR_API_BASE}/clubs/${t}`, fetcher))
-  );
-  const clubs = {};
-  results.forEach((r, i) => {
-    if (r.status === 'fulfilled' && r.value) {
-      clubs[tags[i]] = {
-        name: r.value.name || tags[i],
-        members: Array.isArray(r.value.members) ? r.value.members.length : 30,
-        requiredTrophies: Number(r.value.requiredTrophies),
-      };
-    }
-  });
-  return { player, clubs };
+// Busca só o jogador no Worker bbr-api (cache de 5 min lá). Sem indicação
+// automática de clube, não há consulta de vagas. fetcher injetável p/ teste.
+export async function fetchPlayer(tag, fetcher = fetch) {
+  return fetchJson(`${BBR_API_BASE}/players/${encodeURIComponent(tag)}`, fetcher);
 }
 
 const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS recrutamento_entries (
@@ -147,9 +100,8 @@ const CREATE_TABLE = `CREATE TABLE IF NOT EXISTS recrutamento_entries (
     trophies INTEGER NOT NULL DEFAULT 0,
     current_club TEXT,
     current_club_tag TEXT,
-    suggested_club TEXT,
-    suggested_club_tag TEXT,
-    vacancies INTEGER,
+    preferred_club TEXT,
+    preferred_club_tag TEXT,
     status TEXT NOT NULL DEFAULT 'novo',
     admin_note TEXT NOT NULL DEFAULT '',
     ip_hash TEXT NOT NULL DEFAULT '',
@@ -160,6 +112,19 @@ let tableReady = false;
 async function ensureTable(db) {
   if (tableReady) return;
   await db.prepare(CREATE_TABLE).run();
+  // Migração: tabelas criadas antes da preferência de clube (21/12/2026)
+  // ganham as colunas novas sem perder os cadastros existentes. As colunas
+  // antigas de indicação (suggested_club etc.) ficam no banco, sem uso.
+  const cols = await db.prepare(
+    "SELECT name FROM pragma_table_info('recrutamento_entries')"
+  ).all();
+  const names = new Set((cols.results || []).map(r => r.name));
+  if (!names.has('preferred_club')) {
+    await db.prepare('ALTER TABLE recrutamento_entries ADD COLUMN preferred_club TEXT').run();
+  }
+  if (!names.has('preferred_club_tag')) {
+    await db.prepare('ALTER TABLE recrutamento_entries ADD COLUMN preferred_club_tag TEXT').run();
+  }
   tableReady = true;
 }
 
@@ -175,6 +140,8 @@ export async function submit(request, env, fetcher = fetch) {
   if (!tag) return reply(400, { error: 'Confira sua tag: ela fica no seu perfil do Brawl Stars, ex.: #2PP0VGR8Q.' });
   const whatsapp = normalizeWhatsapp(body?.whatsapp);
   if (!whatsapp) return reply(400, { error: 'Confira seu WhatsApp: informe DDD + número, ex.: (11) 98765-4321.' });
+  const preference = normalizePreference(body?.preferredClubTag);
+  if (!preference.ok) return reply(400, { error: 'Clube de preferência inválido. Escolha um clube da lista ou deixe sem preferência.' });
   // Turnstile anti-robô. Na prévia o widget pode não carregar fora do
   // domínio oficial; lá o token é opcional (banco de prévia separado).
   const secret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
@@ -184,9 +151,9 @@ export async function submit(request, env, fetcher = fetch) {
     if (!ok && !isPreview) return reply(403, { error: 'Não foi possível verificar o acesso. Atualize a página e tente novamente.' });
   }
 
-  let player, clubs;
+  let player;
   try {
-    ({ player, clubs } = await fetchPlayerAndClubs(tag, fetcher));
+    player = await fetchPlayer(tag, fetcher);
   } catch (err) {
     if (err?.status === 404) return reply(400, { error: 'Tag não encontrada no Brawl Stars. Confira e tente de novo.' });
     return reply(502, { error: 'Não foi possível conferir sua tag agora. Tente novamente em instantes.' });
@@ -196,7 +163,6 @@ export async function submit(request, env, fetcher = fetch) {
   const trophies = Number(player?.trophies) || 0;
   const currentClub = player?.club?.name ? String(player.club.name) : null;
   const currentClubTag = player?.club?.tag ? String(player.club.tag).replace(/^#/, '').toUpperCase() : null;
-  const suggestion = suggestClub(player, clubs);
 
   const db = env.RECRUTAMENTO_DB;
   try {
@@ -216,36 +182,34 @@ export async function submit(request, env, fetcher = fetch) {
       }
     }
     // Uma linha por tag: reenviar atualiza os dados (número novo, troféus,
-    // clube indicado) sem duplicar e sem apagar observação do adm. Se já
+    // preferência) sem duplicar e sem apagar observação do adm. Se já
     // tinha sido recusado ou já entrou e se cadastrou de novo, volta para
     // "novo" para o adm ver; os outros status são mantidos.
     await db.prepare(`INSERT INTO recrutamento_entries
         (tag, nick, whatsapp, trophies, current_club, current_club_tag,
-         suggested_club, suggested_club_tag, vacancies, ip_hash)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         preferred_club, preferred_club_tag, ip_hash)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(tag) DO UPDATE SET
         nick = excluded.nick,
         whatsapp = excluded.whatsapp,
         trophies = excluded.trophies,
         current_club = excluded.current_club,
         current_club_tag = excluded.current_club_tag,
-        suggested_club = excluded.suggested_club,
-        suggested_club_tag = excluded.suggested_club_tag,
-        vacancies = excluded.vacancies,
+        preferred_club = excluded.preferred_club,
+        preferred_club_tag = excluded.preferred_club_tag,
         ip_hash = excluded.ip_hash,
         status = CASE WHEN recrutamento_entries.status IN ('recusado', 'entrou')
                       THEN 'novo' ELSE recrutamento_entries.status END,
         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')`)
       .bind(tag, nick, whatsapp, trophies, currentClub, currentClubTag,
-        suggestion.name, suggestion.tag, suggestion.vacancies, ipHash).run();
+        preference.club?.name ?? null, preference.club?.tag ?? null, ipHash).run();
     return reply(existing ? 200 : 201, {
       ok: true,
       updated: Boolean(existing),
       nick,
       trophies,
-      alreadyMember: suggestion.alreadyMember,
-      suggestedClub: suggestion.name,
-      vacancies: suggestion.vacancies,
+      preferredClub: preference.club?.name ?? null,
+      preferredClubTag: preference.club?.tag ?? null,
     });
   } catch {
     return reply(503, { error: 'Não foi possível salvar seu cadastro. Tente novamente.' });
@@ -274,8 +238,9 @@ export async function list(request, env) {
   try {
     await ensureTable(env.RECRUTAMENTO_DB);
     const data = await env.RECRUTAMENTO_DB.prepare(
-      `SELECT id, tag, nick, whatsapp, trophies, current_club, suggested_club,
-              vacancies, status, admin_note, created_at, updated_at
+      `SELECT id, tag, nick, whatsapp, trophies, current_club,
+              preferred_club, preferred_club_tag,
+              status, admin_note, created_at, updated_at
        FROM recrutamento_entries
        ORDER BY updated_at DESC, id DESC
        LIMIT 500`
