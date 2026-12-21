@@ -1,0 +1,377 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Recrutamento BBR — Painel</title><link rel="icon" type="image/png" href="/imagens/favicon.png"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217">
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;color:#fff;font:16px system-ui,-apple-system,sans-serif;min-height:100vh;background:#190033}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(900px 520px at 85% -5%,rgba(255,77,196,.18),transparent 60%),
+ radial-gradient(820px 560px at -10% 30%,rgba(117,0,214,.36),transparent 60%),
+ linear-gradient(180deg,#240046 0%,#190033 55%,#120024 100%)}
+main{max-width:840px;margin:auto;padding:76px 14px 120px}
+@media(min-width:769px){main{padding-bottom:70px}}
+header{text-align:center}
+.logo{display:block;width:min(28%,100px);height:auto;margin:0 auto 2px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4))}
+h1{margin:8px 0 5px;font-family:Poppins,Arial,sans-serif;font-weight:800;font-size:clamp(1.7rem,5.5vw,2.4rem);line-height:1.15;letter-spacing:-.04em;text-align:center}
+h1 em{font-style:normal;color:#dcb5ff}
+.subtitle{max-width:600px;margin:0 auto 18px;text-align:center;color:#d4c0e9;line-height:1.55;font-size:.97rem}
+.preview-note{background:rgba(255,213,79,.14);border:1px solid #ffd54f;color:#fff3c4;border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;margin:0 auto 16px;max-width:600px}
+.card{border:1px solid rgba(174,99,255,.4);border-radius:16px;background:rgba(43,5,83,.82);box-shadow:0 10px 28px rgba(0,0,0,.4);padding:18px;margin:16px 0}
+label{display:block;margin:0 0 7px;color:#e7d8f5;font-size:.92rem;font-weight:650}
+.auth-row{display:flex;gap:10px;flex-wrap:wrap}
+input,select,textarea{font:inherit;padding:12px;border-radius:11px;background:rgba(15,0,36,.65);color:#fff;border:1px solid rgba(174,99,255,.45);outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:#ff4dc4;box-shadow:0 0 0 3px rgba(255,77,196,.25)}
+.auth-row input{flex:1 1 220px}
+button{font:inherit;font-weight:800;padding:12px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,150,225,.7);background:linear-gradient(110deg,#7500d6,#c218c9,#ff4dc4);color:#fff}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.6;cursor:wait}
+#message{text-align:center;color:#ffd7f2;min-height:1.4em;margin:14px 0 4px;font-weight:650;line-height:1.45}
+.total{text-align:center;color:#e7d8f5;font-weight:850;font-size:1.08rem;margin:18px 0 4px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.filters input{flex:2 1 200px}
+.filters select{flex:1 1 150px}
+.entry{border:1px solid rgba(174,99,255,.35);border-radius:16px;background:rgba(43,5,83,.82);box-shadow:0 8px 22px rgba(0,0,0,.35);padding:16px;margin:14px 0}
+.entry-head{display:flex;align-items:flex-start;gap:10px}
+.entry-title{flex:1 1 auto;min-width:0}
+.nick{font-weight:850;font-size:1.08rem;line-height:1.3;overflow-wrap:anywhere}
+.meta{color:#cdb4ea;font-size:.9rem;line-height:1.55;margin-top:3px;overflow-wrap:anywhere}
+.meta b{color:#fff}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;letter-spacing:.02em;white-space:nowrap;border:1px solid rgba(255,255,255,.35)}
+.pill-novo{background:rgba(255,77,196,.28);color:#ffd7f2}
+.pill-contatado{background:rgba(255,213,79,.22);color:#ffe9a8}
+.pill-entrou{background:rgba(46,204,113,.25);color:#b9f5d2}
+.pill-espera{background:rgba(100,170,255,.25);color:#c9e4ff}
+.pill-recusado{background:rgba(255,90,90,.22);color:#ffc4c4}
+.delete-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:10px;border:1px solid rgba(174,99,255,.45);background:rgba(15,0,36,.55);color:#ffb3a7;font-size:1rem;font-weight:800;line-height:1}
+.delete-btn:hover,.delete-btn:focus-visible{border-color:rgba(255,138,128,.8);color:#ff8a80;outline:none}
+.entry-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px;align-items:stretch}
+.wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 190px;padding:12px 16px;border-radius:11px;background:linear-gradient(110deg,#128c4b,#25d366);border:1px solid rgba(150,255,195,.7);color:#04240f;font-weight:850;text-decoration:none;text-align:center}
+.wa-btn svg{width:19px;height:19px;flex:0 0 auto}
+.entry-actions select{flex:1 1 150px}
+.note-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.note-row textarea{flex:1 1 220px;min-height:44px;resize:vertical}
+.note-row button{flex:0 1 auto;background:rgba(117,0,214,.45)}
+small{display:block;text-align:center;color:#bfa8dd;margin-top:20px;line-height:1.5}
+.modal-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,0,26,.74);backdrop-filter:blur(3px)}
+.modal{width:min(100%,420px);border:1px solid rgba(174,99,255,.5);border-radius:16px;background:linear-gradient(160deg,#2b0553,#190033);box-shadow:0 16px 40px rgba(0,0,0,.5);padding:22px;text-align:center}
+.modal h2{margin:0 0 10px;font-size:1.2rem}
+.modal p{margin:0 0 8px;line-height:1.55;overflow-wrap:anywhere}
+.modal .hint{color:#cdb4ea;font-size:.9rem}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1}
+.modal .cancel-btn{background:rgba(15,0,36,.6);border:1px solid rgba(174,99,255,.45);color:#fff}
+.modal .confirm-btn{background:linear-gradient(110deg,#8e1414,#c62828);border:1px solid #ff8a80;color:#fff}
+[hidden]{display:none!important}
+.bbr-nav-home svg{width:25px!important;height:25px!important}
+@media(max-width:560px){main{padding:70px 10px 110px}.card,.entry{padding:14px}.auth-row{flex-direction:column}.auth-row input{flex:none;width:100%}.auth-row button{width:100%}}
+</style></head><body>
+<main>
+<header><img class="logo" src="/imagens/logobbrbranco.png" alt="Clube BBR"><h1>Recrutamento <em>BBR</em> — Cadastros</h1><p class="subtitle">Área de administração. Informe a chave de acesso (a mesma do painel do Awards/Mega) para ver quem se cadastrou. O WhatsApp dos jogadores aparece só aqui.</p></header>
+<div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — estes cadastros estão no banco de teste separado, não no recrutamento oficial.</div>
+<section class="card"><form id="auth"><label for="key">Chave de acesso</label><div class="auth-row"><input id="key" type="password" autocomplete="off" required><button>Consultar</button></div></form><p id="message" role="status"></p></section>
+<div id="results"></div>
+<small>Cadastro novo entra como “novo”. Se o jogador enviar de novo, os dados atualizam sem duplicar.</small>
+</main>
+<script>
+(function(){
+'use strict';
+var STATUSES = ['novo', 'contatado', 'entrou', 'lista de espera', 'recusado'];
+var $ = function(id){ return document.getElementById(id); };
+if (location.hostname.endsWith('.pages.dev')) $('preview-note').hidden = false;
+
+function formatWhats(digits){
+  var d = String(digits || '');
+  if (d.length === 11) return '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+  if (d.length === 10) return '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+  return d;
+}
+function pillClass(status){
+  if (status === 'contatado') return 'pill pill-contatado';
+  if (status === 'entrou') return 'pill pill-entrou';
+  if (status === 'lista de espera') return 'pill pill-espera';
+  if (status === 'recusado') return 'pill pill-recusado';
+  return 'pill pill-novo';
+}
+function waLink(item){
+  var clube = item.suggested_club ? ' O clube indicado para você foi o ' + item.suggested_club + '.' : '';
+  var text = 'Olá, ' + item.nick + '! Aqui é da administração da BBR 💜 ' +
+    'Você se cadastrou no recrutamento pelo site.' + clube +
+    ' Podemos conversar sobre a sua entrada?';
+  return 'https://wa.me/55' + item.whatsapp + '?text=' + encodeURIComponent(text);
+}
+function api(path, options){
+  options = options || {};
+  options.headers = Object.assign({
+    Authorization: 'Bearer ' + $('key').value
+  }, options.headers || {});
+  options.cache = 'no-store';
+  return fetch(path, options).then(async function(res){
+    var data = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(data.error || 'Não foi possível completar a ação.');
+    return data;
+  });
+}
+
+$('auth').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var msg = $('message'), out = $('results');
+  out.replaceChildren();
+  msg.textContent = 'Consultando...';
+  var entries;
+  try {
+    var data = await api('/api/recrutamento/list');
+    entries = data.entries || [];
+  } catch (err) {
+    msg.textContent = err.message;
+    return;
+  }
+  msg.textContent = '';
+
+  var total = document.createElement('p');
+  total.className = 'total';
+  out.appendChild(total);
+
+  var filters = document.createElement('div');
+  filters.className = 'filters';
+  var search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = 'Buscar por nick, tag ou WhatsApp';
+  search.setAttribute('aria-label', 'Buscar cadastros');
+  var statusFilter = document.createElement('select');
+  statusFilter.setAttribute('aria-label', 'Filtrar por status');
+  var allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = 'Todos os status';
+  statusFilter.appendChild(allOpt);
+  STATUSES.forEach(function(s){
+    var opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    statusFilter.appendChild(opt);
+  });
+  filters.appendChild(search);
+  filters.appendChild(statusFilter);
+  out.appendChild(filters);
+
+  var listBox = document.createElement('div');
+  out.appendChild(listBox);
+
+  var empty = document.createElement('p');
+  empty.style.textAlign = 'center';
+  empty.style.color = '#cdb4ea';
+  out.appendChild(empty);
+
+  function confirmDelete(item, card){
+    var backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    var modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    var title = document.createElement('h2');
+    title.textContent = 'Apagar este cadastro?';
+    var desc = document.createElement('p');
+    desc.textContent = item.nick + ' — #' + item.tag;
+    var hint = document.createElement('p');
+    hint.className = 'hint';
+    hint.textContent = 'O cadastro sai do painel. Se o jogador se cadastrar de novo, ele volta como novo.';
+    var actions = document.createElement('div');
+    actions.className = 'modal-actions';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'cancel-btn';
+    cancel.textContent = 'Cancelar';
+    var confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.className = 'confirm-btn';
+    confirm.textContent = 'Apagar';
+    actions.appendChild(cancel);
+    actions.appendChild(confirm);
+    modal.appendChild(title);
+    modal.appendChild(desc);
+    modal.appendChild(hint);
+    modal.appendChild(actions);
+    backdrop.appendChild(modal);
+    document.body.appendChild(backdrop);
+    var close = function(){ backdrop.remove(); };
+    cancel.addEventListener('click', close);
+    backdrop.addEventListener('click', function(ev){ if (ev.target === backdrop) close(); });
+    confirm.addEventListener('click', async function(){
+      confirm.disabled = true;
+      cancel.disabled = true;
+      confirm.textContent = 'Apagando...';
+      try {
+        await api('/api/recrutamento/delete', {
+          method: 'DELETE',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({id: item.id})
+        });
+        var idx = entries.indexOf(item);
+        if (idx >= 0) entries.splice(idx, 1);
+        card.remove();
+        close();
+        render();
+        msg.textContent = 'Cadastro de ' + item.nick + ' apagado.';
+      } catch (err) {
+        close();
+        msg.textContent = err.message;
+      }
+    });
+    cancel.focus();
+  }
+
+  function entryCard(item){
+    var card = document.createElement('article');
+    card.className = 'entry';
+
+    var head = document.createElement('div');
+    head.className = 'entry-head';
+    var titleBox = document.createElement('div');
+    titleBox.className = 'entry-title';
+    var nick = document.createElement('div');
+    nick.className = 'nick';
+    nick.textContent = item.nick;
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var when = item.updated_at ? new Date(item.updated_at).toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
+    }) : '';
+    var lines = [
+      '#' + item.tag + ' • ' + Number(item.trophies || 0).toLocaleString('pt-BR') + ' troféus',
+      'Clube atual: ' + (item.current_club || 'sem clube'),
+      'Indicado: ' + (item.suggested_club || 'a definir') +
+        (item.vacancies === null || item.vacancies === undefined ? '' :
+          item.vacancies > 0 ? ' (' + item.vacancies + (item.vacancies === 1 ? ' vaga' : ' vagas') + ' no cadastro)' : ' (cheio no cadastro)'),
+      'WhatsApp: ' + formatWhats(item.whatsapp) + (when ? ' • ' + when : '')
+    ];
+    lines.forEach(function(line, i){
+      if (i) meta.appendChild(document.createElement('br'));
+      meta.appendChild(document.createTextNode(line));
+    });
+    titleBox.appendChild(nick);
+    titleBox.appendChild(meta);
+
+    var pill = document.createElement('span');
+    pill.className = pillClass(item.status);
+    pill.textContent = item.status;
+
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'delete-btn';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Apagar cadastro';
+    delBtn.setAttribute('aria-label', 'Apagar cadastro de ' + item.nick);
+    delBtn.addEventListener('click', function(){ confirmDelete(item, card); });
+
+    head.appendChild(titleBox);
+    head.appendChild(pill);
+    head.appendChild(delBtn);
+    card.appendChild(head);
+
+    var actions = document.createElement('div');
+    actions.className = 'entry-actions';
+    var wa = document.createElement('a');
+    wa.className = 'wa-btn';
+    wa.href = waLink(item);
+    wa.target = '_blank';
+    wa.rel = 'noopener noreferrer';
+    wa.innerHTML = '<svg viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.4 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.1-1.5 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>Chamar no WhatsApp</span>';
+    actions.appendChild(wa);
+
+    var statusSelect = document.createElement('select');
+    statusSelect.setAttribute('aria-label', 'Status de ' + item.nick);
+    STATUSES.forEach(function(s){
+      var opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = s;
+      if (s === item.status) opt.selected = true;
+      statusSelect.appendChild(opt);
+    });
+    statusSelect.addEventListener('change', async function(){
+      var previous = item.status;
+      statusSelect.disabled = true;
+      try {
+        await api('/api/recrutamento/update', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({id: item.id, status: statusSelect.value})
+        });
+        item.status = statusSelect.value;
+        pill.className = pillClass(item.status);
+        pill.textContent = item.status;
+        msg.textContent = item.nick + ' agora está como "' + item.status + '".';
+        // Só reconstrói a lista se houver filtro de status ativo (o card
+        // pode precisar sair da tela); senão mantém foco e rolagem.
+        if (statusFilter.value) render();
+      } catch (err) {
+        statusSelect.value = previous;
+        msg.textContent = err.message;
+      } finally {
+        statusSelect.disabled = false;
+      }
+    });
+    actions.appendChild(statusSelect);
+    card.appendChild(actions);
+
+    var noteRow = document.createElement('div');
+    noteRow.className = 'note-row';
+    var note = document.createElement('textarea');
+    note.placeholder = 'Observação do adm (ex.: chamou dia 22, aguardando sair do clube)';
+    note.maxLength = 500;
+    note.value = item.admin_note || '';
+    note.setAttribute('aria-label', 'Observação sobre ' + item.nick);
+    var saveNote = document.createElement('button');
+    saveNote.type = 'button';
+    saveNote.textContent = 'Salvar observação';
+    saveNote.addEventListener('click', async function(){
+      saveNote.disabled = true;
+      try {
+        var saved = await api('/api/recrutamento/update', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({id: item.id, adminNote: note.value})
+        });
+        item.admin_note = saved.adminNote ?? note.value.trim();
+        note.value = item.admin_note;
+        msg.textContent = 'Observação de ' + item.nick + ' salva.';
+      } catch (err) {
+        msg.textContent = err.message;
+      } finally {
+        saveNote.disabled = false;
+      }
+    });
+    noteRow.appendChild(note);
+    noteRow.appendChild(saveNote);
+    card.appendChild(noteRow);
+
+    return card;
+  }
+
+  function render(){
+    var q = search.value.trim().toLowerCase();
+    var qDigits = q.replace(/\D/g, '');
+    var wantedStatus = statusFilter.value;
+    var visible = entries.filter(function(item){
+      if (wantedStatus && item.status !== wantedStatus) return false;
+      if (!q) return true;
+      var haystack = (item.nick + ' #' + item.tag + ' ' + formatWhats(item.whatsapp)).toLowerCase();
+      return haystack.includes(q) || (qDigits && item.whatsapp.includes(qDigits));
+    });
+    total.textContent = (q || wantedStatus)
+      ? visible.length + ' de ' + entries.length + (entries.length === 1 ? ' cadastro' : ' cadastros')
+      : 'Total: ' + entries.length + (entries.length === 1 ? ' cadastro' : ' cadastros');
+    listBox.replaceChildren();
+    visible.forEach(function(item){ listBox.appendChild(entryCard(item)); });
+    empty.textContent = !entries.length
+      ? 'Ainda não há cadastros.'
+      : (!visible.length ? 'Nenhum cadastro com esse filtro.' : '');
+  }
+
+  search.addEventListener('input', render);
+  statusFilter.addEventListener('change', render);
+  render();
+});
+})();
+</script>
+<script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
+</body></html>
