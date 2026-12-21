@@ -182,7 +182,7 @@ export async function submit(request, env, fetcher = fetch) {
       }
     }
     // Uma linha por tag: reenviar atualiza os dados (número novo, troféus,
-    // preferência) sem duplicar e sem apagar observação do adm. Se já
+    // preferência) sem duplicar e sem perder o lugar na fila (created_at original é mantido). Se já
     // tinha sido recusado ou já entrou e se cadastrou de novo, volta para
     // "novo" para o adm ver; os outros status são mantidos.
     await db.prepare(`INSERT INTO recrutamento_entries
@@ -237,12 +237,17 @@ export async function list(request, env) {
   if (authError) return authError;
   try {
     await ensureTable(env.RECRUTAMENTO_DB);
+    // Fila por ordem de envio: quem se cadastrou primeiro aparece primeiro
+    // (created_at original; reenvio atualiza updated_at, mas não muda o
+    // lugar na fila). queue_position é a posição global na fila, calculada
+    // no servidor para não enganar quando há busca/filtro na tela.
     const data = await env.RECRUTAMENTO_DB.prepare(
       `SELECT id, tag, nick, whatsapp, trophies, current_club,
               preferred_club, preferred_club_tag,
-              status, admin_note, created_at, updated_at
+              status, created_at, updated_at,
+              ROW_NUMBER() OVER (ORDER BY created_at ASC, id ASC) AS queue_position
        FROM recrutamento_entries
-       ORDER BY updated_at DESC, id DESC
+       ORDER BY created_at ASC, id ASC
        LIMIT 500`
     ).all();
     const entries = data.results || [];
@@ -252,7 +257,7 @@ export async function list(request, env) {
   }
 }
 
-// Atualiza status e/ou observação do adm pelo painel.
+// Atualiza o status pelo painel.
 export async function updateEntry(request, env) {
   const authError = await adminAuthError(request, env);
   if (authError) return authError;
@@ -264,24 +269,17 @@ export async function updateEntry(request, env) {
   try { body = await request.json(); } catch { return reply(400, { error: 'Dados inválidos.' }); }
   const id = Number(body?.id);
   if (!Number.isInteger(id) || id <= 0) return reply(400, { error: 'Cadastro inválido.' });
-  const hasStatus = typeof body?.status === 'string';
-  const hasNote = typeof body?.adminNote === 'string';
-  if (!hasStatus && !hasNote) return reply(400, { error: 'Nada para atualizar.' });
-  if (hasStatus && !STATUSES.includes(body.status)) return reply(400, { error: 'Status inválido.' });
-  const note = hasNote ? body.adminNote.trim().slice(0, 500) : null;
+  if (typeof body?.status !== 'string') return reply(400, { error: 'Nada para atualizar.' });
+  if (!STATUSES.includes(body.status)) return reply(400, { error: 'Status inválido.' });
   try {
     await ensureTable(env.RECRUTAMENTO_DB);
-    const sets = [];
-    const binds = [];
-    if (hasStatus) { sets.push('status = ?'); binds.push(body.status); }
-    if (hasNote) { sets.push('admin_note = ?'); binds.push(note); }
-    // updated_at é o último (re)envio do jogador e ordena a lista; mexer
-    // no status/observação não deve jogar o cadastro para o topo.
+    // Mexer no status não muda created_at/updated_at: o lugar na fila
+    // (ordem do primeiro envio) fica intacto.
     const result = await env.RECRUTAMENTO_DB.prepare(
-      `UPDATE recrutamento_entries SET ${sets.join(', ')} WHERE id = ?`
-    ).bind(...binds, id).run();
+      'UPDATE recrutamento_entries SET status = ? WHERE id = ?'
+    ).bind(body.status, id).run();
     if (!result?.meta?.changes) return reply(404, { error: 'Cadastro não encontrado.' });
-    return reply(200, { ok: true, id, status: hasStatus ? body.status : undefined, adminNote: hasNote ? note : undefined });
+    return reply(200, { ok: true, id, status: body.status });
   } catch {
     return reply(503, { error: 'Não foi possível atualizar. Tente novamente.' });
   }

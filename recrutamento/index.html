@@ -62,7 +62,7 @@ input:focus,select:focus{border-color:#ff4dc4;box-shadow:0 0 0 3px rgba(255,77,1
 <h2 id="done-title">✅ Cadastro recebido!</h2>
 <p id="done-text"></p>
 <div><span class="club" id="done-club" hidden></span></div>
-<p id="done-note">Um adm vai te chamar no WhatsApp informado. Fica de olho por lá! 💜</p>
+<p id="done-note">Se houver vagas disponíveis, um adm entrará em contato. Caso não haja vagas no momento, você já estará na nossa fila de espera e será chamado assim que surgir uma oportunidade.</p>
 </div>
 
 <form class="card" id="recrutamento-form" novalidate>
@@ -216,7 +216,7 @@ function showDone(data){
   } else {
     $('done-text').textContent = 'Seu cadastro foi salvo, sem preferência de clube.';
   }
-  $('done-note').textContent = 'Isso não garante a vaga: um adm confere seu perfil e te chama no WhatsApp informado. Fica de olho por lá! 💜';
+  $('done-note').textContent = 'Se houver vagas disponíveis, um adm entrará em contato. Caso não haja vagas no momento, você já estará na nossa fila de espera e será chamado assim que surgir uma oportunidade.';
 }
 
 $('recrutamento-form').addEventListener('submit', async function(e){
