@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
 import { submit, list, updateEntry, deleteEntry, normalizeTag, normalizePreference, BBR_CLUBS } from './recrutamento.mjs';
 
 function makeDb() {
@@ -128,7 +129,7 @@ test('tag inexistente e WhatsApp inválido são rejeitados', async () => {
   assert.equal(badPref.status, 400);
 });
 
-test('painel: chave errada rejeitada; status, observação e apagar funcionam', async () => {
+test('painel: chave errada rejeitada; status e apagar funcionam, fila FIFO', async () => {
   const wrong = await list(new Request(ORIGIN + '/api/recrutamento/list',
     { headers: { Authorization: 'Bearer errada' } }), env);
   assert.equal(wrong.status, 401);
@@ -140,21 +141,25 @@ test('painel: chave errada rejeitada; status, observação e apagar funcionam', 
 
   let listed = await (await list(new Request(ORIGIN + '/api/recrutamento/list', { headers: admin }), env)).json();
   assert.equal(listed.total, 2);
-  const [first, second] = listed.entries; // mais recente primeiro
-  assert.equal(first.tag, '9PYLQGRJC');
-  assert.equal(first.preferred_club, 'BBR | Elite');
+  const [first, second] = listed.entries; // fila: quem enviou primeiro vem primeiro
+  assert.equal(first.tag, '2PP0VGR8Q');
+  assert.equal(first.queue_position, 1);
+  assert.equal(second.tag, '9PYLQGRJC');
+  assert.equal(second.queue_position, 2);
+  assert.equal(second.preferred_club, 'BBR | Elite');
+  assert.equal('admin_note' in first, false);
 
   const upd = await updateEntry(post('/api/recrutamento/update',
-    { id: second.id, status: 'contatado', adminNote: 'chamou no WhatsApp' }, admin), env);
+    { id: first.id, status: 'contatado' }, admin), env);
   assert.equal(upd.status, 200);
   const badStatus = await updateEntry(post('/api/recrutamento/update',
-    { id: second.id, status: 'talvez' }, admin), env);
+    { id: first.id, status: 'talvez' }, admin), env);
   assert.equal(badStatus.status, 400);
 
   const del = await deleteEntry(new Request(ORIGIN + '/api/recrutamento/delete', {
     method: 'DELETE',
     headers: { 'Content-Type': 'application/json', Origin: ORIGIN, ...admin },
-    body: JSON.stringify({ id: first.id }),
+    body: JSON.stringify({ id: second.id }),
   }), env);
   assert.equal(del.status, 200);
 
@@ -162,7 +167,48 @@ test('painel: chave errada rejeitada; status, observação e apagar funcionam', 
   assert.equal(listed.total, 1);
   assert.equal(listed.entries[0].tag, '2PP0VGR8Q');
   assert.equal(listed.entries[0].status, 'contatado');
-  assert.equal(listed.entries[0].admin_note, 'chamou no WhatsApp');
+  assert.equal(listed.entries[0].queue_position, 1);
+});
+
+test('fila: ordem por created_at ASC, reenvio não perde o lugar', async () => {
+  const db = makeDb();
+  const fresh = await import('./recrutamento.mjs?fila=1');
+  const filaEnv = { RECRUTAMENTO_DB: db, AWARDS_ADMIN_SECRET2: SECRET };
+  for (const [tag, phone] of [['#2PP0VGR8Q', '(11) 98765-4321'], ['#8QGRJCUV2', '(21) 97654-3210'], ['#9PYLQGRJC', '(31) 96543-2109']]) {
+    const r = await fresh.submit(post('/api/recrutamento/submit', { tag, whatsapp: phone }), filaEnv, fakeFetch);
+    assert.equal(r.status, 201);
+  }
+  // Horários de envio conhecidos, fora da ordem de inserção, com empate.
+  db.sqlite.prepare("UPDATE recrutamento_entries SET created_at = '2026-12-21T10:00:00.000Z' WHERE tag = '8QGRJCUV2'").run();
+  db.sqlite.prepare("UPDATE recrutamento_entries SET created_at = '2026-12-21T10:00:00.000Z' WHERE tag = '9PYLQGRJC'").run();
+  db.sqlite.prepare("UPDATE recrutamento_entries SET created_at = '2026-12-21T12:00:00.000Z' WHERE tag = '2PP0VGR8Q'").run();
+  let listed = await (await fresh.list(new Request(ORIGIN + '/api/recrutamento/list', { headers: admin }), filaEnv)).json();
+  // Empate no mesmo instante desempata pelo id (ordem de chegada).
+  assert.deepEqual(listed.entries.map(e => [e.queue_position, e.tag]),
+    [[1, '8QGRJCUV2'], [2, '9PYLQGRJC'], [3, '2PP0VGR8Q']]);
+  const createdBefore = listed.entries[0].created_at;
+  // Reenvio do primeiro da fila atualiza dados, mas mantém posição e created_at.
+  const r = await fresh.submit(post('/api/recrutamento/submit',
+    { tag: '#8QGRJCUV2', whatsapp: '(41) 95432-1098', preferredClubTag: '2GLJJVJ9V' }), filaEnv, fakeFetch);
+  assert.equal(r.status, 200);
+  listed = await (await fresh.list(new Request(ORIGIN + '/api/recrutamento/list', { headers: admin }), filaEnv)).json();
+  assert.deepEqual(listed.entries.map(e => [e.queue_position, e.tag]),
+    [[1, '8QGRJCUV2'], [2, '9PYLQGRJC'], [3, '2PP0VGR8Q']]);
+  assert.equal(listed.entries[0].created_at, createdBefore);
+  assert.equal(listed.entries[0].whatsapp, '41954321098');
+  assert.equal(listed.entries[0].preferred_club, 'BBR⁵');
+});
+
+test('HTML: sem campo de observação e frase de sucesso nova', () => {
+  const painel = readFileSync(new URL('../../recrutamento/painel.html', import.meta.url), 'utf8');
+  assert.equal(painel.includes('Observação do adm'), false);
+  assert.equal(painel.includes('Salvar observação'), false);
+  assert.equal(painel.includes('queue_position'), true);
+  const form = readFileSync(new URL('../../recrutamento/index.html', import.meta.url), 'utf8');
+  const frase = 'Se houver vagas disponíveis, um adm entrará em contato. Caso não haja vagas no momento, você já estará na nossa fila de espera e será chamado assim que surgir uma oportunidade.';
+  assert.equal(form.includes(frase), true);
+  assert.equal(form.includes('Isso não garante a vaga'), false);
+  assert.equal(form.includes('Fica de olho'), false);
 });
 
 test('migração: tabela antiga ganha preferência sem perder cadastros', async () => {
