@@ -20,7 +20,21 @@ async function persistSkinTotal(env, tag, total) {
   }
 }
 
-// Fonte nao oficial: Brawl Ace. Integracao experimental, somente na branch de preview.
+async function storedSkinTotal(env, tag) {
+  if (!env?.AWARDS_DB) return null;
+  try {
+    const row = await env.AWARDS_DB.prepare(
+      'SELECT total, updated_at AS updatedAt FROM bbr_skin_totals WHERE tag = ?'
+    ).bind('#' + tag).first();
+    if (row && Number.isInteger(row.total)) return row;
+  } catch (error) {
+    console.error('Não foi possível ler o total de skins salvo:', error);
+  }
+  return null;
+}
+
+// Fonte nao oficial: Brawl Ace. Se a fonte bloquear/falhar, devolve o ultimo
+// total conhecido salvo no D1 (stale) em vez de "Não disponível" no perfil.
 const VALID_TAG = /^[0289PYLQGRJCUV]{3,15}$/;
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -32,7 +46,7 @@ export async function onRequestGet({ request, env }) {
   if (cached) {
     try {
       const data = await cached.clone().json();
-      if (data.ok && Number.isInteger(data.total)) await persistSkinTotal(env, tag, data.total);
+      if (data.ok && !data.stale && Number.isInteger(data.total)) await persistSkinTotal(env, tag, data.total);
     } catch {}
     return cached;
   }
@@ -55,6 +69,15 @@ export async function onRequestGet({ request, env }) {
     await cache.put(cacheKey, result.clone());
     return result;
   } catch {
+    const stored = await storedSkinTotal(env, tag);
+    if (stored) {
+      const result = Response.json(
+        { ok: true, tag: '#' + tag, total: stored.total, stale: true, updatedAt: stored.updatedAt, source: 'Brawl Ace (último total conhecido)' },
+        { headers: { 'Cache-Control': 'public, max-age=300, s-maxage=3600', 'X-Content-Type-Options': 'nosniff' } }
+      );
+      try { await cache.put(cacheKey, result.clone()); } catch {}
+      return result;
+    }
     return Response.json({ ok: false, error: 'Total de skins indisponivel' }, {
       status: 502, headers: { 'Cache-Control': 'no-store' }
     });
