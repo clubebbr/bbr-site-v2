@@ -1,319 +1,199 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BBR AWARDS 2026 — Votação</title><link rel="icon" type="image/png" href="/imagens/favicon.png">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BBR AWARDS 2026 — Resultados</title><meta name="description" content="Conheça os vencedores do BBR Awards 2026, nas categorias BBR e Brawl Stars."><link rel="icon" type="image/png" href="/imagens/favicon.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#190033;color:#f4ecff;font:16px system-ui,-apple-system,sans-serif;min-height:100vh}
-body::before{content:'';position:fixed;inset:0;z-index:-1;background:#190033 url(fundobbrawards.jpg) center/cover no-repeat;opacity:.55}
-main{max-width:760px;margin:auto;padding:16px 16px 70px}
-.topbar{display:flex;justify-content:flex-end;margin-bottom:8px}
-.back-link{padding:8px 13px;border:1px solid #a879f5;border-radius:9px;background:rgba(36,16,68,.55);color:#f1e4ff;text-decoration:none;font-size:.85rem;font-weight:650}
-header{text-align:center}.logo-awards{display:block;width:min(100%,330px);height:auto;margin:0 auto 10px}
-.intro{max-width:600px;margin:0 auto 18px;text-align:left;color:#e6d7ff;line-height:1.55;font-size:.97rem;background:rgba(36,16,68,.55);border:1px solid rgba(174,99,255,.4);border-radius:16px;padding:16px 18px}
-.intro p{margin:.35em 0}.intro b{color:#fff}
-.preview-note{background:rgba(213,154,255,.16);border:1px solid #d59aff;color:#f3e2ff;border-radius:12px;padding:10px 14px;text-align:center;font-size:.9rem;margin:0 auto 16px;max-width:600px}
-.progress{max-width:600px;margin:0 auto 16px;color:#d9c2f7;font-size:.9rem}
-.progress-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:6px}
-.progress-bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#8b3dff,#ff5fa2);transition:width .3s}
-.section-banner{text-align:center;font-weight:800;letter-spacing:.14em;font-size:1.05rem;color:#fff;background:linear-gradient(90deg,rgba(90,20,160,.85),rgba(200,60,160,.75),rgba(90,20,160,.85));border:1px solid rgba(213,154,255,.6);border-radius:14px;padding:14px;margin:20px 0 4px}
-.card{border:1px solid rgba(174,99,255,.45);border-radius:16px;background:linear-gradient(120deg,rgba(36,16,68,.92),rgba(66,24,121,.9),rgba(36,16,68,.92));box-shadow:0 8px 24px #0006;padding:18px;margin:16px 0}
-.card h2{margin:0 0 4px;font-size:1.08rem;color:#fff}
-.card .desc{margin:0 0 10px;color:#d9c7f5;font-size:.92rem}
-.options{display:grid;gap:8px}
-.opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid rgba(174,99,255,.4);border-radius:11px;background:rgba(20,5,40,.55);cursor:pointer;font-size:.97rem;line-height:1.3}
-.opt input{accent-color:#c44dff;width:18px;height:18px;flex:none;margin:0}
-.opt:has(input:checked){border-color:#ff5fa2;background:rgba(160,40,140,.35)}
-.clear-btn{margin-top:10px;background:none;border:0;color:#d59aff;font-size:.85rem;cursor:pointer;padding:4px 0;text-decoration:underline}
-.perfil-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media(min-width:640px){.perfil-grid{grid-template-columns:repeat(3,1fr)}}
-.perfil-card{position:relative;border:2px solid rgba(174,99,255,.4);border-radius:14px;background:rgba(20,5,40,.55);overflow:hidden;display:flex;flex-direction:column}
-.perfil-card.selected{border-color:#ff5fa2;box-shadow:0 0 14px rgba(255,95,162,.65)}
-.perfil-card.selected::after{content:'✓';position:absolute;top:8px;right:8px;color:#fff;background:#ff2f92;border-radius:50%;width:26px;height:26px;line-height:26px;text-align:center;font-weight:800;font-size:16px;z-index:2}
-.perfil-select{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;font:inherit;text-align:center}
-.perfil-select img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;background:#2a0a52}
-.perfil-nick{display:block;padding:10px 6px 8px;color:#fff;font-weight:700;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
-.perfil-visit{display:block;margin:0 10px 12px;padding:9px 6px;border:1px solid rgba(213,154,255,.6);border-radius:9px;color:#f3e2ff;background:rgba(90,20,160,.45);text-decoration:none;font-size:.87rem;font-weight:650;text-align:center}
-.perfil-visit:hover,.perfil-visit:focus-visible{border-color:#ff5fa2;background:rgba(160,40,140,.5)}
-.perfil-card.creator .perfil-select img{aspect-ratio:1/1;object-position:center}
-.perfil-card.creator .perfil-nick{padding-bottom:12px}
-.perfil-card.skin .perfil-select img{aspect-ratio:400/237;object-position:center}
-.perfil-card.skin .perfil-nick{padding-bottom:12px;font-size:.9rem}
-.chosen{margin:10px 2px 0;color:#ffd7ec;font-weight:650;min-height:1.2em}
-.scale{display:flex;gap:8px}
-.scale .opt{flex:1;justify-content:center;padding:12px 0;font-weight:700}
-.scale .opt input{position:absolute;opacity:0}
-.nav{display:flex;gap:12px;margin:22px 0 6px}
-.btn{flex:1;padding:15px;border-radius:12px;font:inherit;font-weight:750;cursor:pointer;border:1px solid #c7a3ff;background:linear-gradient(110deg,#6d35b5,#c44dff,#ff5fa2);color:#fff}
-.btn.secondary{background:rgba(36,16,68,.7);color:#f1e4ff}
-.btn:disabled{opacity:.55;cursor:not-allowed}
-#status{text-align:center;color:#ffd7ec;min-height:1.4em;margin:12px 0}
-.cf-turnstile{display:flex;justify-content:center;margin:16px 0 4px}
-.notice{border:1px solid rgba(174,99,255,.5);border-radius:18px;background:rgba(36,16,68,.85);padding:30px 22px;text-align:center;margin:28px 0}
-.notice h2{color:#fff;margin-top:0}
-.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:22px auto 6px}
-.countdown-item{background:linear-gradient(155deg,rgba(36,16,68,.9),rgba(90,20,160,.55));border:1px solid rgba(213,154,255,.55);border-radius:16px;padding:16px 6px;box-shadow:0 8px 24px #0006}
-.countdown-number{display:block;font-size:clamp(1.9rem,8vw,3rem);font-weight:800;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
-.countdown-label{display:block;color:#d9c2f7;font-size:.78rem;letter-spacing:.14em;margin-top:6px;text-transform:uppercase}
-.waiting-sub{color:#e6d7ff;line-height:1.55}.waiting-sub b{color:#fff}
-
-.raffle{margin-top:24px;border-top:1px solid rgba(174,99,255,.4);padding-top:20px;text-align:left}
-.raffle h3{color:#fff;margin:0 0 6px;font-size:1.05rem;text-align:center}
-.raffle p{color:#e6d7ff;line-height:1.5;text-align:center;margin:0 0 14px}
-.raffle label{display:block;color:#d9c7f5;font-size:.92rem;font-weight:650;margin:0 0 6px}
-.raffle input{width:100%;font:inherit;padding:13px;border-radius:11px;background:rgba(20,5,40,.65);color:#fff;border:1px solid rgba(174,99,255,.45);outline:none;margin-bottom:12px}
-.raffle input:focus{border-color:#d59aff;box-shadow:0 0 0 3px rgba(213,154,255,.25)}
-.raffle .btn{width:100%}
-#raffle-status{text-align:center;color:#ffd7ec;min-height:1.4em;margin:12px 0 0;font-weight:650}
-.raffle-skip{display:block;margin:14px auto 0;background:none;border:0;color:#c9a8f5;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;padding:6px}
-[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:#f4ecff;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden;
+background:
+ radial-gradient(900px 500px at 50% -80px,rgba(168,85,247,.55),transparent 60%),
+ radial-gradient(700px 500px at -10% 30%,rgba(217,70,239,.28),transparent 60%),
+ radial-gradient(700px 500px at 110% 65%,rgba(124,58,237,.35),transparent 60%),
+ radial-gradient(800px 600px at 50% 110%,rgba(245,158,11,.22),transparent 60%),
+ linear-gradient(180deg,#2a0652 0%,#190033 35%,#120024 70%,#1d0440 100%) fixed,#190033}
+#sparkles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#sparkles i{position:absolute;border-radius:50%;background:radial-gradient(circle,#fff7d6 0%,#fbbf24 55%,transparent 75%);opacity:0;animation:twinkle linear infinite}
+@keyframes twinkle{0%{opacity:0;transform:translateY(12px) scale(.6)}18%{opacity:.95}55%{opacity:.35}100%{opacity:0;transform:translateY(-46px) scale(1.15)}}
+main{position:relative;z-index:1;max-width:780px;margin:auto;padding:16px 16px 76px}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+.back-link{padding:8px 14px;border:1px solid rgba(251,191,36,.55);border-radius:99px;background:rgba(36,16,68,.6);color:#ffe9a8;text-decoration:none;font-size:.85rem;font-weight:700;backdrop-filter:blur(6px)}
+header{text-align:center;padding-top:8px}
+.logo-awards{display:block;width:min(100%,330px);height:auto;margin:0 auto 10px}
+.results-pill{display:inline-block;margin-top:2px;background:linear-gradient(100deg,#b45309,#f59e0b 30%,#fde68a 50%,#f59e0b 70%,#b45309);background-size:220% 100%;color:#3b1d02;font-weight:900;letter-spacing:.34em;text-indent:.34em;font-size:1rem;border-radius:99px;padding:12px 30px;box-shadow:0 10px 30px rgba(245,158,11,.45),inset 0 1px 0 #fff9;animation:shine-move 3.5s linear infinite}
+@keyframes shine-move{to{background-position:-220% 0}}
+.section-banner{display:flex;align-items:center;gap:14px;margin:40px 0 6px;color:#fde68a;font-weight:900;letter-spacing:.2em;font-size:1.02rem;text-align:center;text-shadow:0 2px 14px rgba(245,158,11,.6)}
+.section-banner::before,.section-banner::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,transparent,#f59e0b,transparent);border-radius:2px}
+.card{position:relative;border-radius:24px;margin:22px 0;padding:26px 20px 28px;text-align:center;overflow:hidden;
+background:linear-gradient(165deg,rgba(109,40,217,.5),rgba(46,16,101,.88) 45%,rgba(30,8,64,.94));
+border:1px solid rgba(251,191,36,.5);
+box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05) inset,0 0 34px rgba(168,85,247,.28) inset}
+.card::before{content:'';position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(253,230,138,.95),transparent)}
+.card::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 200px at 50% 0%,rgba(255,255,255,.13),transparent 65%);pointer-events:none}
+.reveal{opacity:0;transform:translateY(34px) scale(.975)}
+.reveal.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.25,1)}
+.card h2.cat-title{position:relative;z-index:1;margin:0 0 8px;color:#cdb2f5;font-size:.82rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;line-height:1.5}
+.card h2.cat-title span{display:block;font-size:1.42rem;font-weight:900;letter-spacing:.03em;
+background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px rgba(245,158,11,.35))}
+.stage{position:relative;z-index:1;margin:6px auto 2px;width:min(100%,430px)}
+.stage img{position:relative;display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:330px;object-fit:contain;animation:float 4.5s ease-in-out infinite}
+.stage.tall img{max-height:380px}
+.stage.icon img{max-height:190px}
+.stage.wide{width:min(100%,560px)}
+.stage.wide img{width:100%;max-height:none;border-radius:16px;animation:none}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.winner{position:relative;z-index:1;display:block;max-width:520px;margin:12px auto 0;border-radius:18px;padding:14px 20px 12px;
+background:rgba(255,255,255,.09);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+border:none;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+.winner .name{display:block;color:#fff;font-weight:900;font-size:1.5rem;line-height:1.18;overflow-wrap:anywhere;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.winner .pct{display:block;margin-top:4px;font-weight:900;font-size:1.12rem;letter-spacing:.04em;
+background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.winner .pct small{font-size:.72rem;font-weight:800;letter-spacing:.14em}
+.card.creator .stage img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:none;box-shadow:none;animation:none}
+.perfil-top{position:relative;z-index:1;max-width:300px;margin:10px auto 16px}
+.perfil-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.perfil-item{position:relative}
+.perfil-item img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:16px;background:#2a0a52;border:1px solid rgba(251,191,36,.45);box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.perfil-top img{border:2px solid rgba(253,230,138,.9);box-shadow:0 0 26px rgba(245,158,11,.45),0 16px 36px rgba(0,0,0,.55)}
+.perfil-item .place{position:absolute;top:8px;left:8px;z-index:2;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;font-weight:900;font-size:.9rem;color:#3b1d02;background:linear-gradient(160deg,#fde68a,#f59e0b);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.perfil-item .nick{display:block;color:#fff;font-weight:800;font-size:.94rem;line-height:1.25;margin-top:9px;overflow-wrap:anywhere}
+.perfil-item .pct{display:block;font-weight:900;font-size:.92rem;margin-top:2px;background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.perfil-top .nick{font-size:1.12rem}
+.winner a.name{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+.winner a.name:hover,.winner a.name:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.winner .avatar{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.card.no-image .winner{margin-top:20px;padding:26px 20px 22px}
+.card.no-image .winner .name{font-size:1.62rem;white-space:nowrap}
+.card.no-image .winner .pct{font-size:1.35rem;margin-top:8px}
+.perfil-item a.nick{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+.perfil-item a.nick:hover,.perfil-item a.nick:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.perfil-item .avatar{width:26px;height:26px;object-fit:contain;flex:none}
+.perfil-top .avatar{width:34px;height:34px}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
-</style><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body><main>
+
+#countdown{display:none;text-align:center;margin:34px auto 10px;max-width:520px}
+html.countdown-active #countdown{display:block}
+html.countdown-active main>section,html.countdown-active .results-pill{display:none}
+#countdown .cd-label{color:#cdb2f5;font-weight:800;letter-spacing:.22em;font-size:.82rem;text-transform:uppercase}
+#countdown .cd-time{margin:14px auto 10px;font-weight:900;font-size:clamp(2.6rem,13vw,4.2rem);letter-spacing:.06em;font-variant-numeric:tabular-nums;
+background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(245,158,11,.4))}
+#countdown .cd-sub{color:#e9dcff;font-size:1rem}
+#countdown .cd-card{border-radius:24px;padding:30px 20px 28px;background:linear-gradient(165deg,rgba(109,40,217,.5),rgba(46,16,101,.88) 45%,rgba(30,8,64,.94));border:1px solid rgba(251,191,36,.5);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(168,85,247,.28) inset}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal{opacity:1;transform:none}
+ html{scroll-behavior:auto}
+}
+</style><script>(function(){var t=Date.parse('2026-12-28T00:00:00Z');window.__BBR_AWARDS_OPEN_AT=t;var h=location.hostname;if((h==='clubebbr.com'||h==='www.clubebbr.com')&&Date.now()<t){document.documentElement.classList.add('countdown-active');}})();</script><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body>
+<div id="sparkles" aria-hidden="true"></div>
+<main>
 <div class="topbar"><a class="back-link" href="https://clubebbr.com">← Voltar ao site</a></div>
-<header><img class="logo-awards" src="LOGOBBRAWARDS.png" alt="BBR Awards 2026"></header>
-<div class="preview-note" id="preview-note" hidden>🧪 Prévia para teste — os votos aqui vão para um banco de teste separado, não contam na votação oficial.</div>
-<div class="intro">
-<p><b>Bem-vindo(a) ao BBR AWARDS 2026!</b> 🏆</p>
-<p>Chegou a hora de escolher quem realmente se destacou ao longo do ano!</p>
-<p>• A votação ficará aberta até <b>25 de dezembro de 2026, às 23:59</b>.</p>
-<p>• Divulgação dos resultados: <b>27 de dezembro de 2026</b>.</p>
-<p>• Caso queira votar apenas nas categorias de Brawl Stars, basta pular as categorias da BBR.</p>
-<p>• Todas as categorias são <b>opcionais</b>: vote só nas que quiser.</p>
-<p>• A votação é <b>anônima</b>.</p>
-</div>
-<div class="notice" id="waiting-panel" hidden><h2>🏆 A votação começa em</h2><div class="countdown" role="timer" aria-label="Contagem regressiva para o início da votação"><div class="countdown-item"><span class="countdown-number" id="cd-days">0</span><span class="countdown-label">Dias</span></div><div class="countdown-item"><span class="countdown-number" id="cd-hours">00</span><span class="countdown-label">Horas</span></div><div class="countdown-item"><span class="countdown-number" id="cd-minutes">00</span><span class="countdown-label">Min</span></div><div class="countdown-item"><span class="countdown-number" id="cd-seconds">00</span><span class="countdown-label">Seg</span></div></div></div>
-<div class="notice" id="closed-panel" hidden><h2>Votação encerrada</h2><p>Obrigado a todos que participaram! Os resultados serão divulgados em 27 de dezembro de 2026. 🏆</p></div>
-<div class="notice" id="success-panel" hidden><h2>✅ Voto registrado!</h2><p>Obrigado por participar do BBR AWARDS 2026! Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p><div class="raffle" id="raffle-block"><h3>🎁 Quer participar do sorteio?</h3><p>Concorra à prêmios. Uma inscrição por tag.</p><form id="raffle-form" novalidate><label for="raffle-nick">Seu nick no jogo</label><input id="raffle-nick" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: BBR | SeuNick"><label for="raffle-tag">Sua tag</label><input id="raffle-tag" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="Ex.: #9PYLQGRJ"><button type="submit" class="btn" id="raffle-btn">Inscrever no sorteio</button><p id="raffle-status" role="status"></p></form><button type="button" class="raffle-skip" id="raffle-skip">Não quero participar</button></div></div>
-<form id="vote-form" hidden novalidate>
-<div class="progress"><span id="page-label">Página 1 de 2</span><div class="progress-bar"><i id="progress-fill"></i></div></div>
-<section id="section-bbr"><div class="section-banner">CATEGORIAS BBR</div><div id="cards-bbr"></div>
-<div class="nav"><button type="button" class="btn" id="next-btn">Avançar para Categorias de Brawl Stars →</button></div></section>
-<section id="section-bs" hidden><div class="section-banner">CATEGORIAS BRAWL STARS</div><div id="cards-bs"></div>
-<div class="cf-turnstile" data-sitekey="0x4AAAAAAF9IfNym-K2_qp-6" data-action="awards_vote" data-theme="dark"></div>
-<p id="status" role="status"></p>
-<div class="nav"><button type="button" class="btn secondary" id="back-btn">← Voltar</button>
-<button type="submit" class="btn" id="submit-btn">Enviar votos</button></div></section>
-</form>
+<header><img class="logo-awards" src="LOGOBBRAWARDS.png" alt="BBR Awards 2026"><br><span class="results-pill">RESULTADOS</span></header>
+<div id="countdown" role="timer" aria-label="Contagem regressiva para a abertura dos resultados"><div class="cd-card"><div class="cd-label">Os resultados abrem em</div><div class="cd-time" id="cd-time">--:--:--</div><div class="cd-sub">Hoje, às 21h</div></div></div>
+
+<section aria-label="Categorias Brawl Stars">
+<div class="section-banner">CATEGORIAS BRAWL STARS</div>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWLER</span></h2>
+<div class="stage tall"><img data-result-img="sirius" alt="Sirius" loading="lazy"></div>
+<div class="winner"><span class="name">Sirius</span><span class="pct">19,8% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN MÍTICA</span></h2>
+<div class="stage"><img data-result-img="skin-mitica" alt="Skin Penny Barco a Vapor" loading="lazy"></div>
+<div class="winner"><span class="name">Penny Barco a Vapor</span><span class="pct">22,2% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN LENDÁRIA</span></h2>
+<div class="stage"><img data-result-img="skin-lendaria" alt="Skin Starr Nova Biscoito de Gengibre" loading="lazy"></div>
+<div class="winner"><span class="name">Starr Nova Biscoito de Gengibre</span><span class="pct">29,8% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN PRO</span></h2>
+<div class="stage"><img data-result-img="skin-pro" alt="Skin Corvo Dragão Fantasma" loading="lazy"></div>
+<div class="winner"><span class="name">Corvo Dragão Fantasma</span><span class="pct">25,9% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MODO DE JOGO</span></h2>
+<div class="stage icon"><img data-result-img="modo" alt="Megacombate" loading="lazy"></div>
+<div class="winner"><span class="name">Megacombate</span><span class="pct">34,9% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR ATUALIZAÇÃO</span></h2>
+<div class="stage wide"><img data-result-img="atualizacao" alt="Brawl Talk: Reformulação do Ranqueado" loading="lazy"></div>
+<div class="winner"><span class="name">Reformulação do Ranqueado</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWL PASS</span></h2>
+<div class="stage wide"><img data-result-img="brawl-pass" alt="Festas Brawl" loading="lazy"></div>
+<div class="winner"><span class="name">Festas Brawl (Dezembro)</span><span class="pct">16,7% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR EVENTO</span></h2>
+<div class="stage wide"><img data-result-img="evento" alt="#FindGuS: Mortis Mortuary" loading="lazy"></div>
+<div class="winner"><span class="name">#FindGuS: Encontre o Gus</span><span class="pct">40,2% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card creator reveal"><h2 class="cat-title">Vencedor da Categoria: <span>SUPER CRIADOR</span></h2>
+<div class="stage"><img data-result-img="vtzim" alt="Foto de VTzim" loading="lazy"></div>
+<div class="winner"><span class="name">VTzim</span><span class="pct">29,4% <small>DOS VOTOS</small></span></div></article>
+</section>
+
+<section aria-label="Categorias BBR">
+<div class="section-banner">CATEGORIAS BBR</div>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MEMBRO</span></h2>
+<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>ADM MAIS LEGAL</span></h2>
+<div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MEMBRO MAIS LEGAL</span></h2>
+<div class="winner"><a class="name" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">17,9% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>JOGADOR RANQUEADO</span></h2>
+<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">16,3% <small>DOS VOTOS</small></span></div></article>
+
+<article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>PERFIL MAIS BONITO</span></h2>
+<div class="perfil-item perfil-top"><span class="place">1º</span><img data-result-img="perfil-jeferbr" alt="Perfil de BBR | Jeferbr" loading="lazy"><a class="nick" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">16,2% dos votos</span></div>
+<div class="perfil-row">
+<div class="perfil-item"><span class="place">2º</span><img data-result-img="perfil-sr-butao" alt="Perfil de BBR | Sr. Butão" loading="lazy"><a class="nick" href="/player/C2Q0VGUR"><img class="avatar" data-result-img="avatar-sr-butao" alt=""><span>BBR | Sr. Butão</span></a><span class="pct">14,9% dos votos</span></div>
+<div class="perfil-item"><span class="place">3º</span><img data-result-img="perfil-del-grayy" alt="Perfil de BBR | Del Grayy" loading="lazy"><a class="nick" href="/player/8LU0929P"><img class="avatar" data-result-img="avatar-del-grayy" alt=""><span>BBR|Del Grayy🍒</span></a><span class="pct">13,5% dos votos</span></div>
+<div class="perfil-item"><span class="place">3º</span><img data-result-img="perfil-sr-banana" alt="Perfil de sr. banana" loading="lazy"><a class="nick" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">13,5% dos votos</span></div>
+</div></article>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>CLUBE DO ANO</span></h2>
+<div class="winner"><a class="name" href="/clube/882UJP9GR"><img class="avatar" data-result-img="badge-esports" alt=""><span>BBR | ESPORTS</span></a><span class="pct">33,7% <small>DOS VOTOS</small></span></div></article>
+
+
+</section>
+
 </main>
+<script src="resultados-imagens.js"></script>
 <script>
-const VOTING_START_ISO='2026-12-13T20:00:00-03:00'; // abertura 13/12/2026 20h -03 (editar aqui e em functions/_awards/voting.mjs)
-const VOTING_END=Date.parse('2026-12-26T03:00:00Z'); // 25/12/2026 23:59 -03
-const CATEGORIES=[{"section": "bbr", "id": "membro_mais_legal", "title": "⭐ Membro Mais Legal", "desc": "Quem torna a convivência mais leve e acolhedora", "required": false, "type": "radio", "options": ["BBR | Adriss 🌠", "BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Helo (Heloisa)", "BBR | Jeferbr🦎", "BBR | K1LL3R ☠️", "BBR | LandonXPz", "BBR | Leozin", "BBR | ŁØÐƵin (Robson)", "BBR | Raposa (Bel)", "BBR | RคyColdV8🐉 (Gabriel)", "BBR | RodBoy 🫶🏽 (Rodrigo)", "BBR | 𝗦𝗮𝗹fado", "BBR | Sr Butão", "0987", "sr. banana"]}, {"section": "bbr", "id": "melhor_membro", "title": "⭐ Melhor Membro", "desc": "Quem mais ajuda, participa e representa a BBR", "required": false, "type": "radio", "options": ["BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Jeferbr🦎", "BBR | K1LL3R ☠️", "BBR | LandonXPz", "BBR | ŁØÐƵin (Robson)", "BBR | MIÓ DOS MIÓ", "BBR | Raposa (Bel)", "BBR | Renan 🐉", "BBR | THÏX💯 (Thiago)", "0987", "Mike Mentzer🐐 (Kaio)", "NoSkill", "sr. banana"]}, {"section": "bbr", "id": "melhor_jogador_ranqueado", "title": "⭐ Melhor Jogador Ranqueado", "desc": "", "required": false, "type": "radio", "options": ["BBR | Blackout〆", "BBR | CHY₱3RØN", "BBR | Felps", "BBR | Jeferbr🦎", "BBR | Ligeiro", "BBR | ŁØÐƵin", "BBR | Renan 🐉", "BBR | XxRenanxX", "Mike Mentzer🐐", "murisu desu!", "NoSkill", "Rapha", "Rzyyy", "Sae Itoshi 🇯🇵", "sr. banana"]}, {"section": "bbr", "id": "adm_mais_legal", "title": "⭐ Adm Mais Legal", "desc": "", "required": false, "type": "radio", "options": ["BBR | AMBULÂNCIA (Welliton)", "BBR | Berg (Bernardo)", "BBR | Cuscuz 🌽 (Mistha)", "BBR | Daniel🇧🇷", "BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps (Felipe)", "BBR | Firmininhoツ (Firmino)", "BBR | Helo thv (Heloisa)", "BBR | Jeferbr🦎", "BBR | JPジ💜 (João Pedro)", "BBR | júlia🔆", "BBR | LandonXPz", "BBR | Leozin", "BBR | Ligeiro", "BBR | ŁØÐƵin (Robson)", "BBR | rafixs (Fael)", "BBR | Raposa (Bel)", "BBR | Renan 🐉", "BBR | Rodboy🫶 (Rodrigo)", "BBR | SHADØW (Luan)", "BBR | Sírius☀️", "BBR | Thiago 🔥", "BBR | Vilani", "NoSkill (João)", "sr. banana"]}, {"section": "bbr", "id": "perfil_mais_bonito", "title": "⭐ Perfil Mais Bonito", "desc": "Toque no perfil para votar — ou visite o perfil antes de escolher", "required": false, "type": "perfil", "options": ["BBR | Alves", "BBR | Blackout〆", "BBR | Cuscuz 🌽", "BBR | Del Grayy🍒", "BBR | Emy", "BBR | Felps", "BBR | Helo thv", "BBR | Jeferbr🦎", "BBR | KOU☆", "BBR | LandonXPz", "BBR | Leozin", "BBR | ŁØÐƵin", "BBR | Raposa", "BBR | SHADØW", "BBR | Sr. Butão", "BBR | THÏX💯", "sr. banana"]}, {"section": "bbr", "id": "melhor_clube", "title": "⭐ Melhor Clube BBR", "desc": "", "required": false, "type": "radio", "options": ["BBR | Elite", "BBR | ESPORTS", "BBR 1", "BBR 2", "BBR 3", "BBR 4", "BBR 5"]}, {"section": "bs", "id": "melhor_brawler", "title": "⭐ Melhor Brawler 2026", "desc": "", "required": false, "type": "radio", "options": ["Glowy", "Sirius", "Najia", "Damian", "Starr Nova", "Bolt", "Nori", "Wendy", "Cosmo", "Vince", "Sapos Voltaicos", "Rey e Ruby"]}, {"section": "bs", "id": "skin_mitica", "title": "⭐ Melhor Skin Mítica 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-mitica", "options": ["1. Brock Mandachuva", "2. Squeak Poção do Amor", "3. Pierce Caçador de Vampiros", "4. Pierce Invocado", "5. Pierce Tudo ou Nada", "6. 8-BIT Canópico", "7. Doug Faraônico", "8. Frank Feérico", "9. Maisie Dracônica", "10. YWOLG", "11. Nita Bruce", "12. Juju Patrulha Starr", "13. Finx Rei do Vácuo", "14. Wattson Marca-pontos", "15. Otis Quarterback", "16. Meeple Árbitro", "17. Tomura Shigaraki: Gus", "18. Bakugo: Edgar", "19. Tickoyaki", "20. Berry Marcial", "21. Tecnotara", "22. Kenji Veterano", "23. Sprout Energizado", "24. Moe Turbinado", "25. Najia Fanfarrista", "26. Ollie Acadêmico", "27. Darryl da Reciclagem", "28. Dra. Bellenstein", "29. Criatura da Bellenstein", "30. Chuck Chamas de Aço", "31. Alli Caça-ossos", "32. Lily Rainha Crepuscular", "33. Eve Luar", "34. Buzz Infiltrado", "35. Barley Caixa Dois", "36. Emz Dias Urbanos", "37. Emz Noites Urbanas", "38. Bolt Bola de Neve", "39. Pam Festas Brawl", "40. Jessie Elfa dos Brinquedos", "41. Penny Barco a Vapor"]}, {"section": "bs", "id": "skin_lendaria", "title": "⭐ Melhor Skin Lendária 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-lendaria", "options": ["1. Kaze Steampunk", "2. Shade Urso do Brawlentine", "3. Larry e Lawrie Gênios", "4. DraGrom", "5. Amber Patrulha Starr", "6. Amber Rainha do Vácuo", "7. Lou Superatacante", "8. All Might: Al Primo", "9. Shelly Cibernética", "10. Gray Vendaval", "11. Mandy Acadêmica", "12. Damian Terrornauta", "13. Kit Retrô", "14. Pierce Infiltrado", "15. Mortis Cartoon", "16. Starr Nova Biscoito de Gengibre"]}, {"section": "bs", "id": "skin_pro", "title": "⭐ Melhor Skin PRO 2026", "desc": "Toque na skin para votar", "required": false, "type": "skin-pro", "options": ["1. Corvo Dracônico", "2. Corvo Dracônico IV", "3. Corvo Cospe-Fogo", "4. Corvo Dragão Fantasma", "5. Corvo Forja-Cinzas", "6. Brock Cibernético", "7. Brock Cibernético IV", "8. Brock Cyberpunk", "9. Brock Corrompido", "10. Brock Cybercaos", "11. Bibi Estudante", "12. Bibi Patrulha Starr", "13. Bibi Nova", "14. Bibi Buraco Negro", "15. Bibi Luminosa"]}, {"section": "bs", "id": "melhor_modo", "title": "⭐ Melhor Modo de Jogo", "desc": "", "required": false, "type": "radio", "options": ["Combate Culinário", "Combate Repaginado", "Contraluz", "Derrube a Torre", "Esconde-Esconde", "Megabola", "Megacombate", "Reparo Robótico", "Troca-Brawler"]}, {"section": "bs", "id": "melhor_atualizacao", "title": "⭐ Melhor Atualização 2026", "desc": "", "required": false, "type": "radio", "options": ["Fevereiro: Reformulação do Sistema de troféus + Prestígio", "Abril: Reformulação da Loja + Colaboração com My Hero Academia", "Junho: Nanossorteios e Nanopoderes + Sorteios vitaminados + Derrube a Torre", "Setembro: Parceria Duolingo + Bala ao Brawler + Brawl-O-Ween", "Novembro: Reformulação do Ranqueado + Reações e Sprays Reformulados + Megacombate + Brawlidays"]}, {"section": "bs", "id": "melhor_brawl_pass", "title": "⭐ Melhor Brawl Pass 2026", "desc": "", "required": false, "type": "radio", "options": ["Janeiro - Steampunk", "Fevereiro - Brawlentine's", "Março - Areias do Tempo", "Abril - Fadas e Dragões", "Maio - Patrulha Starr", "Junho - Craques do Brawl", "Julho - NanoNoodles", "Agosto - Ventópole", "Setembro - Academia Real", "Outubro - Brawl-O-Ween", "Novembro - Brawl Vice", "Dezembro - Festas Brawl"]}, {"section": "bs", "id": "melhor_evento", "title": "⭐ Melhor Evento Comunitário", "desc": "", "required": false, "type": "radio", "options": ["#RandomBS — Janeiro", "#Brawlentines — Fevereiro", "#KeepBrawlAlive — Abril", "#FormulaBrawl — Junho", "Copa Starr da Adidas — Junho/Julho", "#PyramidQuest — Julho", "Brawl Stars x Duolingo — Setembro", "#FindGuS: Encontre o Gus — Outubro", "#CreatorCoffins: Caixões dos Criadores — Outubro"]}, {"section": "bs", "id": "melhor_super_creator", "title": "⭐ Melhor Super Creator", "desc": "Toque no criador para votar", "required": false, "type": "creator", "options": ["+Igu", "Bruno Clash", "ClashDicas", "Gaebe", "KING JOE", "Nery", "Pausa Nerd", "PitBullFera", "Power Couple", "ProthaGame", "Tio Gus", "United Sz", "Vinhô", "VTzim"]}, {"section": "bs", "id": "avaliacao_brawl_stars", "title": "⭐ Avalie sua experiência geral com Brawl Stars em 2026", "desc": "1 = muito ruim | 5 = excelente", "required": false, "type": "scale", "options": ["1", "2", "3", "4", "5"]}, {"section": "bs", "id": "avaliacao_bbr", "title": "⭐ Avalie sua experiência geral com a BBR em 2026", "desc": "1 = muito ruim | 5 = excelente", "required": false, "type": "scale", "options": ["1", "2", "3", "4", "5"]}];
-const PERFIL_TAGS={"BBR | Alves": "82RQJRLV", "BBR | Blackout〆": "82Q98LG2", "BBR | Cuscuz 🌽": "92Q88UU2C", "BBR | Del Grayy🍒": "8LU0929P", "BBR | Emy": "2VRRLPRYJ", "BBR | Felps": "90VVRP2Y0", "BBR | Helo thv": "22Y9PJJC9", "BBR | Jeferbr🦎": "LJLC8G00G", "BBR | KOU☆": "PRY8C22QG", "BBR | LandonXPz": "820C2UG80", "BBR | Leozin": "20QJ99GRJC", "BBR | ŁØÐƵin": "PLY9L9QPR", "BBR | Raposa": "2UPYYGC9VV", "BBR | SHADØW": "GRR982GV", "BBR | Sr. Butão": "C2Q0VGUR", "BBR | THÏX💯": "LQ9PP2VL8", "sr. banana": "2J90VLYLR"};
-let perfilLoaded=false;
-function loadPerfilImages(){
-  if(perfilLoaded)return;perfilLoaded=true;
-  const apply=()=>{const imgs=window.BBR_PERFIL_IMAGES||{};document.querySelectorAll('img[data-perfil-tag]').forEach(img=>{const uri=imgs[img.dataset.perfilTag];if(uri)img.src=uri})};
-  if(window.BBR_PERFIL_IMAGES){apply();return}
-  const s=document.createElement('script');s.src='perfil-imagens.js';s.onload=apply;document.head.appendChild(s);
+if(document.documentElement.classList.contains('countdown-active')){
+  var cdEl=document.getElementById('cd-time'),target=window.__BBR_AWARDS_OPEN_AT;
+  var pad=function(n){return String(n).padStart(2,'0')};
+  var tickCd=function(){
+    var diff=target-Date.now();
+    if(diff<=0){document.documentElement.classList.remove('countdown-active');clearInterval(cdTimer);window.scrollTo(0,0);return;}
+    var sec=Math.floor(diff/1000);
+    cdEl.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60);
+  };
+  var cdTimer=setInterval(tickCd,250);tickCd();
 }
-let skinLoaded=false;
-function loadSkinImages(){
-  if(skinLoaded)return;skinLoaded=true;
-  const apply=()=>{const imgs=window.BBR_SKIN_IMAGES||{};document.querySelectorAll('img[data-skin-key]').forEach(img=>{const [k,i]=img.dataset.skinKey.split(':');const uri=(imgs[k]||[])[+i];if(uri)img.src=uri})};
-  if(window.BBR_SKIN_IMAGES){apply();return}
-  const s=document.createElement('script');s.src='skins-cards.js';s.onload=apply;document.head.appendChild(s);
-}
-let creatorLoaded=false;
-function loadCreatorImages(){
-  if(creatorLoaded)return;creatorLoaded=true;
-  const apply=()=>{const imgs=window.BBR_CREATOR_IMAGES||{};document.querySelectorAll('img[data-creator-name]').forEach(img=>{const uri=imgs[img.dataset.creatorName];if(uri)img.src=uri})};
-  if(window.BBR_CREATOR_IMAGES){apply();return}
-  const s=document.createElement('script');s.src='creator-imagens.js';s.onload=apply;document.head.appendChild(s);
-}
-const isPreview=location.hostname.endsWith('.pages.dev');
-const answers={};
-const $=id=>document.getElementById(id);
-if(isPreview)$('preview-note').hidden=false;
-const start=VOTING_START_ISO?Date.parse(VOTING_START_ISO):NaN;
-let turnstileLoaded=false;
-function showForm(){
-  $('waiting-panel').hidden=true;
-  document.querySelector('.intro').hidden=false;
-  document.querySelector('.topbar').hidden=false;
-  $('vote-form').hidden=false;
-  loadPerfilImages();
-  if(!turnstileLoaded){turnstileLoaded=true;const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js';s.async=true;s.defer=true;document.head.appendChild(s)}
-}
-const pad=n=>String(n).padStart(2,'0');
-function tickCountdown(){
-  const diff=start-Date.now();
-  if(diff<=0){clearInterval(countdownTimer);showForm();return}
-  $('cd-days').textContent=Math.floor(diff/86400000);
-  $('cd-hours').textContent=pad(Math.floor(diff/3600000)%24);
-  $('cd-minutes').textContent=pad(Math.floor(diff/60000)%60);
-  $('cd-seconds').textContent=pad(Math.floor(diff/1000)%60);
-}
-let countdownTimer;
-if(!isPreview&&(!Number.isFinite(start)||Date.now()<start)){
-  // Antes da abertura: só logo + cronômetro (sem intro/formulário).
-  document.querySelector('.intro').hidden=true;
-  document.querySelector('.topbar').hidden=true;
-  $('waiting-panel').hidden=false;
-  tickCountdown();
-  countdownTimer=setInterval(tickCountdown,1000);
-}
-else if(!isPreview&&Date.now()>=VOTING_END){$('closed-panel').hidden=false}
-else{initOpen()}
-// Quem já votou neste navegador e ainda não concluiu o sorteio (ex.: saiu
-// para buscar a tag no jogo e voltou) vê de novo a tela de sucesso com o
-// formulário do sorteio, em vez do formulário de votação.
-async function initOpen(){
-  try{
-    const res=await fetch('/api/awards/raffle-status',{headers:{'Accept':'application/json'}});
-    const data=await res.json().catch(()=>({}));
-    if(res.ok&&data.voted){
-      document.querySelector('.intro').hidden=false;
-      document.querySelector('.topbar').hidden=false;
-      $('vote-form').hidden=true;
-      $('success-panel').hidden=false;
-      if(data.raffleState==='done')$('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Boa sorte! 🍀</p>';
-      else if(data.raffleState==='skip')$('raffle-block').innerHTML='<h3>🎁 Sorteio</h3><p>Tudo bem! Obrigado por participar do BBR AWARDS 2026. 🏆</p>';
-      return;
+document.querySelectorAll('img[data-result-img]').forEach(i=>{i.src=(window.BBR_RESULTADOS_IMAGES||{})[i.dataset.resultImg]||''});
+(function(){
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cards=document.querySelectorAll('.reveal');
+  if(reduced||!('IntersectionObserver' in window)){cards.forEach(c=>c.classList.add('in'));}
+  else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    cards.forEach(c=>io.observe(c));
+  }
+  if(!reduced){
+    var box=document.getElementById('sparkles'),frag=document.createDocumentFragment();
+    for(var n=0;n<46;n++){
+      var s=document.createElement('i'),size=2+Math.random()*5;
+      s.style.width=s.style.height=size+'px';
+      s.style.left=(Math.random()*100)+'%';
+      s.style.top=(Math.random()*100)+'%';
+      s.style.animationDuration=(2.6+Math.random()*4.2)+'s';
+      s.style.animationDelay=(-Math.random()*6)+'s';
+      frag.appendChild(s);
     }
-  }catch(e){/* sem status, segue para o formulário */}
-  showForm();
-}
-
-function selectOption(cat,value){
-  answers[cat.id]=value;
-  refreshCard(cat);
-}
-function refreshCard(cat){
-  const card=document.querySelector(`[data-cat="${cat.id}"]`);
-  if(!card)return;
-  card.querySelectorAll('input[type=radio]').forEach(r=>{r.checked=answers[cat.id]===r.value});
-  card.querySelectorAll('.perfil-card').forEach(b=>b.classList.toggle('selected',answers[cat.id]===b.dataset.value));
-  const chosen=card.querySelector('.chosen');
-  if(chosen)chosen.textContent=answers[cat.id]?((cat.type==='perfil'||cat.type==='creator'?'Selecionado: ':'Selecionada: ')+answers[cat.id].replace(/^\d+\.\s*/,'')):'';
-  const clear=card.querySelector('.clear-btn');
-  if(clear)clear.hidden=!answers[cat.id];
-}
-function buildCard(cat){
-  const card=document.createElement('div');card.className='card';card.dataset.cat=cat.id;
-  const h=document.createElement('h2');h.textContent=cat.title;
-  card.appendChild(h);
-  if(cat.desc){const d=document.createElement('p');d.className='desc';d.textContent=cat.desc;card.appendChild(d)}
-  if(cat.type==='perfil'||cat.type==='creator'||cat.type.startsWith('skin-')){
-    const grid=document.createElement('div');grid.className='perfil-grid';
-    cat.options.forEach((o,i)=>grid.appendChild(cat.type==='creator'?creatorCard(cat,o):cat.type==='perfil'?perfilCard(cat,o):skinCard(cat,o,i)));
-    card.appendChild(grid);
-    const chosen=document.createElement('p');chosen.className='chosen';card.appendChild(chosen);
-  }else{
-    const opts=document.createElement('div');opts.className='options'+(cat.type==='scale'?' scale':'');
-    cat.options.forEach(o=>opts.appendChild(radioOption(cat,o)));
-    card.appendChild(opts);
+    box.appendChild(frag);
   }
-  const clear=document.createElement('button');clear.type='button';clear.className='clear-btn';clear.textContent='Limpar seleção';clear.hidden=true;
-  clear.addEventListener('click',()=>{delete answers[cat.id];refreshCard(cat)});
-  card.appendChild(clear);
-  return card;
-}
-function perfilCard(cat,nick){
-  const tag=PERFIL_TAGS[nick];
-  const wrap=document.createElement('div');wrap.className='perfil-card';wrap.dataset.value=nick;
-  const btn=document.createElement('button');btn.type='button';btn.className='perfil-select';
-  btn.setAttribute('aria-label','Votar em '+nick);
-  const img=document.createElement('img');img.alt='Perfil de '+nick;img.loading='lazy';img.dataset.perfilTag=tag;
-  const name=document.createElement('span');name.className='perfil-nick';name.textContent=nick;
-  btn.append(img,name);
-  btn.addEventListener('click',()=>selectOption(cat,nick));
-  const visit=document.createElement('a');visit.className='perfil-visit';
-  visit.href='https://clubebbr.com/player/'+tag;visit.target='_blank';visit.rel='noopener';
-  visit.textContent='Visitar perfil ↗';
-  wrap.append(btn,visit);
-  return wrap;
-}
-function creatorCard(cat,name){
-  const wrap=document.createElement('div');wrap.className='perfil-card creator';wrap.dataset.value=name;
-  const btn=document.createElement('button');btn.type='button';btn.className='perfil-select';
-  btn.setAttribute('aria-label','Votar em '+name);
-  const img=document.createElement('img');img.alt='Foto de '+name;img.loading='lazy';img.dataset.creatorName=name;
-  const label=document.createElement('span');label.className='perfil-nick';label.textContent=name;
-  btn.append(img,label);
-  btn.addEventListener('click',()=>selectOption(cat,name));
-  wrap.appendChild(btn);
-  return wrap;
-}
-function skinCard(cat,value,index){
-  const name=value.replace(/^\d+\.\s*/,'');
-  const wrap=document.createElement('div');wrap.className='perfil-card skin';wrap.dataset.value=value;
-  const btn=document.createElement('button');btn.type='button';btn.className='perfil-select';
-  btn.setAttribute('aria-label','Votar em '+name);
-  const img=document.createElement('img');img.alt='Skin '+name;img.loading='lazy';img.dataset.skinKey=cat.type.replace('skin-','')+':'+index;
-  const label=document.createElement('span');label.className='perfil-nick';label.textContent=name;
-  btn.append(img,label);
-  btn.addEventListener('click',()=>selectOption(cat,value));
-  wrap.appendChild(btn);
-  return wrap;
-}
-function radioOption(cat,value){
-  const label=document.createElement('label');label.className='opt';
-  const input=document.createElement('input');input.type='radio';input.name=cat.id;input.value=value;
-  input.addEventListener('change',()=>selectOption(cat,value));
-  const span=document.createElement('span');span.textContent=value;
-  label.append(input,span);
-  return label;
-}
-CATEGORIES.forEach(cat=>{
-  $(cat.section==='bbr'?'cards-bbr':'cards-bs').appendChild(buildCard(cat));
-});
-let page=1;
-function goPage(p){
-  page=p;
-  $('section-bbr').hidden=p!==1;
-  $('section-bs').hidden=p!==2;
-  $('page-label').textContent=`Página ${p} de 2`;
-  $('progress-fill').style.width=(p*50)+'%';
-  window.scrollTo({top:0,behavior:'smooth'});
-  if(p===2){
-    loadCreatorImages();
-    loadSkinImages();
-  }
-}
-$('next-btn').addEventListener('click',()=>goPage(2));
-$('back-btn').addEventListener('click',()=>goPage(1));
-$('vote-form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const status=$('status'),btn=$('submit-btn');
-  if(!Object.keys(answers).length){
-    status.textContent='Vote em pelo menos uma categoria para enviar.';
-    return;
-  }
-  const token=document.querySelector('[name="cf-turnstile-response"]')?.value||'';
-  if(!token&&!isPreview){status.textContent='Aguarde a verificação de segurança e tente novamente.';return}
-  btn.disabled=true;status.textContent='Enviando...';
-  try{
-    const res=await fetch('/api/awards/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({votes:answers,turnstileToken:token})});
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw new Error(data.error||'Não foi possível enviar seu voto.');
-    $('vote-form').hidden=true;$('success-panel').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
-  }catch(err){
-    status.textContent=err.message;
-    if(window.turnstile)window.turnstile.reset();
-  }finally{btn.disabled=false}
-});
-
-$('raffle-form').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const status=$('raffle-status'),btn=$('raffle-btn');
-  const nick=$('raffle-nick').value.trim();
-  const tag=$('raffle-tag').value.trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase().replace(/O/g,'0');
-  if(!nick){status.textContent='Informe seu nick para se inscrever.';return}
-  if(!/^[0289PYLQGRJCUV]{3,15}$/.test(tag)){status.textContent='Confira sua tag: use só letras e números da tag do jogo, com ou sem #.';return}
-  btn.disabled=true;status.textContent='Inscrevendo...';
-  try{
-    const res=await fetch('/api/awards/raffle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nick,tag})});
-    const data=await res.json().catch(()=>({}));
-    if(res.status===409&&String(data.error||'').includes('já está inscrita')){
-      $('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Essa tag já está inscrita no sorteio. Boa sorte! 🍀</p>';
-      return;
-    }
-    if(!res.ok)throw new Error(data.error||'Não foi possível se inscrever.');
-    $('raffle-block').innerHTML='<h3>🎁 Inscrição confirmada!</h3><p>Boa sorte, '+nick.replace(/[<>&"]/g,'')+'! 🍀</p>';
-  }catch(err){status.textContent=err.message;btn.disabled=false}
-});
-$('raffle-skip').addEventListener('click',async()=>{
-  try{await fetch('/api/awards/raffle-status',{method:'POST'})}catch(e){}
-  $('raffle-block').innerHTML='<h3>🎁 Sorteio</h3><p>Tudo bem! Obrigado por participar do BBR AWARDS 2026. Os resultados serão divulgados em <b>27 de dezembro de 2026</b>. 🏆</p>';
-  window.scrollTo({top:0,behavior:'smooth'});
-});
+})();
 </script>
 <script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
 </body></html>
