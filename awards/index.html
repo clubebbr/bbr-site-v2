@@ -33,9 +33,7 @@ box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05) inset,0 0 
 .card h2.cat-title span{display:block;font-size:1.42rem;font-weight:900;letter-spacing:.03em;
 background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 8px rgba(245,158,11,.35))}
 .stage{position:relative;z-index:1;margin:6px auto 2px;width:min(100%,430px)}
-.stage::before{content:'';position:absolute;inset:-6% 4% 6%;background:radial-gradient(ellipse at 50% 42%,rgba(253,224,71,.34),rgba(217,70,239,.18) 55%,transparent 72%);filter:blur(6px)}
-.stage::after{content:'';position:absolute;left:16%;right:16%;bottom:2px;height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.6),transparent 70%)}
-.stage img{position:relative;display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:330px;object-fit:contain;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55));animation:float 4.5s ease-in-out infinite}
+.stage img{position:relative;display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:330px;object-fit:contain;animation:float 4.5s ease-in-out infinite}
 .stage.tall img{max-height:380px}
 .stage.icon img{max-height:190px}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
@@ -46,7 +44,7 @@ border:none;box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,25
 .winner .pct{display:block;margin-top:4px;font-weight:900;font-size:1.12rem;letter-spacing:.04em;
 background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
 .winner .pct small{font-size:.72rem;font-weight:800;letter-spacing:.14em}
-.card.creator .stage img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:4px solid rgba(253,230,138,.9);box-shadow:0 0 0 6px rgba(124,58,237,.55),0 18px 40px rgba(0,0,0,.55);animation:none}
+.card.creator .stage img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:none;box-shadow:none;animation:none}
 .perfil-top{position:relative;z-index:1;max-width:300px;margin:10px auto 16px}
 .perfil-row{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .perfil-item{position:relative}
@@ -56,18 +54,6 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 .perfil-item .nick{display:block;color:#fff;font-weight:800;font-size:.94rem;line-height:1.25;margin-top:9px;overflow-wrap:anywhere}
 .perfil-item .pct{display:block;font-weight:900;font-size:.92rem;margin-top:2px;background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
 .perfil-top .nick{font-size:1.12rem}
-.card.highlight{border:2px solid rgba(253,230,138,.9);
-background:linear-gradient(165deg,rgba(146,64,14,.55),rgba(76,29,149,.9) 42%,rgba(30,8,64,.96));
-box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 54px rgba(245,158,11,.4)}
-.card.highlight .crown{position:relative;z-index:1;font-size:3.4rem;line-height:1;display:block;filter:drop-shadow(0 10px 18px rgba(245,158,11,.65));animation:crown-bob 2.6s ease-in-out infinite}
-@keyframes crown-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
-.card.highlight h2.cat-title span{font-size:1.7rem}
-.card.highlight .winner{overflow:hidden}
-.card.highlight .winner::after{content:'';position:absolute;top:-40%;bottom:-40%;left:-30%;width:34%;transform:rotate(18deg);
-background:linear-gradient(90deg,transparent,rgba(255,247,214,.75),transparent);animation:sweep 2.8s ease-in-out infinite}
-@keyframes sweep{0%{left:-35%}55%,100%{left:115%}}
-.card.highlight .winner .name{font-size:2rem}
-.card.highlight .winner .pct{font-size:1.3rem}
 .winner a.name{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
 .winner a.name:hover,.winner a.name:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .winner .avatar{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
@@ -78,10 +64,6 @@ background:linear-gradient(90deg,transparent,rgba(255,247,214,.75),transparent);
 .perfil-item a.nick:hover,.perfil-item a.nick:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .perfil-item .avatar{width:26px;height:26px;object-fit:contain;flex:none}
 .perfil-top .avatar{width:34px;height:34px}
-footer{position:relative;z-index:1;text-align:center;margin-top:44px;color:#d9c2f7}
-footer .sponsors-label{letter-spacing:.3em;font-size:.72rem;font-weight:800;margin:0 0 8px}
-footer .sponsors{color:#fff;font-weight:900;letter-spacing:.1em;font-size:1.05rem;margin:0 0 16px;text-shadow:0 2px 14px rgba(217,70,239,.6)}
-footer .site{color:#fde68a;font-weight:800;text-decoration:none;letter-spacing:.16em;font-size:.92rem}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -119,7 +101,7 @@ footer .site{color:#fde68a;font-weight:800;text-decoration:none;letter-spacing:.
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR ATUALIZAÇÃO</span></h2>
 <div class="stage icon"><img data-result-img="atualizacao" alt="Ranqueado" loading="lazy"></div>
-<div class="winner"><span class="name">Reformulação do Ranqueado (Novembro)</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Reformulação do Ranqueado</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWL PASS</span></h2>
 <div class="stage icon"><img data-result-img="brawl-pass" alt="Brawl Pass" loading="lazy"></div>
@@ -136,6 +118,9 @@ footer .site{color:#fde68a;font-weight:800;text-decoration:none;letter-spacing:.
 
 <section aria-label="Categorias BBR">
 <div class="section-banner">CATEGORIAS BBR</div>
+
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MEMBRO</span></h2>
+<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MEMBRO MAIS LEGAL</span></h2>
 <div class="winner"><a class="name" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">17,9% <small>DOS VOTOS</small></span></div></article>
@@ -157,15 +142,8 @@ footer .site{color:#fde68a;font-weight:800;text-decoration:none;letter-spacing:.
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>ADM MAIS LEGAL</span></h2>
 <div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div></article>
 
-<article class="card highlight reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MEMBRO</span></h2>
-<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div></article>
 </section>
 
-<footer>
-<p class="sponsors-label">PATROCINADORES</p>
-<p class="sponsors">ROD • FELPS • LEOZIN • JULIA</p>
-<a class="site" href="https://clubebbr.com">CLUBEBBR.COM</a>
-</footer>
 </main>
 <script src="resultados-imagens.js"></script>
 <script>
