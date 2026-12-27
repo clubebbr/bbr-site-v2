@@ -67,16 +67,26 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 .perfil-item .avatar{width:26px;height:26px;object-fit:contain;flex:none}
 .perfil-top .avatar{width:34px;height:34px}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
+
+#countdown{display:none;text-align:center;margin:34px auto 10px;max-width:520px}
+html.countdown-active #countdown{display:block}
+html.countdown-active main>section,html.countdown-active .results-pill{display:none}
+#countdown .cd-label{color:#cdb2f5;font-weight:800;letter-spacing:.22em;font-size:.82rem;text-transform:uppercase}
+#countdown .cd-time{margin:14px auto 10px;font-weight:900;font-size:clamp(2.6rem,13vw,4.2rem);letter-spacing:.06em;font-variant-numeric:tabular-nums;
+background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 14px rgba(245,158,11,.4))}
+#countdown .cd-sub{color:#e9dcff;font-size:1rem}
+#countdown .cd-card{border-radius:24px;padding:30px 20px 28px;background:linear-gradient(165deg,rgba(109,40,217,.5),rgba(46,16,101,.88) 45%,rgba(30,8,64,.94));border:1px solid rgba(251,191,36,.5);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(168,85,247,.28) inset}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
  .reveal{opacity:1;transform:none}
  html{scroll-behavior:auto}
 }
-</style><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body>
+</style><script>(function(){var t=Date.parse('2026-12-28T00:00:00Z');window.__BBR_AWARDS_OPEN_AT=t;var h=location.hostname;if((h==='clubebbr.com'||h==='www.clubebbr.com')&&Date.now()<t){document.documentElement.classList.add('countdown-active');}})();</script><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217"></head><body>
 <div id="sparkles" aria-hidden="true"></div>
 <main>
 <div class="topbar"><a class="back-link" href="https://clubebbr.com">← Voltar ao site</a></div>
 <header><img class="logo-awards" src="LOGOBBRAWARDS.png" alt="BBR Awards 2026"><br><span class="results-pill">RESULTADOS</span></header>
+<div id="countdown" role="timer" aria-label="Contagem regressiva para a abertura dos resultados"><div class="cd-card"><div class="cd-label">Os resultados abrem em</div><div class="cd-time" id="cd-time">--:--:--</div><div class="cd-sub">Hoje, às 21h</div></div></div>
 
 <section aria-label="Categorias Brawl Stars">
 <div class="section-banner">CATEGORIAS BRAWL STARS</div>
@@ -124,6 +134,9 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MEMBRO</span></h2>
 <div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div></article>
 
+<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>ADM MAIS LEGAL</span></h2>
+<div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div></article>
+
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MEMBRO MAIS LEGAL</span></h2>
 <div class="winner"><a class="name" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">17,9% <small>DOS VOTOS</small></span></div></article>
 
@@ -141,14 +154,23 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>CLUBE DO ANO</span></h2>
 <div class="winner"><a class="name" href="/clube/882UJP9GR"><img class="avatar" data-result-img="badge-esports" alt=""><span>BBR | ESPORTS</span></a><span class="pct">33,7% <small>DOS VOTOS</small></span></div></article>
 
-<article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>ADM MAIS LEGAL</span></h2>
-<div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div></article>
 
 </section>
 
 </main>
 <script src="resultados-imagens.js"></script>
 <script>
+if(document.documentElement.classList.contains('countdown-active')){
+  var cdEl=document.getElementById('cd-time'),target=window.__BBR_AWARDS_OPEN_AT;
+  var pad=function(n){return String(n).padStart(2,'0')};
+  var tickCd=function(){
+    var diff=target-Date.now();
+    if(diff<=0){document.documentElement.classList.remove('countdown-active');clearInterval(cdTimer);window.scrollTo(0,0);return;}
+    var sec=Math.floor(diff/1000);
+    cdEl.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60);
+  };
+  var cdTimer=setInterval(tickCd,250);tickCd();
+}
 document.querySelectorAll('img[data-result-img]').forEach(i=>{i.src=(window.BBR_RESULTADOS_IMAGES||{})[i.dataset.resultImg]||''});
 (function(){
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
