@@ -36,6 +36,8 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-backgroun
 .stage img{position:relative;display:block;margin:0 auto;max-width:100%;width:auto;height:auto;max-height:330px;object-fit:contain;animation:float 4.5s ease-in-out infinite}
 .stage.tall img{max-height:380px}
 .stage.icon img{max-height:190px}
+.stage.wide{width:min(100%,560px)}
+.stage.wide img{width:100%;max-height:none;border-radius:16px;animation:none}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .winner{position:relative;z-index:1;display:block;max-width:520px;margin:12px auto 0;border-radius:18px;padding:14px 20px 12px;
 background:rgba(255,255,255,.09);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -100,15 +102,15 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 <div class="winner"><span class="name">Megacombate</span><span class="pct">34,9% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR ATUALIZAÇÃO</span></h2>
-<div class="stage icon"><img data-result-img="atualizacao" alt="Ranqueado" loading="lazy"></div>
+<div class="stage wide"><img data-result-img="atualizacao" alt="Brawl Talk: Reformulação do Ranqueado" loading="lazy"></div>
 <div class="winner"><span class="name">Reformulação do Ranqueado</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWL PASS</span></h2>
-<div class="stage icon"><img data-result-img="brawl-pass" alt="Brawl Pass" loading="lazy"></div>
+<div class="stage wide"><img data-result-img="brawl-pass" alt="Festas Brawl" loading="lazy"></div>
 <div class="winner"><span class="name">Festas Brawl (Dezembro)</span><span class="pct">16,7% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR EVENTO</span></h2>
-<div class="stage tall"><img data-result-img="evento" alt="Gus" loading="lazy"></div>
+<div class="stage wide"><img data-result-img="evento" alt="#FindGuS: Mortis Mortuary" loading="lazy"></div>
 <div class="winner"><span class="name">#FindGuS: Encontre o Gus</span><span class="pct">40,2% <small>DOS VOTOS</small></span></div></article>
 
 <article class="card creator reveal"><h2 class="cat-title">Vencedor da Categoria: <span>SUPER CRIADOR</span></h2>
