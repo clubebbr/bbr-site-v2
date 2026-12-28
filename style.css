@@ -2468,3 +2468,41 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
     #ranking .member-club-line,
     #ranking .data-table td.member-name-cell .ranking-badges { margin-left: 0; }
 }
+
+/* Pódio Ranqueado compacto: sem caixinhas ATUAL/MAIS ALTO, altura enxuta. */
+#ranked-podium .podium-card { padding: 14px 8px 12px; }
+#ranked-podium .podium-place { font-size: 1.15rem; line-height: 1.2; }
+#ranked-podium .ranked-podium-avatar { width: 52px; height: 52px; margin: 8px auto 2px; }
+#ranked-podium .podium-name { margin: 6px 0 2px; }
+#ranked-podium .podium-card .ranking-badges { margin: 4px auto 0; }
+.ranked-podium-compact {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.ranked-podium-compact .ranked-podium-current {
+    color: var(--podium-color);
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    justify-content: center;
+}
+.ranked-podium-compact .ranked-emblem-podium { width: 26px; height: 26px; margin: 0; }
+.ranked-podium-record {
+    font-size: .72rem;
+    font-weight: 700;
+    color: #fff;
+    opacity: .62;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    #ranked-podium { gap: 6px; margin-bottom: 16px; }
+    #ranked-podium .podium-card { padding: 10px 4px 9px; }
+    #ranked-podium .podium-place { font-size: .95rem; }
+    #ranked-podium .ranked-podium-avatar { width: 40px; height: 40px; margin: 6px auto 0; }
+    #ranked-podium .podium-name { margin: 4px 0 0; font-size: .76rem; }
+    .ranked-podium-compact { margin-top: 6px; }
+    .ranked-podium-compact .ranked-podium-current { font-size: .92rem; gap: 3px; }
+    .ranked-podium-compact .ranked-emblem-podium { width: 20px; height: 20px; }
+    .ranked-podium-record { font-size: .62rem; }
+}
