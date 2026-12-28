@@ -15,7 +15,6 @@ async function ensureTable(db){
 export async function onRequestPost({request,env}){
   if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
   if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Sistema de contas ainda não configurado.'});
-  if(!env.RESEND_API_KEY)return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});
   const user=await currentUser(request,env);
   if(!user)return json(401,{error:'Sua sessão expirou. Entre novamente.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
@@ -43,11 +42,12 @@ export async function onRequestPost({request,env}){
     if(!withinAccount||!withinIp||!withinDest)
       return json(429,{error:'Limite de códigos atingido. Aguarde um pouco e tente novamente.'});
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
-    const codeHash=await digest(user.id+':'+email+':'+code+':'+env.RESEND_API_KEY);
+    const codeHash=await digest(user.id+':'+email+':'+code+':'+(env.RESEND_API_KEY||'sem-resend'));
     const now=new Date().toISOString(),expires=new Date(Date.now()+10*60*1000).toISOString();
     await env.BBR_ACCOUNTS_DB.prepare(`INSERT INTO account_email_changes (account_id,new_email,code_hash,expires_at,attempts,last_sent_at,created_at)
       VALUES (?,?,?, ?,0,?,?) ON CONFLICT(account_id) DO UPDATE SET new_email=excluded.new_email,code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0,last_sent_at=excluded.last_sent_at,created_at=excluded.created_at`)
       .bind(user.id,email,codeHash,expires,now,now).run();
+    if(!env.RESEND_API_KEY){await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_email_changes WHERE account_id=? AND code_hash=?').bind(user.id,codeHash).run();return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});}
     const sent=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({
       from:'BBR <nao-responda@mail.clubebbr.com>',to:[email],subject:'Confirme seu novo e-mail da BBR',
       text:`Seu código para alterar o e-mail da conta BBR é: ${code}\n\nEle expira em 10 minutos. Se você não solicitou essa alteração, ignore este e-mail.`,

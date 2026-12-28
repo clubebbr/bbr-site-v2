@@ -41,7 +41,17 @@ export const sessionCookie=token=>`bbr_account_session=${token}; Path=/; HttpOnl
 export const clearCookie='bbr_account_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0';
 export async function currentUser(request,env){if(!env.BBR_ACCOUNTS_DB)return null;const token=cookieToken(request);if(!token)return null;const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT a.id,a.email,a.player_name,a.player_tag,a.status,a.can_customize_profile,a.cover_key,a.cover_position FROM account_sessions s JOIN accounts a ON a.id=s.account_id WHERE s.token_hash=? AND s.expires_at>? AND a.status=? LIMIT 1').bind(await digest(token),new Date().toISOString(),'active').first();return row||null}
 export async function adminOK(request,env){const expected=env.BBR_ACCOUNTS_ADMIN_KEY||'',got=request.headers.get('X-BBR-Accounts-Admin-Key')||'';const key='admin:'+clientIp(request);if(env.BBR_ACCOUNTS_DB&&await rateLocked(env,key))return false;if(expected.length<24||!got)return false;if(got.length>512){if(env.BBR_ACCOUNTS_DB)await rateFail(env,key);return false}const a=await digest(expected+'|bbr-admin'),b=await digest(got+'|bbr-admin');let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);if(diff!==0){if(env.BBR_ACCOUNTS_DB)await rateFail(env,key);return false}if(env.BBR_ACCOUNTS_DB)await rateClear(env,key);return true}export function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
-export function clientIp(request){return request.headers.get('CF-Connecting-IP')||'unknown'}
+export function clientIp(request){
+  const ip=(request.headers.get('CF-Connecting-IP')||'unknown').trim().toLowerCase();
+  if(!ip.includes(':'))return ip;
+  // IPv6: usa o bloco /64 (os últimos 64 bits rotacionam por privacidade,
+  // o que furaria qualquer trava por IP endereço a endereço).
+  const [left,right]=ip.split('::');
+  const head=left?left.split(':'):[];
+  const tail=right?right.split(':'):[];
+  const groups=[...head,...Array(Math.max(0,8-head.length-tail.length)).fill('0'),...tail];
+  return groups.slice(0,4).map(g=>g.replace(/^0+(?=.)/,'')).join(':')+'::/64';
+}
 async function ensureRateTable(env){await env.BBR_ACCOUNTS_DB.prepare('CREATE TABLE IF NOT EXISTS account_rate_limits (key TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0, locked_until TEXT, updated_at TEXT)').run()}
 export async function rateLocked(env,key){try{await ensureRateTable(env);const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT locked_until FROM account_rate_limits WHERE key=?').bind(key).first();return !!(row?.locked_until&&Date.parse(row.locked_until)>Date.now())}catch{return false}}
 export async function rateFail(env,key,max=5,lockMinutes=15){try{await ensureRateTable(env);const now=new Date().toISOString();await env.BBR_ACCOUNTS_DB.prepare('INSERT INTO account_rate_limits (key,attempts,updated_at) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET attempts=CASE WHEN locked_until IS NOT NULL AND locked_until<? THEN 1 ELSE attempts+1 END, locked_until=CASE WHEN locked_until IS NOT NULL AND locked_until<? THEN NULL ELSE locked_until END, updated_at=excluded.updated_at').bind(key,now,now,now).run();const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT attempts FROM account_rate_limits WHERE key=?').bind(key).first();if(Number(row?.attempts)>=max){await env.BBR_ACCOUNTS_DB.prepare('UPDATE account_rate_limits SET locked_until=? WHERE key=?').bind(new Date(Date.now()+lockMinutes*60000).toISOString(),key).run()}}catch{}}

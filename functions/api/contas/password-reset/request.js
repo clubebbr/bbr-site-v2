@@ -6,7 +6,6 @@ function sameOrigin(request){const origin=request.headers.get('Origin');return !
 export async function onRequestPost({request,env}){
   if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
   if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Sistema de contas ainda não configurado.'});
-  if(!env.RESEND_API_KEY)return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});
   let body;try{body=await request.json()}catch{return json(400,{error:'Dados inválidos.'})}
   const email=normEmail(body.email);
   if(!/^\S+@\S+\.\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
@@ -23,13 +22,17 @@ export async function onRequestPost({request,env}){
 
     const user=await env.BBR_ACCOUNTS_DB.prepare("SELECT id,email FROM accounts WHERE email=? AND status='active' LIMIT 1").bind(email).first();
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
-    const codeHash=await digest(emailHash+':'+code+':'+env.RESEND_API_KEY);
+    const codeHash=await digest(emailHash+':'+code+':'+(env.RESEND_API_KEY||'sem-resend'));
     const now=new Date().toISOString();
     const expires=new Date(Date.now()+10*60*1000).toISOString();
     await env.BBR_ACCOUNTS_DB.prepare(`INSERT INTO account_password_resets (email_hash,account_id,code_hash,expires_at,attempts,last_sent_at,created_at)
       VALUES (?,?,?,?,0,?,?)
       ON CONFLICT(email_hash) DO UPDATE SET account_id=excluded.account_id,code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0,last_sent_at=excluded.last_sent_at,created_at=excluded.created_at`).bind(emailHash,user?.id||null,codeHash,expires,now,now).run();
 
+    if(user&&!env.RESEND_API_KEY){
+      await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_password_resets WHERE email_hash=? AND code_hash=?').bind(emailHash,codeHash).run();
+      return json(503,{error:'Serviço de e-mail ainda não configurado no Preview.'});
+    }
     if(user){
       const emailResponse=await fetch('https://api.resend.com/emails',{
         method:'POST',
