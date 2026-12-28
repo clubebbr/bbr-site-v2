@@ -66,6 +66,14 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24);-webkit-background-clip:text;
 .perfil-item a.nick:hover,.perfil-item a.nick:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .perfil-item .avatar{width:26px;height:26px;object-fit:contain;flex:none}
 .perfil-top .avatar{width:34px;height:34px}
+.runners{position:relative;z-index:1;max-width:520px;margin:10px auto 0;border-radius:18px;padding:10px 20px;
+background:rgba(255,255,255,.05);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:none}
+.runners .row{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;padding:3px 0;color:#d9c8f7;font-size:.98rem;line-height:1.35}
+.runners .place{font-weight:900;color:#cdb2f5;font-size:.9rem}
+.runners .rname{font-weight:800;color:#efe6ff;overflow-wrap:anywhere}
+.runners a.rname{text-decoration:none}
+.runners a.rname:hover,.runners a.rname:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.runners .rpct{font-weight:900;color:#f3d27a;font-size:.95rem;white-space:nowrap}
 .bbr-nav-home svg{width:25px;height:25px;display:block}.bbr-nav-toggle svg{width:23px;height:23px;display:block}.bbr-nav-close svg{width:19px;height:19px;display:block}.bbr-nav-item svg{width:21px;height:21px;display:block}
 
 #countdown{display:none;text-align:center;margin:34px auto 10px;max-width:520px}
@@ -93,55 +101,68 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-backgroun
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWLER</span></h2>
 <div class="stage tall"><img data-result-img="sirius" alt="Sirius" loading="lazy"></div>
-<div class="winner"><span class="name">Sirius</span><span class="pct">19,8% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Sirius</span><span class="pct">19,8% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Nori</span><span class="rpct">15,4%</span></div><div class="row"><span class="place">2º</span><span class="rname">Vince</span><span class="rpct">15,4%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN MÍTICA</span></h2>
 <div class="stage"><img data-result-img="skin-mitica" alt="Skin Penny Barco a Vapor" loading="lazy"></div>
-<div class="winner"><span class="name">Penny Barco a Vapor</span><span class="pct">22,2% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Penny Barco a Vapor</span><span class="pct">22,2% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Brock Mandachuva</span><span class="rpct">10,0%</span></div><div class="row"><span class="place">3º</span><span class="rname">Bakugo: Edgar</span><span class="rpct">7,8%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN LENDÁRIA</span></h2>
 <div class="stage"><img data-result-img="skin-lendaria" alt="Skin Starr Nova Biscoito de Gengibre" loading="lazy"></div>
-<div class="winner"><span class="name">Starr Nova Biscoito de Gengibre</span><span class="pct">29,8% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Starr Nova Biscoito de Gengibre</span><span class="pct">29,8% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Mortis Cartoon</span><span class="rpct">16,7%</span></div><div class="row"><span class="place">3º</span><span class="rname">Kaze Steampunk</span><span class="rpct">11,9%</span></div><div class="row"><span class="place">3º</span><span class="rname">All Might: Al Primo</span><span class="rpct">11,9%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR SKIN PRO</span></h2>
 <div class="stage"><img data-result-img="skin-pro" alt="Skin Corvo Dragão Fantasma" loading="lazy"></div>
-<div class="winner"><span class="name">Corvo Dragão Fantasma</span><span class="pct">25,9% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Corvo Dragão Fantasma</span><span class="pct">25,9% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Bibi Luminosa</span><span class="rpct">22,4%</span></div><div class="row"><span class="place">3º</span><span class="rname">Bibi Buraco Negro</span><span class="rpct">20,0%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MODO DE JOGO</span></h2>
 <div class="stage icon"><img data-result-img="modo" alt="Megacombate" loading="lazy"></div>
-<div class="winner"><span class="name">Megacombate</span><span class="pct">34,9% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Megacombate</span><span class="pct">34,9% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Troca-Brawler</span><span class="rpct">27,9%</span></div><div class="row"><span class="place">3º</span><span class="rname">Combate Culinário</span><span class="rpct">9,3%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR ATUALIZAÇÃO</span></h2>
 <div class="stage wide"><img data-result-img="atualizacao" alt="Brawl Talk: Reformulação do Ranqueado" loading="lazy"></div>
-<div class="winner"><span class="name">Reformulação do Ranqueado</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Reformulação do Ranqueado</span><span class="pct">37,2% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Reformulação do Sistema de Troféus (Fevereiro)</span><span class="rpct">27,9%</span></div><div class="row"><span class="place">3º</span><span class="rname">Nanossorteios e Nanopoderes (Junho)</span><span class="rpct">14,0%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR BRAWL PASS</span></h2>
 <div class="stage wide"><img data-result-img="brawl-pass" alt="Festas Brawl" loading="lazy"></div>
-<div class="winner"><span class="name">Festas Brawl (Dezembro)</span><span class="pct">16,7% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">Festas Brawl (Dezembro)</span><span class="pct">16,7% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Steampunk (Janeiro)</span><span class="rpct">15,5%</span></div><div class="row"><span class="place">3º</span><span class="rname">Patrulha Starr (Maio)</span><span class="rpct">13,1%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR EVENTO</span></h2>
 <div class="stage wide"><img data-result-img="evento" alt="#FindGuS: Mortis Mortuary" loading="lazy"></div>
-<div class="winner"><span class="name">#FindGuS: Encontre o Gus</span><span class="pct">40,2% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">#FindGuS: Encontre o Gus</span><span class="pct">40,2% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Copa Starr da Adidas</span><span class="rpct">12,2%</span></div><div class="row"><span class="place">3º</span><span class="rname">#Brawlentines</span><span class="rpct">9,8%</span></div><div class="row"><span class="place">3º</span><span class="rname">#CreatorCoffins: Caixões dos Criadores</span><span class="rpct">9,8%</span></div></div></article>
 
 <article class="card creator reveal"><h2 class="cat-title">Vencedor da Categoria: <span>SUPER CRIADOR</span></h2>
 <div class="stage"><img data-result-img="vtzim" alt="Foto de VTzim" loading="lazy"></div>
-<div class="winner"><span class="name">VTzim</span><span class="pct">29,4% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><span class="name">VTzim</span><span class="pct">29,4% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><span class="rname">Tio Gus</span><span class="rpct">14,1%</span></div><div class="row"><span class="place">3º</span><span class="rname">Vinhô</span><span class="rpct">11,8%</span></div></div></article>
 </section>
 
 <section aria-label="Categorias BBR">
 <div class="section-banner">CATEGORIAS BBR</div>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MELHOR MEMBRO</span></h2>
-<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">15,0% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><a class="rname" href="/player/2VRRLPRYJ">BBR | Emy</a><span class="rpct">12,5%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/LJLC8G00G">BBR | Jeferbr🦎</a><span class="rpct">10,0%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/820C2UG80">BBR | LandonXPz</a><span class="rpct">10,0%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/PLY9L9QPR">BBR | ŁØÐƵin</a><span class="rpct">10,0%</span></div></div></article>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>ADM MAIS LEGAL</span></h2>
-<div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><a class="name" href="/player/2VRRLPRYJ"><img class="avatar" data-result-img="avatar-emy" alt=""><span>BBR | Emy</span></a><span class="pct">11,1% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><a class="rname" href="/player/9280UUL8Q">BBR | Berg</a><span class="rpct">8,6%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/90VVRP2Y0">BBR | Felps</a><span class="rpct">7,4%</span></div></div></article>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>MEMBRO MAIS LEGAL</span></h2>
-<div class="winner"><a class="name" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">17,9% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><a class="name" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">17,9% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><a class="rname" href="/player/2J90VLYLR">sr. banana</a><span class="rpct">13,4%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/90VVRP2Y0">BBR | Felps</a><span class="rpct">11,9%</span></div></div></article>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>JOGADOR RANQUEADO</span></h2>
-<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">16,3% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><a class="name" href="/player/2J90VLYLR"><img class="avatar" data-result-img="avatar-sr-banana" alt=""><span>sr. banana</span></a><span class="pct">16,3% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><a class="rname" href="/player/RC0R9LG8">murisu desu!</a><span class="rpct">15,0%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/player/LJLC8G00G">BBR | Jeferbr🦎</a><span class="rpct">12,5%</span></div></div></article>
 
 <article class="card reveal"><h2 class="cat-title">Vencedor da Categoria: <span>PERFIL MAIS BONITO</span></h2>
 <div class="perfil-item perfil-top"><span class="place">1º</span><img data-result-img="perfil-jeferbr" alt="Perfil de BBR | Jeferbr" loading="lazy"><a class="nick" href="/player/LJLC8G00G"><img class="avatar" data-result-img="avatar-jeferbr" alt=""><span>BBR | Jeferbr🦎</span></a><span class="pct">16,2% dos votos</span></div>
@@ -152,7 +173,8 @@ background:linear-gradient(180deg,#fff7d6,#fbbf24 65%,#d97706);-webkit-backgroun
 </div></article>
 
 <article class="card no-image reveal"><h2 class="cat-title">Vencedor da Categoria: <span>CLUBE DO ANO</span></h2>
-<div class="winner"><a class="name" href="/clube/882UJP9GR"><img class="avatar" data-result-img="badge-esports" alt=""><span>BBR | ESPORTS</span></a><span class="pct">33,7% <small>DOS VOTOS</small></span></div></article>
+<div class="winner"><a class="name" href="/clube/882UJP9GR"><img class="avatar" data-result-img="badge-esports" alt=""><span>BBR | ESPORTS</span></a><span class="pct">33,7% <small>DOS VOTOS</small></span></div>
+<div class="runners"><div class="row"><span class="place">2º</span><a class="rname" href="/clube/CQYU8RQP">BBR | Elite</a><span class="rpct">27,0%</span></div><div class="row"><span class="place">3º</span><a class="rname" href="/clube/2GP2RLLVL">BBR³</a><span class="rpct">14,6%</span></div></div></article>
 
 
 </section>
