@@ -7,6 +7,7 @@
     ranqueado: '<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     conta: '<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
     awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    mega: '<path d="M12 21c0-4 0-7 .5-10M12 11c-3 1-6-.5-6.5-3C5 5 7.5 3 9.8 4c1.6.7 2.2 2.2 2.2 4 0-1.8.6-3.3 2.2-4C16.5 3 19 5 18.5 8c-.5 2.5-3.5 4-6.5 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     entrar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
   };
@@ -19,7 +20,8 @@
     ['/membros', 'Membros', 'membros', 'bbr-nav-primary'],
     ['/ranqueado', 'Ranqueado', 'ranqueado', 'bbr-nav-primary'],
     ['/conta/', 'Minha conta', 'conta', ''],
-    ['/awards', 'BBR Awards', 'awards', ''],
+    ['/awards', 'BBR AWARDS 2026', 'awards', ''],
+    ['/mega-da-virada', 'Mega da Virada', 'mega', ''],
     ['/regras', 'Regras', 'regras', 'bbr-nav-secondary'],
     ['https://chat.whatsapp.com/DwEVHuudXZcKQdIjm5Skmc?s=cl&p=a&ilr=1', 'Entrar na BBR', 'entrar', '']
   ];
