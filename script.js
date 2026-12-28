@@ -779,9 +779,9 @@ function renderRankingView() {
 
             card.append(
                 rankingText('div', 'podium-place', [
-                    '🥇 1º LUGAR',
-                    '🥈 2º LUGAR',
-                    '🥉 3º LUGAR'
+                    '1º',
+                    '2º',
+                    '3º'
                 ][index]),
 
 Object.assign(document.createElement('img'), {
@@ -821,10 +821,12 @@ Object.assign(document.createElement('img'), {
 
             );
 
-            const badges = document.createElement('div');
-            badges.className = 'ranked-podium-badges';
-            appendPlayerBadges(badges, player);
-            card.insertBefore(badges, card.querySelector('.podium-trophies'));
+            // Pódio compacto sem tag de cargo; Campeão/Patrocinador ficam,
+            // na linha do nome, igual ao pódio do Ranqueado.
+            const nameLine = card.querySelector('.podium-name');
+            if (nameLine) {
+                appendPlayerBadges(nameLine, player, { hideRole: true });
+            }
             podium.appendChild(card);
         });
     }
