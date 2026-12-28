@@ -1465,7 +1465,7 @@ async function loadRankedRanking() {
 
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan = 4;
+        td.colSpan = 3;
         td.textContent = 'Não foi possível carregar o ranking.';
         tr.appendChild(td);
         tbody.appendChild(tr);
@@ -1570,7 +1570,7 @@ function renderRankedRanking() {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
 
-        td.colSpan = 4;
+        td.colSpan = 3;
         td.textContent = 'Nenhum jogador encontrado.';
 
         tr.appendChild(td);
@@ -1603,11 +1603,25 @@ function renderRankedRanking() {
         appendPlayerBadges(name, player);
 
 
-const currentCell = document.createElement('td');
-currentCell.appendChild(createRankedPoints(player, Number(player.rankedElo), 'ranked-score-table', 'Pontos atuais'));
-const peakCell = document.createElement('td');
-peakCell.appendChild(createRankedPoints(player, rankedSeasonPeak(player), 'ranked-score-table', 'Maior pontuação da temporada atual'));
-tr.append(position, name, currentCell, peakCell);
+        // Coluna única de pontos, igual ao pódio compacto: atuais em
+        // destaque e, só quando maior, o recorde pequeno abaixo.
+        const pointsCell = document.createElement('td');
+        pointsCell.className = 'ranked-points-cell';
+        const pointsStack = document.createElement('div');
+        pointsStack.className = 'ranked-table-compact';
+        const currentPoints = Number(player.rankedElo);
+        pointsStack.appendChild(
+            createRankedPoints(player, currentPoints, 'ranked-score-table ranked-table-current', 'Pontos atuais')
+        );
+        const peakPoints = rankedSeasonPeak(player);
+        if (peakPoints !== null && peakPoints > currentPoints) {
+            pointsStack.appendChild(
+                rankingText('small', 'ranked-table-record',
+                    'recorde ' + peakPoints.toLocaleString('pt-BR'))
+            );
+        }
+        pointsCell.appendChild(pointsStack);
+        tr.append(position, name, pointsCell);
         tbody.appendChild(tr);
     });
 }
@@ -1811,20 +1825,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function tick() {
     var label = document.getElementById('ranked-season-label');
     var el = document.getElementById('ranked-season-countdown');
-    var bar = document.getElementById('ranked-season-bar-fill');
     var caption = document.getElementById('ranked-season-caption');
-    if (!label || !el || !bar || !caption) return;
+    if (!label || !el || !caption) return;
     var now = Date.now() + simOffset;
     var state = stateAt(now);
     if (state.phase === 'gap') {
       label.textContent = 'Temporada encerrada!';
       el.textContent = fmt(state.start - now);
-      bar.style.width = Math.min(100, (state.start - now) / (state.start - state.end) * 100) + '%';
       caption.textContent = 'Uma nova temporada começa em ' + pad(state.startDay) + '/' + pad(state.startMonth) + ' às 05h';
     } else {
       label.textContent = 'Fim da temporada';
       el.textContent = fmt(state.end - now);
-      bar.style.width = Math.min(100, (state.end - now) / week * 100) + '%';
       caption.textContent = '';
     }
   }

@@ -2284,13 +2284,12 @@ body.profile-mobile-menu-open .nav-tabs {
 .home-birthday-confetti span{position:absolute;top:-16px;width:7px;height:11px;border-radius:2px;opacity:1;animation:birthday-confetti-fall linear infinite}
 @keyframes birthday-confetti-fall{0%{transform:translateY(-12px) rotate(0deg)}100%{transform:translateY(190px) rotate(720deg)}}
 
-/* Cronômetro do fim da temporada ranqueada */
-.ranked-season-timer{max-width:640px;margin:14px auto 20px;padding:16px 18px;border-radius:16px;background:rgba(35,10,70,.55);border:1px solid rgba(157,78,221,.35);text-align:left}
-.ranked-season-label{color:var(--text-sub,#cbb8e8);font-size:.95rem}
-.ranked-season-countdown{color:#f0c75e;font-weight:800;font-size:1.5rem;line-height:1.2;margin:2px 0 10px;font-variant-numeric:tabular-nums}
-.ranked-season-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
-.ranked-season-bar span{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#9d4edd,#f0c75e);transition:width 1s linear}
-.ranked-season-caption{color:var(--text-sub,#cbb8e8);font-size:.9rem;margin-top:8px}
+/* Cronômetro do fim da temporada ranqueada — compacto, sem barra */
+.ranked-season-timer{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;max-width:640px;margin:10px auto 14px;padding:8px 14px;border-radius:12px;background:rgba(35,10,70,.55);border:1px solid rgba(157,78,221,.35);text-align:left}
+.ranked-season-label{color:var(--text-sub,#cbb8e8);font-size:.9rem}
+.ranked-season-countdown{color:#f0c75e;font-weight:800;font-size:1.15rem;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ranked-season-caption{color:var(--text-sub,#cbb8e8);font-size:.85rem}
+.ranked-season-caption:empty{display:none}
 
 /* Seletor Na BBR / Por Tag na busca da home */
 .home-search-toggle{display:flex;gap:4px;margin:12px 0;padding:4px;border-radius:99px;background:rgba(20,5,40,.55);border:1px solid rgba(157,78,221,.35)}
@@ -2505,4 +2504,39 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
     .ranked-podium-compact .ranked-podium-current { font-size: .92rem; gap: 3px; }
     .ranked-podium-compact .ranked-emblem-podium { width: 20px; height: 20px; }
     .ranked-podium-record { font-size: .62rem; }
+}
+
+/* Tabela do Ranqueado: coluna única de pontos, igual ao pódio compacto. */
+#ranqueada .ranked-data-table th.ranked-points-heading,
+#ranqueada .ranked-data-table td.ranked-points-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+#ranqueada .ranked-data-table td.ranked-points-cell {
+    border-left: 1px solid rgba(174,99,255,.18);
+    vertical-align: middle;
+}
+.ranked-table-compact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+.ranked-table-record {
+    font-size: .68rem;
+    font-weight: 700;
+    color: #fff;
+    opacity: .62;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+    /* Com uma coluna a menos, o nome ganha o espaço: sem largura mínima
+       herdada que empurrava a tabela para rolagem horizontal. */
+    #ranqueada .ranked-data-table td:nth-child(2) {
+        min-width: 0;
+        max-width: unset;
+    }
+    #ranqueada .ranked-data-table td.ranked-points-cell { padding-right: 8px; }
+    .ranked-table-record { font-size: .6rem; }
 }
