@@ -66,17 +66,20 @@ export async function onRequestGet({request,env}) {
     if(url.searchParams.get('mine')==='1') {
       const user=await currentUser(request,env);
       if(!user)return json(401,{error:'Entre na sua conta para consultar sua música.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT track_id,title,artist,artwork_url,track_url,preview_url,provider FROM account_profile_music WHERE account_id=? LIMIT 1').bind(user.id).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare('SELECT account_id,track_id,title,artist,artwork_url,track_url,preview_url,provider,updated_at FROM account_profile_music WHERE account_id=? LIMIT 1').bind(user.id).first();
     } else {
       const tag=(url.searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!tag)return json(400,{error:'Informe a tag do jogador.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url,m.provider FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT m.account_id,m.track_id,m.title,m.artist,m.artwork_url,m.track_url,m.preview_url,m.provider,m.updated_at FROM account_profile_music m JOIN accounts a ON a.id=m.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
     }
-    if(row&&row.provider==='deezer') {
+    // Renova os dados do Deezer no máximo 1x/hora por faixa; dentro da
+    // hora serve o que já está salvo, sem consultar nem escrever no banco.
+    const lastRefresh=Date.parse(row?.updated_at||'');
+    if(row&&row.provider==='deezer'&&(!lastRefresh||Date.now()-lastRefresh>=3600000)) {
       try {
         const fresh=await deezerTrack(row.track_id);
-        await env.BBR_ACCOUNTS_DB.prepare("UPDATE account_profile_music SET preview_url=?,artwork_url=?,track_url=?,updated_at=? WHERE track_id=? AND provider='deezer'")
-          .bind(fresh.previewUrl,fresh.artworkUrl,fresh.trackUrl,new Date().toISOString(),row.track_id).run();
+        await env.BBR_ACCOUNTS_DB.prepare("UPDATE account_profile_music SET preview_url=?,artwork_url=?,track_url=?,updated_at=? WHERE account_id=? AND provider='deezer'")
+          .bind(fresh.previewUrl,fresh.artworkUrl,fresh.trackUrl,new Date().toISOString(),row.account_id).run();
         row={...row,preview_url:fresh.previewUrl,artwork_url:fresh.artworkUrl,track_url:fresh.trackUrl};
       } catch(error) {
         console.error('[BBR music] Deezer preview refresh:',error);
@@ -112,8 +115,7 @@ export async function onRequestPost({request,env}) {
     return json(200,{ok:true,music:track});
   } catch(error) {
     console.error('[BBR music] POST:',error);
-    const detail=String(error?.message||error||'Erro desconhecido').slice(0,240);
-    return json(502,{error:'Falha ao salvar música: '+detail});
+    return json(502,{error:'Não foi possível salvar a música agora. Tente novamente.'});
   }
 }
 

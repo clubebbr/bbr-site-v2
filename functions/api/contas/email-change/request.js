@@ -1,4 +1,4 @@
-import {json,currentUser,clean,normEmail,digest} from '../_utils.js';
+import {json,currentUser,clean,normEmail,digest,clientIp,rateHit,rateBucketKey,rateLocked,rateFail,rateClear,verifyCurrentPassword} from '../_utils.js';
 
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
 async function ensureTable(db){
@@ -22,6 +22,11 @@ export async function onRequestPost({request,env}){
   const email=normEmail(body.email);
   if(!/^\S+@\S+\.\S+$/.test(email)||email.length>190)return json(400,{error:'Informe um e-mail válido.'});
   if(email===normEmail(user.email))return json(400,{error:'Esse já é o e-mail atual da sua conta.'});
+  // Reautenticação: trocar o e-mail exige a senha atual.
+  const reauthKey='reauth:'+user.id+':'+clientIp(request);
+  if(await rateLocked(env,reauthKey))return json(429,{error:'Muitas tentativas. Aguarde 15 minutos e tente novamente.'});
+  if(!await verifyCurrentPassword(env,user.id,body.currentPassword)){await rateFail(env,reauthKey);return json(401,{error:'Senha atual incorreta.'});}
+  await rateClear(env,reauthKey);
   try{
     await ensureTable(env.BBR_ACCOUNTS_DB);
     const existing=await env.BBR_ACCOUNTS_DB.prepare('SELECT id FROM accounts WHERE email=? COLLATE NOCASE LIMIT 1').bind(email).first();
@@ -29,6 +34,14 @@ export async function onRequestPost({request,env}){
     const pending=await env.BBR_ACCOUNTS_DB.prepare('SELECT last_sent_at,new_email FROM account_email_changes WHERE account_id=? LIMIT 1').bind(user.id).first();
     if(pending?.last_sent_at&&Date.now()-Date.parse(pending.last_sent_at)<60000&&normEmail(pending.new_email)===email)
       return json(429,{error:'Aguarde 1 minuto antes de solicitar outro código.'});
+    // Tetos por conta, por IP e por endereço de destino; barrado aqui, o
+    // código pendente anterior continua válido.
+    const destHash=await digest(email+'|bbr-email-change');
+    const withinAccount=await rateHit(env,rateBucketKey('email-change-account:'+user.id,60),5);
+    const withinIp=await rateHit(env,rateBucketKey('email-change-ip:'+clientIp(request),60),10);
+    const withinDest=await rateHit(env,rateBucketKey('email-change-dest:'+destHash,60),5);
+    if(!withinAccount||!withinIp||!withinDest)
+      return json(429,{error:'Limite de códigos atingido. Aguarde um pouco e tente novamente.'});
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
     const codeHash=await digest(user.id+':'+email+':'+code+':'+env.RESEND_API_KEY);
     const now=new Date().toISOString(),expires=new Date(Date.now()+10*60*1000).toISOString();

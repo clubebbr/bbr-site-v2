@@ -1,4 +1,4 @@
-import {json,normEmail,digest} from '../_utils.js';
+import {json,normEmail,digest,clientIp,rateHit,rateBucketKey} from '../_utils.js';
 
 const genericMessage='Se esse e-mail estiver cadastrado, enviaremos um código de recuperação.';
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
@@ -15,6 +15,11 @@ export async function onRequestPost({request,env}){
     const emailHash=await digest(email+'|bbr-password-reset');
     const previous=await env.BBR_ACCOUNTS_DB.prepare('SELECT last_sent_at FROM account_password_resets WHERE email_hash=? LIMIT 1').bind(emailHash).first();
     if(previous?.last_sent_at&&Date.now()-Date.parse(previous.last_sent_at)<60000)return json(200,{ok:true,message:genericMessage});
+    // Tetos por e-mail e por IP: acima deles, responde igual (genérico) e
+    // NÃO gera código novo, para não invalidar o código válido do membro.
+    const withinEmail=await rateHit(env,rateBucketKey('reset-email:'+emailHash,60),5);
+    const withinIp=await rateHit(env,rateBucketKey('reset-ip:'+clientIp(request),60),10);
+    if(!withinEmail||!withinIp)return json(200,{ok:true,message:genericMessage});
 
     const user=await env.BBR_ACCOUNTS_DB.prepare("SELECT id,email FROM accounts WHERE email=? AND status='active' LIMIT 1").bind(email).first();
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');

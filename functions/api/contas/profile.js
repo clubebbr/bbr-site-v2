@@ -63,9 +63,13 @@ function normalizeHandle(network,value){
   return NETWORKS[network].pattern.test(handle)?handle:null;
 }
 
-function publicProfile(row){
-  if(!row)return{bio:'',instagram:'',youtube:'',tiktok:'',x:'',birthday:''};
-  return{bio:row.bio||'',instagram:row.instagram||'',youtube:row.youtube||'',tiktok:row.tiktok||'',x:row.x||'',birthday:row.birthday||''};
+// Aniversário só vai para o próprio membro (?mine=1); na consulta pública
+// por tag o campo nem é selecionado nem devolvido.
+function publicProfile(row,includeBirthday=false){
+  const profile=!row?{bio:'',instagram:'',youtube:'',tiktok:'',x:''}
+    :{bio:row.bio||'',instagram:row.instagram||'',youtube:row.youtube||'',tiktok:row.tiktok||'',x:row.x||''};
+  if(includeBirthday)profile.birthday=row?.birthday||'';
+  return profile;
 }
 
 export async function onRequestGet({request,env}){
@@ -77,17 +81,17 @@ export async function onRequestGet({request,env}){
       const result=await env.BBR_ACCOUNTS_DB.prepare("SELECT a.player_name AS name,a.player_tag AS tag FROM account_profile_customization c JOIN accounts a ON a.id=c.account_id WHERE c.birthday=? AND a.status='active' ORDER BY a.player_name").bind(todayInSaoPaulo()).all();
       return json(200,{birthdays:result.results||[]});
     }
-    let row;
-    if(url.searchParams.get('mine')==='1'){
+    let row,mine=false;
+    if(url.searchParams.get('mine')==='1'){mine=true;
       const user=await currentUser(request,env);
       if(!user)return json(401,{error:'Entre na sua conta para consultar seu perfil.'});
       row=await env.BBR_ACCOUNTS_DB.prepare('SELECT bio,instagram,youtube,tiktok,x,birthday FROM account_profile_customization WHERE account_id=? LIMIT 1').bind(user.id).first();
     }else{
       const tag=(url.searchParams.get('tag')||'').replace(/^#/,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
       if(!tag)return json(400,{error:'Informe a tag do jogador.'});
-      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT c.bio,c.instagram,c.youtube,c.tiktok,c.x,c.birthday FROM account_profile_customization c JOIN accounts a ON a.id=c.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
+      row=await env.BBR_ACCOUNTS_DB.prepare("SELECT c.bio,c.instagram,c.youtube,c.tiktok,c.x FROM account_profile_customization c JOIN accounts a ON a.id=c.account_id WHERE a.player_tag=? AND a.status='active' LIMIT 1").bind(tag).first();
     }
-    return json(200,{profile:publicProfile(row)});
+    return json(200,{profile:publicProfile(row,mine)});
   }catch(error){
     console.error('[BBR profile] GET:',error);
     return json(503,{error:'Não foi possível carregar a personalização do perfil.'});
