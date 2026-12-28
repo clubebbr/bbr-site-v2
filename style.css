@@ -2540,3 +2540,27 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
     #ranqueada .ranked-data-table td.ranked-points-cell { padding-right: 8px; }
     .ranked-table-record { font-size: .6rem; }
 }
+
+/* Pódio de troféus (/membros) compacto, no mesmo espírito do Ranqueado:
+   posição só com o número, avatar menor, clube pequeno e troféus em
+   destaque em uma linha. */
+#ranking-podium .podium-card { padding: 14px 8px 12px; }
+#ranking-podium .podium-place { font-size: 1.15rem; line-height: 1.2; }
+#ranking-podium .podium-avatar { width: 52px; height: 52px; margin: 8px auto 2px; }
+#ranking-podium .podium-name { margin: 6px 0 2px; }
+#ranking-podium .podium-card .ranking-badges { margin: 4px auto 0; }
+#ranking-podium .podium-club { font-size: .72rem; opacity: .75; }
+#ranking-podium .podium-trophies {
+    margin-top: 8px;
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    #ranking-podium { gap: 6px; margin-bottom: 16px; }
+    #ranking-podium .podium-card { padding: 10px 4px 9px; }
+    #ranking-podium .podium-place { font-size: .95rem; }
+    #ranking-podium .podium-avatar { width: 40px; height: 40px; margin: 6px auto 0; }
+    #ranking-podium .podium-name { margin: 4px 0 0; font-size: .76rem; }
+    #ranking-podium .podium-club { font-size: .62rem; }
+    #ranking-podium .podium-trophies { margin-top: 6px; font-size: .92rem; }
+}
