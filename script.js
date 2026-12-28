@@ -195,14 +195,29 @@ function initTabs() {
         }
     }
 
-    function applyCurrentRoute() {
+    function applyCurrentRoute(fromHistory) {
         const route = routeInfo();
         syncProfileMobileMenu(route);
         activateTab(route.tab);
         if (!route.playerTag && typeof window.BBR_stopProfileMusic === 'function') window.BBR_stopProfileMusic();
         if (route.tab === 'perfil' && !route.playerTag) resetProfileSearch();
+        // Voltar/avançar (ou abrir perfil pela navegação interna) para
+        // /player/TAG: se o perfil exibido é de outro jogador, carrega o da
+        // URL. Sem isso, o Voltar mostrava o último perfil aberto com a URL
+        // do anterior. Na carga inicial quem carrega é o perfil.js.
+        if (fromHistory && route.playerTag && typeof window.BBR_loadPlayerProfile === 'function') {
+            const displayedTag = String(document.getElementById('profile-tag')?.textContent || '')
+                .replace(/^#/, '').toUpperCase();
+            if (displayedTag !== route.playerTag.replace(/^#/, '').toUpperCase()) {
+                window.BBR_loadPlayerProfile(route.playerTag);
+            }
+        }
         if (route.clubTag && typeof window.verMembrosDoClube === 'function') {
             window.verMembrosDoClube('#' + route.clubTag.replace(/^#/, ''));
+        } else if (fromHistory) {
+            // Saiu da rota do clube pelo Voltar: fecha o modal de membros.
+            const clubModal = document.getElementById('club-modal');
+            if (clubModal) clubModal.style.display = 'none';
         }
     }
 
@@ -224,7 +239,7 @@ function initTabs() {
 
     applyCurrentRoute();
     window.addEventListener('popstate', () => {
-        applyCurrentRoute();
+        applyCurrentRoute(true);
         scrollPageToTop();
     });
 }

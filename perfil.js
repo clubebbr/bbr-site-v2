@@ -424,6 +424,10 @@
     result.hidden = true;
     try {
       const player = await getJson(API + '/players/' + encodeURIComponent(tag));
+      // Se a navegação já mudou para outro perfil (Voltar rápido), não
+      // sobrescreve a tela com os dados deste jogador.
+      const routeTag = location.pathname.match(/^\/player\/([^/]+)\/?$/i);
+      if (routeTag && cleanTag(decodeURIComponent(routeTag[1])) !== tag) return;
       const isBinhoProfile = cleanTag(player.tag || tag) === '2JU9CUC';
       result.style.removeProperty('--profile-cover-image');
       result.style.removeProperty('--profile-cover-position');
@@ -621,16 +625,16 @@
     // Fecha a lista de membros antes de trocar para o perfil, especialmente em telas pequenas.
     const clubModal = byId('club-modal');
     if (clubModal) clubModal.style.display = 'none';
-    const tabButton = document.querySelector('.tab-btn[data-tab="perfil"]');
-    if (tabButton) tabButton.click();
-    // O clique na aba Perfil já cria a entrada /perfil no histórico. Substituí-la
-    // pela rota do jogador evita que o botão Voltar pare primeiro em Buscar Jogador.
-    history.replaceState({}, '', '/player/' + encodeURIComponent(clean));
-    // Atualiza o estado da rota para ativar o menu mobile também na navegação interna.
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    // Abrir um perfil é uma navegação nova: empilha /player/TAG no histórico,
+    // sem substituir a página atual. (Antes era replaceState, que apagava a
+    // home do histórico: home → perfil A → home → perfil B fazia o Voltar
+    // cair no perfil A em vez de voltar para a home.)
+    const profilePath = '/player/' + encodeURIComponent(clean);
+    if (location.pathname !== profilePath) history.pushState({}, '', profilePath);
     input.value = '#' + clean;
-    if (typeof form.requestSubmit === 'function') form.requestSubmit();
-    else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    // Atualiza o estado da rota (aba Perfil, menu mobile, barra inferior) e
+    // carrega o perfil se o exibido for de outro jogador (ver popstate no script.js).
+    window.dispatchEvent(new PopStateEvent('popstate'));
     byId('perfil')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   window.BBR_loadPlayerProfile = tag => {
