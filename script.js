@@ -701,8 +701,8 @@ function playerClubRole(player) {
         .toLowerCase().replace(/[^a-z]/g, '');
     return clubRoleLabels[role] || null;
 }
-function appendPlayerBadges(container, player) {
-    const role = playerClubRole(player);
+function appendPlayerBadges(container, player, options) {
+    const role = options && options.hideRole ? null : playerClubRole(player);
     const badges = document.createElement('span');
     badges.className = 'ranking-badges';
     if (role) {
@@ -1512,18 +1512,15 @@ function renderRankedRanking() {
             avatar.src =
                 `https://cdn.brawlify.com/profile-icons/regular/${player.iconId}.png`;
             avatar.alt = 'Ícone de ' + player.name;
-            avatar.className = 'podium-avatar';
+            avatar.className = 'podium-avatar ranked-podium-avatar';
 
 
             card.append(
-                (() => {
-                    const place = rankingText('div', 'podium-place', [
-                        '🥇 1º LUGAR',
-                        '🥈 2º LUGAR',
-                        '🥉 3º LUGAR'
-                    ][index]);
-                    return place;
-                })(),
+                rankingText('div', 'podium-place', [
+                    '1º',
+                    '2º',
+                    '3º'
+                ][index]),
                 avatar,
                 (() => {
                     const name = rankingText('div', 'podium-name', '');
@@ -1531,30 +1528,31 @@ function renderRankedRanking() {
                     return name;
                 })(),
                 (() => {
+                    // Pódio compacto: pontos atuais em destaque e, só quando
+                    // maior, o recorde da temporada pequeno abaixo.
                     const details = document.createElement('div');
-                    details.className = 'ranked-podium-scores';
-                    const current = document.createElement('div');
-                    current.append(
-                        rankingText('small', '', 'ATUAL'),
-                        createRankedPoints(player, Number(player.rankedElo), 'ranked-score-podium', 'Pontos atuais')
+                    details.className = 'ranked-podium-compact';
+                    const current = Number(player.rankedElo);
+                    details.appendChild(
+                        createRankedPoints(player, current, 'ranked-score-podium ranked-podium-current', 'Pontos atuais')
                     );
-                    const peak = document.createElement('div');
-                    peak.append(
-                        rankingText('small', '', 'MAIS ALTO'),
-                        createRankedPoints(player, rankedSeasonPeak(player), 'ranked-score-podium', 'Maior pontuação da temporada atual')
-                    );
-                    details.append(current, peak);
+                    const peak = rankedSeasonPeak(player);
+                    if (peak !== null && peak > current) {
+                        details.appendChild(
+                            rankingText('small', 'ranked-podium-record',
+                                'recorde ' + peak.toLocaleString('pt-BR'))
+                        );
+                    }
                     return details;
                 })()
             );
 
             if (isRankedSponsor(player)) card.classList.add('ranked-sponsor-podium');
 
-            // O pódio ranqueado não exibe mais a linha do clube.
-            // Anexa as tags ao nome para manter Campeão, Patrocinador e cargos.
+            // Pódio compacto sem tag de cargo; Campeão/Patrocinador ficam.
             const nameLine = card.querySelector('.podium-name');
             if (nameLine) {
-                appendPlayerBadges(nameLine, player);
+                appendPlayerBadges(nameLine, player, { hideRole: true });
             }
             podium.appendChild(card);
         });
