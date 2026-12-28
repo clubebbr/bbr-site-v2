@@ -1825,20 +1825,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function tick() {
     var label = document.getElementById('ranked-season-label');
     var el = document.getElementById('ranked-season-countdown');
-    var bar = document.getElementById('ranked-season-bar-fill');
     var caption = document.getElementById('ranked-season-caption');
-    if (!label || !el || !bar || !caption) return;
+    if (!label || !el || !caption) return;
     var now = Date.now() + simOffset;
     var state = stateAt(now);
     if (state.phase === 'gap') {
       label.textContent = 'Temporada encerrada!';
       el.textContent = fmt(state.start - now);
-      bar.style.width = Math.min(100, (state.start - now) / (state.start - state.end) * 100) + '%';
       caption.textContent = 'Uma nova temporada começa em ' + pad(state.startDay) + '/' + pad(state.startMonth) + ' às 05h';
     } else {
       label.textContent = 'Fim da temporada';
       el.textContent = fmt(state.end - now);
-      bar.style.width = Math.min(100, (state.end - now) / week * 100) + '%';
       caption.textContent = '';
     }
   }
