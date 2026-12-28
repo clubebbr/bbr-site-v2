@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><title>Conta BBR | Acesso exclusivo</title>
-<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=show-password-20261208"><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217">
+<link rel="icon" href="/imagens/favicon.png"><link rel="stylesheet" href="/conta/conta.css?v=conta-enxuta-20261228"><link rel="stylesheet" href="/site-nav.css?v=nav-entrar-20261217">
 </head>
 <body>
 <main class="wrap">
@@ -45,11 +45,10 @@
 </form>
 </section>
 <section class="account-card" id="account-card" hidden>
-<div class="account-head"><div class="avatar">BBR</div><div><span class="eyebrow">CONTA CONECTADA</span><h2 id="account-email"></h2><p id="account-player"></p></div></div>
+<div class="account-head"><div class="avatar" id="account-avatar"><span id="account-avatar-text">BBR</span><img id="account-avatar-icon" alt="" hidden></div><div><span class="eyebrow">CONTA CONECTADA</span><h2 id="account-email"></h2><p id="account-player"></p></div></div>
 <div class="account-status"><span class="dot"></span> Conta ativa <span class="tag" id="account-tag"></span></div>
-<p class="help" id="account-permission"></p>
 <section class="cover-editor" id="cover-editor" hidden>
-  <h3>Personalizar capa do perfil</h3>
+  <h3>Capa do perfil</h3>
   <p class="help">Escolha uma imagem JPG, PNG ou WebP. Ela será otimizada automaticamente para até 2 MB e ficará visível no perfil público do jogador.</p>
   <label class="cover-file-label" for="cover-file">Escolher imagem</label>
   <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp">
@@ -78,13 +77,16 @@
 </section>
 <section class="profile-editor" id="profile-editor" hidden>
   <h3>Bio, aniversário e redes sociais</h3>
-  <p class="help">A bio aparece no seu perfil público, abaixo da sua tag. Se deixar em branco, mostramos seu cargo e o nome do seu clube atual. Nas redes, informe só o usuário (com ou sem @) ou cole o link do perfil; só aparece no perfil o que você preencher. O aniversário é opcional, fica escondido no perfil e só aparece no bloco de aniversariantes do dia na página inicial, sem o ano.</p>
   <label>Bio <span class="bio-count" id="bio-count">0/120</span><textarea id="profile-bio-input" maxlength="120" rows="3" placeholder="Ex.: Jogador de Brawl Stars desde 2020 💜"></textarea></label>
+  <p class="help">Se deixar em branco, mostramos seu cargo e o nome do seu clube atual.</p>
+  <p class="field-title">Redes sociais (opcional)</p>
+  <p class="help">Informe seu usuário (com ou sem @) ou cole o link do perfil.</p>
   <label>Instagram<input id="profile-instagram" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
   <label>YouTube<input id="profile-youtube" type="text" placeholder="@seucanal" maxlength="200" autocomplete="off"></label>
   <label>TikTok<input id="profile-tiktok" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
   <label>X (Twitter)<input id="profile-x" type="text" placeholder="@seuusuario" maxlength="200" autocomplete="off"></label>
-  <label>Aniversário 🎂 (opcional, só dia e mês)<input id="profile-birthday" type="text" placeholder="Ex.: 25/12" maxlength="5" inputmode="numeric" autocomplete="off"></label>
+  <label>Aniversário (opcional)<input id="profile-birthday" type="text" placeholder="Ex.: 25/12" maxlength="5" inputmode="numeric" autocomplete="off"></label>
+  <p class="help">Não aparece no perfil. Apenas no bloco de aniversariantes do dia na página inicial.</p>
   <button class="primary" id="profile-save" type="button">Salvar</button>
   <p class="help" id="profile-message" role="status" aria-live="polite"></p>
 </section>
@@ -107,13 +109,15 @@
   <p class="help" id="email-change-message" role="status" aria-live="polite"></p>
   </div>
 </section>
-<button class="secondary" id="logout" type="button">Sair da conta</button>
 <section class="delete-account">
-  <h3>Apagar conta</h3>
+  <button class="email-toggle" id="delete-toggle" type="button" aria-expanded="false" aria-controls="delete-account-content">Apagar conta <span aria-hidden="true">＋</span></button>
+  <div id="delete-account-content" hidden>
   <p class="help">Apaga sua conta e todas as personalizações do perfil (capa, música, bio, redes sociais e aniversário). O perfil volta ao padrão. Essa ação não pode ser desfeita.</p>
   <button class="danger" id="delete-account" type="button">Apagar minha conta</button>
   <p class="help" id="delete-account-message" role="status" aria-live="polite"></p>
+  </div>
 </section>
+<button class="secondary" id="logout" type="button">Sair da conta</button>
 </section>
 <footer>BBR • Comunidade Brawl Stars <span>O cadastro é feito somente por convite.</span></footer>
 <div class="confirm-modal" id="delete-confirm-modal" hidden>
@@ -130,6 +134,6 @@
   </div>
 </div>
 </main>
-<script src="/conta/conta.js?v=contas-seguranca-20261228"></script>
+<script src="/conta/conta.js?v=conta-enxuta-20261228"></script>
 <script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
 </body></html>
