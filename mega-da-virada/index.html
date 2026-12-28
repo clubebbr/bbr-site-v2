@@ -121,6 +121,7 @@ input:focus{border-color:#ffd54f;box-shadow:0 0 0 3px rgba(255,213,79,.25)}
 // O valor abaixo é só fallback.
 var END = Date.parse('2027-01-01T10:00:00-03:00');
 var entered = false;
+var enteredNumbers = '';
 var isPreview = location.hostname.endsWith('.pages.dev');
 var $ = function(id){ return document.getElementById(id); };
 if (window.BBR_MEGA_LOGO) $('logo-mega').src = window.BBR_MEGA_LOGO;
@@ -243,7 +244,7 @@ function initState(){
   }
   showForm();
   // Quem já apostou neste aparelho vê a confirmação ao voltar.
-  if (entered) showDone('');
+  if (entered) showDone(enteredNumbers);
 }
 // Busca o fechamento no backend antes de decidir o estado.
 fetch('/api/mega-da-virada/status', {cache:'no-store'})
@@ -252,6 +253,7 @@ fetch('/api/mega-da-virada/status', {cache:'no-store'})
     if (data) {
       if (data.end) END = Date.parse(data.end);
       entered = Boolean(data.entered);
+      if (typeof data.numbers === 'string') enteredNumbers = data.numbers;
     }
   })
   .catch(function(){})
