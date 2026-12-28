@@ -147,9 +147,12 @@ export async function megaStatus(request, env) {
       const salt = adminSecret(env) || 'bbr-mega-virada';
       const cookieHash = await sha256(salt + ':mega-cookie:' + token);
       const row = await env.MEGA_DB.prepare(
-        'SELECT id FROM mega_entries WHERE cookie_hash = ? AND superseded = 0'
+        'SELECT id, numbers FROM mega_entries WHERE cookie_hash = ? AND superseded = 0'
       ).bind(cookieHash).first();
       data.entered = Boolean(row);
+      // O cookie é o token da própria aposta: devolve os números dela
+      // para o aviso mostrar mesmo para quem apostou antes.
+      if (row?.numbers) data.numbers = row.numbers;
     } catch { /* status é só dica de UI; formulário continua acessível */ }
   }
   return reply(200, data);
