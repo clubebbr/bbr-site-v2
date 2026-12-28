@@ -1,7 +1,6 @@
-import {json,currentUser,clean,normEmail,digest} from '../_utils.js';
+import {json,currentUser,clean,normEmail,digest,cookieToken,equalConstantTime} from '../_utils.js';
 
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
-function equalConstantTime(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
 async function ensureTable(db){
   await db.prepare(`CREATE TABLE IF NOT EXISTS account_email_changes (
     account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
@@ -31,10 +30,25 @@ export async function onRequestPost({request,env}){
     await env.BBR_ACCOUNTS_DB.prepare('UPDATE account_email_changes SET attempts=attempts+1 WHERE account_id=?').bind(user.id).run();
     const submitted=await digest(user.id+':'+normEmail(pending.new_email)+':'+code+':'+env.RESEND_API_KEY);
     if(!equalConstantTime(submitted,pending.code_hash))return json(400,{error:'Código incorreto. Confira o e-mail e tente novamente.'});
-    const result=await env.BBR_ACCOUNTS_DB.prepare("UPDATE accounts SET email=? WHERE id=? AND status='active'").bind(normEmail(pending.new_email),user.id).run();
+    const oldEmail=normEmail(user.email),newEmail=normEmail(pending.new_email);
+    const result=await env.BBR_ACCOUNTS_DB.prepare("UPDATE accounts SET email=? WHERE id=? AND status='active'").bind(newEmail,user.id).run();
     if(!result?.meta?.changes)return json(409,{error:'Não foi possível atualizar o e-mail desta conta.'});
     await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_email_changes WHERE account_id=?').bind(user.id).run();
-    return json(200,{ok:true,email:normEmail(pending.new_email)});
+    // Derruba as outras sessões, mantendo a atual.
+    try{
+      const token=cookieToken(request);
+      if(token)await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_sessions WHERE account_id=? AND token_hash<>?').bind(user.id,await digest(token)).run();
+    }catch(error){console.error('[BBR email change] Derrubar outras sessões:',error)}
+    // Avisa o endereço antigo (melhor esforço; falha não desfaz a troca).
+    try{
+      const notice=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({
+        from:'BBR <nao-responda@mail.clubebbr.com>',to:[oldEmail],subject:'O e-mail da sua conta BBR foi alterado',
+        text:'O e-mail da sua conta BBR foi alterado para '+newEmail+'. Se não foi você, entre em contato com a administração da BBR o quanto antes.',
+        html:'<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;padding:28px;color:#241333"><h2 style="color:#7130a8">E-mail da conta BBR alterado</h2><p>O e-mail da sua conta BBR foi alterado para <strong>'+newEmail+'</strong>.</p><p style="color:#75677f;font-size:13px">Se não foi você, entre em contato com a administração da BBR o quanto antes.</p></div>'
+      })});
+      if(!notice.ok)console.error('[BBR email change] Aviso ao e-mail antigo recusado:',notice.status);
+    }catch(error){console.error('[BBR email change] Aviso ao e-mail antigo falhou:',error)}
+    return json(200,{ok:true,email:newEmail});
   }catch(error){
     const detail=String(error?.message||error);
     console.error('[BBR email change] Confirmação:',error);

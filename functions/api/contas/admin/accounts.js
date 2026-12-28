@@ -1,4 +1,4 @@
-import {json,adminOK} from '../../contas/_utils.js';
+import {json,adminOK,deleteAccountData} from '../../contas/_utils.js';
 export async function onRequestGet({request,env}){
  if(!await adminOK(request,env))return json(401,{error:'Chave administrativa inválida.'});
  if(!env.BBR_ACCOUNTS_DB)return json(503,{error:'Banco de contas não configurado.'});
@@ -20,13 +20,9 @@ export async function onRequestDelete({request,env}){
  const id=new URL(request.url).searchParams.get('id')||'';
  if(!id||id.length>80)return json(400,{error:'Conta inválida.'});
  try{
-  const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT cover_key FROM accounts WHERE id=?').bind(id).first();
+  const row=await env.BBR_ACCOUNTS_DB.prepare('SELECT id,email,player_tag,cover_key FROM accounts WHERE id=?').bind(id).first();
   if(!row)return json(404,{error:'Conta não encontrada.'});
-  if(row.cover_key&&env.BBR_PROFILE_COVERS){try{await env.BBR_PROFILE_COVERS.delete(row.cover_key)}catch{}}
-  for(const table of ['account_profile_customization','account_profile_music','account_email_changes','account_sessions']){
-   try{await env.BBR_ACCOUNTS_DB.prepare(`DELETE FROM ${table} WHERE account_id=?`).bind(id).run()}catch{}
-  }
-  await env.BBR_ACCOUNTS_DB.prepare('DELETE FROM accounts WHERE id=?').bind(id).run();
+  await deleteAccountData(env,row);
   return json(200,{ok:true});
  }catch(e){console.error('[BBR accounts admin] Apagar conta falhou:',e);return json(503,{error:'Não foi possível apagar a conta.'})}
 }

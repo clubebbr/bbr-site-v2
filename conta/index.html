@@ -95,6 +95,7 @@
   <p class="help">Seu e-mail atual é <strong id="current-account-email"></strong>. Informe um novo endereço e confirme o código enviado para ele.</p>
   <form id="email-change-request-form" class="form-view">
     <label>Novo e-mail<input name="email" type="email" autocomplete="email" placeholder="seunovoemail@exemplo.com" required maxlength="190"></label>
+    <label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" placeholder="Sua senha atual" required maxlength="200"></label>
     <button class="primary" type="submit">Enviar código de confirmação</button>
   </form>
   <form id="email-change-confirm-form" class="form-view" hidden>
@@ -120,6 +121,8 @@
   <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
     <h3 id="delete-confirm-title">Apagar sua conta?</h3>
     <p>Sua capa, música, bio, redes sociais e aniversário serão apagados e o perfil voltará ao padrão. Essa ação não pode ser desfeita.</p>
+    <label>Senha atual<input id="delete-current-password" type="password" autocomplete="current-password" placeholder="Sua senha atual" maxlength="200"></label>
+    <p class="help" id="delete-modal-message" role="status" aria-live="polite"></p>
     <div class="confirm-actions">
       <button class="secondary" type="button" data-close-delete>Cancelar</button>
       <button class="danger" id="delete-confirm-yes" type="button">Sim, apagar</button>
@@ -127,6 +130,6 @@
   </div>
 </div>
 </main>
-<script src="/conta/conta.js?v=show-password-20261208"></script>
+<script src="/conta/conta.js?v=contas-seguranca-20261228"></script>
 <script src="/site-nav.js?v=nav-entrar-20261217" defer></script>
 </body></html>

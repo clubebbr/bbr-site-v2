@@ -82,11 +82,11 @@ let pendingNewEmail='';
 function emailChangeNotice(text,type=''){emailChangeMessage.textContent=text;emailChangeMessage.className='help '+type;}
 emailChangeRequest.addEventListener('submit',async event=>{
   event.preventDefault();
-  const email=new FormData(emailChangeRequest).get('email').trim();
+  const formData=new FormData(emailChangeRequest);const email=formData.get('email').trim();const currentPassword=formData.get('currentPassword');
   const button=emailChangeRequest.querySelector('button[type=submit]');
   button.disabled=true;button.textContent='Enviando...';emailChangeNotice('');
   try{
-    const data=await api('email-change/request',{email});
+    const data=await api('email-change/request',{email,currentPassword});emailChangeRequest.querySelector('[name=currentPassword]').value='';
     pendingNewEmail=email;$('#email-change-destination').textContent='Enviamos um código para '+email+'. Confira também a caixa de spam. O código vale por 10 minutos.';
     emailChangeConfirm.hidden=false;emailChangeRequest.hidden=true;emailChangeConfirm.querySelector('[name=code]').value='';
     emailChangeNotice(data.message||'Código enviado.'); 
@@ -328,7 +328,7 @@ profileSave.addEventListener('click',async()=>{
 })();
 
 // Apagar conta
-(()=>{const btn=document.querySelector('#delete-account');if(!btn)return;const msg=document.querySelector('#delete-account-message');const modal=document.querySelector('#delete-confirm-modal');const yes=document.querySelector('#delete-confirm-yes');const close=()=>{modal.hidden=true};btn.addEventListener('click',()=>{modal.hidden=false;yes.focus()});modal.querySelectorAll('[data-close-delete]').forEach(el=>el.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});yes.addEventListener('click',async()=>{yes.disabled=true;yes.textContent='Apagando...';try{const r=await fetch('/api/contas/delete-account',{method:'POST',cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Não foi possível apagar a conta.');location.href='/';}catch(e){close();msg.textContent=e.message;yes.disabled=false;yes.textContent='Sim, apagar';}});})();
+(()=>{const btn=document.querySelector('#delete-account');if(!btn)return;const msg=document.querySelector('#delete-account-message');const modal=document.querySelector('#delete-confirm-modal');const yes=document.querySelector('#delete-confirm-yes');const pass=document.querySelector('#delete-current-password');const modalMsg=document.querySelector('#delete-modal-message');const close=()=>{modal.hidden=true;if(pass)pass.value='';if(modalMsg)modalMsg.textContent=''};btn.addEventListener('click',()=>{modal.hidden=false;(pass||yes).focus()});modal.querySelectorAll('[data-close-delete]').forEach(el=>el.addEventListener('click',close));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});yes.addEventListener('click',async()=>{const currentPassword=pass?pass.value:'';if(!currentPassword){if(modalMsg){modalMsg.textContent='Informe sua senha atual para confirmar.';modalMsg.className='help error';}if(pass)pass.focus();return}yes.disabled=true;yes.textContent='Apagando...';try{const r=await fetch('/api/contas/delete-account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword}),cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Não foi possível apagar a conta.');location.href='/';}catch(e){if(modalMsg){modalMsg.textContent=e.message;modalMsg.className='help error';}msg.textContent=e.message;yes.disabled=false;yes.textContent='Sim, apagar';}});})();
 
 // Mostrar/esconder senha
 document.querySelectorAll('.password-toggle').forEach(btn=>{btn.addEventListener('click',()=>{const input=btn.parentElement.querySelector('input');const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'Esconder senha':'Mostrar senha');input.focus();});});

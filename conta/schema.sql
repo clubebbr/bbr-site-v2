@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS accounts (
  id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE,
  player_name TEXT NOT NULL, player_tag TEXT NOT NULL UNIQUE,
  password_salt TEXT NOT NULL, password_hash TEXT NOT NULL,
+ password_iterations INTEGER NOT NULL DEFAULT 100000,
  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','blocked')),
  can_customize_profile INTEGER NOT NULL DEFAULT 0 CHECK(can_customize_profile IN (0,1)),
  cover_key TEXT,

@@ -1,7 +1,6 @@
-import {json,normEmail,digest,randomToken,passwordHash} from '../_utils.js';
+import {json,normEmail,digest,randomToken,passwordHash,equalConstantTime,ensurePasswordIterationsColumn,PASSWORD_ITERATIONS} from '../_utils.js';
 
 function sameOrigin(request){const origin=request.headers.get('Origin');return !origin||origin===new URL(request.url).origin}
-function equalConstantTime(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
 
 export async function onRequestPost({request,env}){
   if(!sameOrigin(request))return json(403,{error:'Origem não autorizada.'});
@@ -25,9 +24,9 @@ export async function onRequestPost({request,env}){
     const submittedHash=await digest(emailHash+':'+code+':'+env.RESEND_API_KEY);
     if(!equalConstantTime(submittedHash,reset.code_hash))return json(400,{error:'Código incorreto. Confira o e-mail e tente novamente.'});
 
-    const salt=randomToken(16),hash=await passwordHash(password,salt);
+    await ensurePasswordIterationsColumn(env);const salt=randomToken(16),hash=await passwordHash(password,salt,PASSWORD_ITERATIONS);
     const results=await env.BBR_ACCOUNTS_DB.batch([
-      env.BBR_ACCOUNTS_DB.prepare("UPDATE accounts SET password_salt=?,password_hash=? WHERE id=? AND status='active'").bind(salt,hash,reset.account_id),
+      env.BBR_ACCOUNTS_DB.prepare("UPDATE accounts SET password_salt=?,password_hash=?,password_iterations=? WHERE id=? AND status='active'").bind(salt,hash,PASSWORD_ITERATIONS,reset.account_id),
       env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_sessions WHERE account_id=?').bind(reset.account_id),
       env.BBR_ACCOUNTS_DB.prepare('DELETE FROM account_password_resets WHERE email_hash=?').bind(emailHash)
     ]);
