@@ -428,10 +428,33 @@
       result.style.removeProperty('--profile-cover-image');
       result.style.removeProperty('--profile-cover-position');
       result.classList.remove('profile-has-cover');
+      // A capa sobe por baixo da navbar: guarda a altura real dela para o CSS.
+      const syncProfileNavOffset = () => {
+        const header = document.querySelector('.header');
+        if (header) result.style.setProperty('--profile-nav-offset', header.getBoundingClientRect().height + 'px');
+      };
+      syncProfileNavOffset();
+      if (!window.__bbrProfileNavOffsetBound) {
+        window.__bbrProfileNavOffsetBound = true;
+        window.addEventListener('resize', () => {
+          const current = byId('profile-result');
+          const header = document.querySelector('.header');
+          if (current && header) current.style.setProperty('--profile-nav-offset', header.getBoundingClientRect().height + 'px');
+        });
+      }
       // Busca uma capa pública opcional para qualquer membro que tenha conta BBR.
       fetch('/api/contas/cover?tag=' + encodeURIComponent(tag), { cache: 'no-store' })
         .then(response => {
-          if (!response.ok) return;
+          if (!response.ok) {
+            // Prévia (pages.dev) usa banco separado e não tem as capas reais:
+            // só nela, cai para a capa pública de produção para dar para testar.
+            if (location.hostname.endsWith('.pages.dev')) {
+              if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
+              result.style.setProperty('--profile-cover-image', 'url("https://clubebbr.com/api/contas/cover?tag=' + encodeURIComponent(tag) + '")');
+              result.classList.add('profile-has-cover');
+            }
+            return;
+          }
           const coverPosition = response.headers.get('X-BBR-Cover-Position');
           if (cleanTag(byId('profile-tag')?.textContent) !== tag) return;
           if (coverPosition !== null) result.style.setProperty('--profile-cover-position', 'center ' + coverPosition + '%');
