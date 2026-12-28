@@ -1517,9 +1517,9 @@ function renderRankedRanking() {
 
             card.append(
                 rankingText('div', 'podium-place', [
-                    '🥇 1º',
-                    '🥈 2º',
-                    '🥉 3º'
+                    '1º',
+                    '2º',
+                    '3º'
                 ][index]),
                 avatar,
                 (() => {
