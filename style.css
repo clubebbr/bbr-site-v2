@@ -2506,3 +2506,38 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
     .ranked-podium-compact .ranked-emblem-podium { width: 20px; height: 20px; }
     .ranked-podium-record { font-size: .62rem; }
 }
+
+/* Tabela do Ranqueado: coluna única de pontos, igual ao pódio compacto. */
+#ranqueada .ranked-data-table th.ranked-points-heading,
+#ranqueada .ranked-data-table td.ranked-points-cell {
+    text-align: right;
+    white-space: nowrap;
+}
+#ranqueada .ranked-data-table td.ranked-points-cell {
+    border-left: 1px solid rgba(174,99,255,.18);
+    vertical-align: middle;
+}
+.ranked-table-compact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+.ranked-table-record {
+    font-size: .68rem;
+    font-weight: 700;
+    color: #fff;
+    opacity: .62;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+    /* Com uma coluna a menos, o nome ganha o espaço: sem largura mínima
+       herdada que empurrava a tabela para rolagem horizontal. */
+    #ranqueada .ranked-data-table td:nth-child(2) {
+        min-width: 0;
+        max-width: unset;
+    }
+    #ranqueada .ranked-data-table td.ranked-points-cell { padding-right: 8px; }
+    .ranked-table-record { font-size: .6rem; }
+}
