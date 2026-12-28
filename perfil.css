@@ -582,3 +582,53 @@
 #perfil #profile-result.profile-capturing .profile-history-panel{display:none!important}
 
 #perfil .profile-history-panel[hidden]{display:none}
+
+/* Capa do perfil desde o topo da página, passando por baixo da navbar.
+   A capa sobe exatamente a altura da navbar (medida em perfil.js e guardada
+   em --profile-nav-offset), sem deslocar o conteúdo do perfil. */
+#perfil #profile-result.profile-has-cover::before {
+    top: calc(-1 * var(--profile-nav-offset, 69px));
+    height: calc(clamp(390px, 48vw, 540px) + var(--profile-nav-offset, 69px));
+}
+@media (max-width: 768px) {
+    #perfil #profile-result.profile-has-cover::before {
+        top: calc(-1 * var(--profile-nav-offset, 64px));
+        height: calc(405px + var(--profile-nav-offset, 64px));
+    }
+}
+/* Na captura para baixar a imagem, a capa volta ao enquadramento de antes. */
+#perfil #profile-result.profile-capturing.profile-has-cover::before {
+    top: 0;
+    height: clamp(390px, 48vw, 540px);
+}
+@media (max-width: 768px) {
+    #perfil #profile-result.profile-capturing.profile-has-cover::before {
+        height: 405px;
+    }
+}
+
+/* Navbar translúcida já no topo quando o perfil tem capa: a camada de fundo
+   fica num ::before com blur, sem transformar o header em containing block
+   do menu lateral (drawer fixo dentro do header). */
+body.profile-player-route:has(#profile-result.profile-has-cover:not([hidden])) .header {
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    isolation: isolate;
+}
+body.profile-player-route:has(#profile-result.profile-has-cover:not([hidden])) .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(30, 0, 61, .40);
+    border-bottom: 1px solid rgba(220, 190, 255, .18);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+    pointer-events: none;
+}
+body.profile-player-route:has(#profile-result.profile-has-cover:not([hidden])) .header > .nav-home-shortcut,
+body.profile-player-route:has(#profile-result.profile-has-cover:not([hidden])) .header > .profile-mobile-menu-toggle {
+    background: rgba(35, 8, 58, .55) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .25) !important;
+}
