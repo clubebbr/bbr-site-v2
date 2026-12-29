@@ -152,9 +152,27 @@
     }
     data.ranking.forEach((item, i) => {
       const row = el('div', 'home-missoes-rank-row');
+      // Ícone + nome clicáveis pro perfil (/player/TAG), igual aos outros
+      // rankings da home. Sem tag (demo da prévia), fica só o ícone de
+      // exemplo e o nome, sem link quebrado.
+      const identity = el(item.tag ? 'a' : 'span', 'home-missoes-rank-link');
+      if (item.tag) {
+        identity.href = '/player/' + encodeURIComponent(item.tag);
+        identity.title = 'Ver perfil de ' + item.name;
+        identity.setAttribute('aria-label', 'Ver perfil de ' + item.name);
+      }
+      const avatar = el('img', 'home-missoes-rank-avatar');
+      avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/' +
+        (item.iconId || 28000000) + '.png';
+      avatar.alt = '';
+      avatar.loading = 'lazy';
+      avatar.onerror = () => {
+        avatar.src = 'https://cdn.brawlify.com/profile-icons/regular/28000000.png';
+      };
+      identity.append(avatar, el('strong', 'home-missoes-rank-name', item.name));
       row.append(
         el('span', 'home-top-place home-place-' + (i + 1), (i + 1) + 'º'),
-        el('strong', 'home-missoes-rank-name', item.name),
+        identity,
         el('span', 'home-top-score', item.points + ' pts')
       );
       wrap.append(row);
