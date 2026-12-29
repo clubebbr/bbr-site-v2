@@ -4,6 +4,19 @@
 // vazio e ninguém loga com a conta real, mostra uma demo interativa com
 // dados de exemplo, claramente marcada. Em produção a demo nunca roda:
 // o gate é o hostname terminar em .pages.dev.
+// Quantas linhas o ranking mostra recolhido: os 5 primeiros mais todo
+// mundo empatado em pontos com o 5º colocado (não corta no meio do empate).
+// Função pura fora do IIFE para ser testável (missions.test.mjs).
+function bbrRankingCollapsedCount(ranking) {
+  if (ranking.length <= 5) return ranking.length;
+  const cutoffPoints = ranking[4].points;
+  let count = 5;
+  while (count < ranking.length && ranking[count].points === cutoffPoints) {
+    count += 1;
+  }
+  return count;
+}
+
 (() => {
   'use strict';
   const card = document.getElementById('home-missoes');
@@ -184,10 +197,12 @@
       return row;
     }
 
+    const collapsedCount = bbrRankingCollapsedCount(data.ranking);
+
     function draw() {
-      const visible = expanded ? data.ranking : data.ranking.slice(0, 5);
-      // Linhas além das 5 só são criadas ao expandir: os ícones dos demais
-      // só carregam quando a pessoa toca em "Mostrar todos".
+      const visible = expanded ? data.ranking : data.ranking.slice(0, collapsedCount);
+      // Linhas além da vista recolhida só são criadas ao expandir: os ícones
+      // dos demais só carregam quando a pessoa toca em "Mostrar todos".
       list.replaceChildren(...visible.map((item, i) => rankRow(item, i + 1)));
       if (toggle) {
         toggle.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos';
@@ -196,7 +211,7 @@
     }
 
     let toggle = null;
-    if (data.ranking.length > 5) {
+    if (data.ranking.length > collapsedCount) {
       toggle = el('button', 'home-missao-btn home-missoes-rank-toggle', 'Mostrar todos');
       toggle.type = 'button';
       toggle.setAttribute('aria-expanded', 'false');
@@ -284,7 +299,7 @@
         { name: 'Você (prévia)', points: 90 },
         { name: 'BBR | Raposa', points: 60 },
         { name: 'BBR | Ligeiro', points: 60 },
-        { name: 'BBR | Felps', points: 30 },
+        { name: 'BBR | Felps', points: 60 },
         { name: 'BBR | Chronos', points: 30 },
       ],
       pendingClaims: [],

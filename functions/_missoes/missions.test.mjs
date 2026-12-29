@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
 import {
   currentMissionDay, missionWindow, missionsForDay, findEligibleRole,
   battleCounts, ensureMissionTables, activateMission, applyBattlelog,
@@ -264,4 +265,23 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status3.myPoints, 60);
   assert.equal(status3.myRankIndex, 5);
   assert.equal(status3.myPosition, 6);
+});
+
+test('ranking recolhido inclui empatados no corte do TOP 5', () => {
+  // Extrai a função pura do missoes.js (front) e testa o comportamento real.
+  const src = readFileSync(new URL('../../missoes.js', import.meta.url), 'utf8');
+  const match = src.match(/function bbrRankingCollapsedCount[\s\S]*?\n\}/);
+  assert.ok(match, 'helper bbrRankingCollapsedCount presente no missoes.js');
+  const collapsedCount = new Function(match[0] + '; return bbrRankingCollapsedCount;')();
+  const rank = points => points.map(p => ({ points: p }));
+
+  // 7 empatados com 60: as 7 linhas aparecem recolhido.
+  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60, 60, 60, 30])), 7);
+  // Empate abaixo do corte não entra: 5º com 50, 6º/7º com 45.
+  assert.equal(collapsedCount(rank([90, 80, 70, 60, 50, 45, 45])), 5);
+  // Empate parcial no corte: 5º e 6º com 60, 7º com 30.
+  assert.equal(collapsedCount(rank([140, 120, 90, 60, 60, 60, 30])), 6);
+  // Lista curta mostra tudo, sem botão.
+  assert.equal(collapsedCount(rank([60, 30])), 2);
+  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60])), 5);
 });
