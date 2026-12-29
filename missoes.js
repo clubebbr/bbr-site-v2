@@ -35,7 +35,9 @@
     if (countdownTimer) clearInterval(countdownTimer);
     const update = () => {
       const remaining = endsAtMs - Date.now();
-      subtitle.textContent = `${prefix} • ${formatRemaining(remaining)} (até às 04:59)`;
+      subtitle.textContent = prefix
+        ? `${prefix} • ${formatRemaining(remaining)} (até às 04:59)`
+        : `${formatRemaining(remaining)} (até às 04:59)`;
       if (remaining <= 0) {
         clearInterval(countdownTimer);
         countdownTimer = null;
@@ -220,7 +222,7 @@
   function renderReal(data) {
     const endsAt = Date.parse(data.windowEndsAt) ||
       (Date.now() + (data.secondsRemaining || 0) * 1000);
-    startCountdown(`${data.role} no ${data.clubName}`, endsAt, load);
+    startCountdown('', endsAt, load);
     render(data, realActions(),
       'Só contam partidas depois de ativar. O progresso atualiza em alguns minutos.' +
       (data.verificationError ? ' A conferência das partidas falhou agora; tente recarregar.' : ''));
