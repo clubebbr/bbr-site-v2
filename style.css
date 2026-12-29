@@ -2615,3 +2615,81 @@ a.home-missoes-rank-link:hover .home-missoes-rank-name{color:#d9aaff}
     .home-missao-action{justify-content:flex-start}
     .home-missao-btn{width:100%}
 }
+
+/* Topo da home fora de bloco (modelo baixardesign, cores BBR):
+   boas-vindas soltas sobre o fundo e barra de busca larga sem card/título,
+   logo abaixo das boas-vindas e acima de aniversariantes/missões. */
+.home-hero{
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:6px;
+    padding:20px 8px 2px;
+    margin:2px 0 16px;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+}
+.home-logo{width:64px;height:64px}
+.home-hero h2{margin:2px 0 4px;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.12}
+.home-hero p:last-child{color:#c9b8de;font-size:.95rem;margin:0}
+.home-member-search-card{
+    margin:0 0 18px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:none;
+    box-shadow:none;
+}
+.home-member-search-field{
+    min-height:58px;
+    gap:10px;
+    padding:5px 5px 5px 18px;
+    border:1px solid rgba(190,143,230,.32);
+    border-radius:18px;
+    background:rgba(21,10,38,.92);
+}
+.home-member-search-field>span{font-size:1.3rem;color:#c9a4f1}
+.home-member-search-field input{font-size:1rem}
+.home-member-search-submit{
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    padding:0;
+    border:0;
+    border-radius:14px;
+    background:linear-gradient(145deg,#9d4edd,#7b2cbf);
+    color:#fff;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:filter .18s ease,transform .18s ease;
+}
+.home-member-search-submit svg{width:22px;height:22px;display:block}
+.home-member-search-submit:hover{filter:brightness(1.12)}
+.home-member-search-submit:active{transform:scale(.95)}
+.home-member-search-submit:focus-visible{outline:2px solid #dfb3ff;outline-offset:2px}
+/* Seletor Na BBR / Por Tag: pílulas soltas abaixo da barra (fora dela). */
+.home-member-search-card .home-search-toggle{
+    display:inline-flex;
+    margin:10px 0 0;
+    padding:3px;
+}
+.home-member-search-card .home-search-toggle-btn{
+    flex:0 0 auto;
+    padding:7px 16px;
+    font-size:.88rem;
+    white-space:nowrap;
+}
+.home-member-search-results{margin-top:12px}
+.home-member-search-results:empty{margin-top:0}
+@media (max-width:700px){
+    .home-hero{gap:4px;padding:14px 4px 0;margin-bottom:14px}
+    .home-logo{width:54px;height:54px}
+    .home-hero p:last-child{font-size:.9rem}
+    .home-member-search-card{padding:0;margin-bottom:16px}
+    .home-member-search-field{min-height:56px;padding-left:15px}
+    .home-member-search-submit{flex-basis:46px;width:46px;height:46px}
+}
