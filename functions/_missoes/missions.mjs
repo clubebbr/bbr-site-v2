@@ -18,7 +18,8 @@ export function normalizeTag(value) {
 }
 
 // ---------------------------------------------------------------------------
-// Dia da missão: 07:00 às 06:59 do dia seguinte, America/Sao_Paulo.
+// Dia da missão: 05:00 às 04:59 do dia seguinte, America/Sao_Paulo,
+// alinhado ao reset diário do Brawl Stars (08:00 UTC = 05:00 em Brasília).
 // ---------------------------------------------------------------------------
 
 const SP_FORMAT = new Intl.DateTimeFormat('en-CA', {
@@ -58,18 +59,18 @@ function shiftDateKey(key, days) {
 }
 
 // Janela [start, end) do dia da missão identificado pela data (YYYY-MM-DD)
-// em que ele começa às 07:00 de São Paulo.
+// em que ele começa às 05:00 de São Paulo.
 export function missionWindow(missionDate) {
   const [y, m, d] = missionDate.split('-').map(Number);
-  const start = spWallToUtc(y, m, d, 7);
+  const start = spWallToUtc(y, m, d, 5);
   return { missionDate, start, end: start + 24 * 60 * 60 * 1000 };
 }
 
-// Dia da missão vigente num instante: antes das 07:00 ainda é o dia anterior.
+// Dia da missão vigente num instante: antes das 05:00 ainda é o dia anterior.
 export function currentMissionDay(now = Date.now()) {
   const p = spParts(new Date(now));
   const today = dateKey(p.year, p.month, p.day);
-  const missionDate = p.hour < 7 ? shiftDateKey(today, -1) : today;
+  const missionDate = p.hour < 5 ? shiftDateKey(today, -1) : today;
   return missionWindow(missionDate);
 }
 
@@ -80,7 +81,7 @@ export function currentMissionDay(now = Date.now()) {
 // ---------------------------------------------------------------------------
 
 const MEDIUM_MODES = [
-  { mode: 'gemGrab', label: 'Combate' },
+  { mode: 'gemGrab', label: 'Pique-Gema' },
   { mode: 'brawlBall', label: 'Fute-Brawl' },
   { mode: 'heist', label: 'Roubo' },
   { mode: 'bounty', label: 'Caça-Estrelas' },

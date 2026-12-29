@@ -19,11 +19,84 @@
     return node;
   }
 
-  function timeLeft(seconds) {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    if (h > 0) return `termina em ${h}h${String(m).padStart(2, '0')}`;
-    return `termina em ${m} min`;
+  // Tempo restante do dia da missão (05:00–04:59 America/Sao_Paulo, igual
+  // ao reset diário do Brawl Stars), atualizado ao vivo no subtítulo.
+  let countdownTimer = null;
+  function formatRemaining(ms) {
+    if (ms <= 0) return 'Termina agora';
+    const totalMin = Math.ceil(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h > 0) return `Termina em ${h}h ${String(m).padStart(2, '0')}min`;
+    return `Termina em ${m} min`;
+  }
+
+  function startCountdown(prefix, endsAtMs, onExpire) {
+    if (countdownTimer) clearInterval(countdownTimer);
+    const update = () => {
+      const remaining = endsAtMs - Date.now();
+      subtitle.textContent = `${prefix} • ${formatRemaining(remaining)} (até às 04:59)`;
+      if (remaining <= 0) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        if (onExpire) onExpire();
+      }
+    };
+    update();
+    countdownTimer = setInterval(update, 30000);
+  }
+
+  // Janela do dia da missão em São Paulo, para a demo mostrar as missões
+  // reais do dia e o mesmo tempo restante da versão logada.
+  const SP_FORMAT = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  });
+  function spParts(date) {
+    const parts = {};
+    for (const part of SP_FORMAT.formatToParts(date)) parts[part.type] = part.value;
+    return {
+      year: Number(parts.year), month: Number(parts.month), day: Number(parts.day),
+      hour: Number(parts.hour), minute: Number(parts.minute), second: Number(parts.second),
+    };
+  }
+  function spWallToUtc(year, month, day, hour) {
+    let guess = Date.UTC(year, month - 1, day, hour, 0, 0);
+    for (let i = 0; i < 2; i += 1) {
+      const p = spParts(new Date(guess));
+      const seen = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      guess += Date.UTC(year, month - 1, day, hour, 0, 0) - seen;
+    }
+    return guess;
+  }
+  function currentMissionWindow(now = Date.now()) {
+    const p = spParts(new Date(now));
+    let { year, month, day } = p;
+    if (p.hour < 5) {
+      const shifted = new Date(Date.UTC(year, month - 1, day - 1));
+      year = shifted.getUTCFullYear();
+      month = shifted.getUTCMonth() + 1;
+      day = shifted.getUTCDate();
+    }
+    const start = spWallToUtc(year, month, day, 5);
+    return { year, month, day, start, end: start + 24 * 60 * 60 * 1000 };
+  }
+
+  // Mesmo catálogo do servidor (functions/_missoes/missions.mjs), só para a
+  // demo da prévia exibir as missões reais do dia.
+  const DEMO_MEDIUM_LABELS = ['Pique-Gema', 'Fute-Brawl', 'Roubo', 'Caça-Estrelas', 'Zona Estratégica', 'Nocaute'];
+  function demoMissionsForDay({ year, month, day }) {
+    const n = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+    const mediumLabel = DEMO_MEDIUM_LABELS[((n % 6) + 6) % 6];
+    const hardIsStar = ((n % 2) + 2) % 2 === 0;
+    return [
+      { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: 'Qualquer modo 3x3 vale.', points: 10, target: 2, progress: 0, state: 'available' },
+      { id: 'media', level: 'Média', title: `Vença 3 partidas em ${mediumLabel}`, description: 'O modo da missão média muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
+      hardIsStar
+        ? { id: 'dificil', level: 'Difícil', title: 'Seja o destaque 2 vezes', description: 'Destaque da partida (Star Player) em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
+        : { id: 'dificil', level: 'Difícil', title: 'Vença 2 partidas em trio com a BBR', description: 'Com pelo menos outro membro de um clube BBR no seu time.', points: 30, target: 2, progress: 0, state: 'available' },
+    ];
   }
 
   function missionRow(mission, actions) {
@@ -145,7 +218,9 @@
   }
 
   function renderReal(data) {
-    subtitle.textContent = `${data.role} no ${data.clubName} • ${timeLeft(data.secondsRemaining)}`;
+    const endsAt = Date.parse(data.windowEndsAt) ||
+      (Date.now() + (data.secondsRemaining || 0) * 1000);
+    startCountdown(`${data.role} no ${data.clubName}`, endsAt, load);
     render(data, realActions(),
       'Só contam partidas depois de ativar. O progresso atualiza em alguns minutos.' +
       (data.verificationError ? ' A conferência das partidas falhou agora; tente recarregar.' : ''));
@@ -153,12 +228,9 @@
 
   // Demo da prévia: mesmos estados e botões, dados de exemplo locais.
   function renderDemo() {
+    const dayWindow = currentMissionWindow();
     const state = {
-      missions: [
-        { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: 'Qualquer modo 3x3 vale.', points: 10, target: 2, progress: 0, state: 'available' },
-        { id: 'media', level: 'Média', title: 'Vença 3 partidas em Combate', description: 'O modo da missão média muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
-        { id: 'dificil', level: 'Difícil', title: 'Seja o destaque 2 vezes', description: 'Destaque da partida (Star Player) em vitória.', points: 30, target: 2, progress: 0, state: 'available' },
-      ],
+      missions: demoMissionsForDay(dayWindow),
       ranking: [
         { name: 'BBR | Emy', points: 140 },
         { name: 'sr. banana', points: 120 },
@@ -169,7 +241,11 @@
       myPoints: 90,
       myPosition: 3,
     };
-    subtitle.textContent = 'Prévia com dados de exemplo — só presidente/vice verá isto';
+    startCountdown(
+      'Prévia com dados de exemplo — só presidente/vice verá isto',
+      dayWindow.end,
+      renderDemo
+    );
     const actions = {
       activate(mission) {
         mission.state = 'active';

@@ -53,13 +53,16 @@ function battle({ time, mode = 'gemGrab', type = 'ranked', result = 'victory', s
   };
 }
 
-test('dia da missão vira às 07:00 de São Paulo', () => {
-  // 06:59 SP ainda é o dia anterior; 07:00 SP começa o dia novo.
-  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 9, 59)).missionDate, '2026-12-28');
-  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 10, 0)).missionDate, '2026-12-29');
+test('dia da missão vira às 05:00 de São Paulo (reset do Brawl Stars)', () => {
+  // 04:59 SP ainda é o dia anterior; 05:00 SP começa o dia novo.
+  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 7, 59)).missionDate, '2026-12-28');
+  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 8, 0)).missionDate, '2026-12-29');
+  // 04:30 SP pertence ao dia anterior; 05:30 SP já é o dia novo.
+  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 7, 30)).missionDate, '2026-12-28');
+  assert.equal(currentMissionDay(Date.UTC(2026, 11, 29, 8, 30)).missionDate, '2026-12-29');
   const window = missionWindow('2026-12-29');
-  assert.equal(new Date(window.start).toISOString(), '2026-12-29T10:00:00.000Z');
-  assert.equal(new Date(window.end).toISOString(), '2026-12-30T10:00:00.000Z');
+  assert.equal(new Date(window.start).toISOString(), '2026-12-29T08:00:00.000Z');
+  assert.equal(new Date(window.end).toISOString(), '2026-12-30T08:00:00.000Z');
 });
 
 test('catálogo do dia: 3 missões, 10/20/30, difícil sem Ranqueado', () => {
@@ -67,6 +70,24 @@ test('catálogo do dia: 3 missões, 10/20/30, difícil sem Ranqueado', () => {
   assert.equal(missions.length, 3);
   assert.deepEqual(missions.map(m => m.points), [10, 20, 30]);
   assert.ok(['star', 'trio'].includes(missions[2].kind));
+  // 29/12: média é heist/Roubo e a difícil é destaque.
+  assert.equal(missions[1].mode, 'heist');
+  assert.equal(missions[1].title, 'Vença 3 partidas em Roubo');
+  assert.equal(missions[2].kind, 'star');
+});
+
+test('nomes dos modos da média batem com o PT-BR do jogo', () => {
+  const expected = {
+    gemGrab: 'Pique-Gema', brawlBall: 'Fute-Brawl', heist: 'Roubo',
+    bounty: 'Caça-Estrelas', hotZone: 'Zona Estratégica', knockout: 'Nocaute',
+  };
+  const seen = {};
+  for (let d = 29; d <= 34; d += 1) {
+    const date = new Date(Date.UTC(2026, 11, d)).toISOString().slice(0, 10);
+    const medium = missionsForDay(date)[1];
+    seen[medium.mode] = medium.title.replace('Vença 3 partidas em ', '');
+  }
+  assert.deepEqual(seen, expected);
 });
 
 test('cargo: só presidente e vice-presidente entram', () => {
@@ -96,6 +117,12 @@ test('anti-farm: amistosa, derrota, antes da ativação e fora do dia não conta
   assert.equal(battleCounts(mission, activation, battle({ time: '20261229T125900.000Z' }), USER.player_tag, tags), false);
   assert.equal(battleCounts(mission, activation, battle({ time: '20261230T110000.000Z' }), USER.player_tag, tags), false);
   assert.equal(battleCounts(mission, activation, battle({ time: '20261229T140000.000Z', mode: 'soloShowdown' }), USER.player_tag, tags), false);
+  // Virada das 05:00 SP (08:00 UTC): 04:30 SP é do dia anterior, 05:30 SP é do dia novo.
+  const prevDay = { mission_date: '2026-12-28', activated_at: '2026-12-29T00:00:00.000Z' };
+  assert.equal(battleCounts(mission, prevDay, battle({ time: '20261229T073000.000Z' }), USER.player_tag, tags), true);
+  assert.equal(battleCounts(mission, prevDay, battle({ time: '20261229T083000.000Z' }), USER.player_tag, tags), false);
+  const newDay = { mission_date: '2026-12-29', activated_at: '2026-12-29T08:05:00.000Z' };
+  assert.equal(battleCounts(mission, newDay, battle({ time: '20261229T083000.000Z' }), USER.player_tag, tags), true);
 });
 
 test('difícil: destaque e trio com membro BBR', () => {
@@ -190,4 +217,5 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status.missions[0].state, 'active');
   assert.equal(status.missions[1].state, 'available');
   assert.ok(status.secondsRemaining > 0);
+  assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
 });
