@@ -96,7 +96,7 @@
       { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: 'Qualquer modo 3x3 vale.', points: 10, target: 2, progress: 0, state: 'available' },
       { id: 'media', level: 'Média', title: `Vença 3 partidas em ${mediumLabel}`, description: 'O modo da missão média muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
       hardIsStar
-        ? { id: 'dificil', level: 'Difícil', title: 'Seja o destaque 2 vezes', description: 'Destaque da partida (Star Player) em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
+        ? { id: 'dificil', level: 'Difícil', title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
         : { id: 'dificil', level: 'Difícil', title: 'Vença 2 partidas em trio com a BBR', description: 'Com pelo menos outro membro de um clube BBR no seu time.', points: 30, target: 2, progress: 0, state: 'available' },
     ];
   }
