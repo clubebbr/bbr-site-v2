@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
 import {
   currentMissionDay, missionWindow, missionsForDay, findEligibleRole,
   battleCounts, ensureMissionTables, activateMission, applyBattlelog,
@@ -222,8 +223,7 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
 
   // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG),
-  // lista completa (front mostra 5 e expande) e posição individual na
-  // ordem de resgate dentro do empate.
+  // lista completa (front mostra 5 e expande) e empatados dividem posição.
   db.sqlite.prepare('UPDATE mission_activations SET claimed_at = ?')
     .run(new Date(NOW + 2 * 3600000).toISOString());
   for (let i = 2; i <= 7; i += 1) {
@@ -249,19 +249,23 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(me.points, 10);
   assert.equal(status2.myRankIndex, 6);
   assert.equal(status2.myPosition, 7);
+});
 
-  // Empatado em pontos com os cinco primeiros, mas resgatando depois de
-  // todos: posição individual é 6º (não divide o 1º com os empatados).
-  db.sqlite.prepare(
-    `INSERT INTO mission_activations
-       (id, account_id, player_tag, mission_date, mission_id, kind, points, target, activated_at, claimed_at)
-     VALUES ('act-me-extra', ?, ?, '2026-12-29', 'dificil', 'star', 50, 2, ?, ?)`
-  ).run(USER.id, USER.player_tag,
-    new Date(NOW).toISOString(), new Date(NOW + 3 * 3600000).toISOString());
-  const status3 = await missionsStatus(db, USER, eligible, clubs, {
-    fetchFn, now: NOW + 4 * 3600000,
-  });
-  assert.equal(status3.myPoints, 60);
-  assert.equal(status3.myRankIndex, 5);
-  assert.equal(status3.myPosition, 6);
+test('ranking recolhido inclui empatados no corte do TOP 5', () => {
+  // Extrai a função pura do missoes.js (front) e testa o comportamento real.
+  const src = readFileSync(new URL('../../missoes.js', import.meta.url), 'utf8');
+  const match = src.match(/function bbrRankingCollapsedCount[\s\S]*?\n\}/);
+  assert.ok(match, 'helper bbrRankingCollapsedCount presente no missoes.js');
+  const collapsedCount = new Function(match[0] + '; return bbrRankingCollapsedCount;')();
+  const rank = points => points.map(p => ({ points: p }));
+
+  // 7 empatados com 60: as 7 linhas aparecem recolhido.
+  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60, 60, 60, 30])), 7);
+  // Empate abaixo do corte não entra: 5º com 50, 6º/7º com 45.
+  assert.equal(collapsedCount(rank([90, 80, 70, 60, 50, 45, 45])), 5);
+  // Empate parcial no corte: 5º e 6º com 60, 7º com 30.
+  assert.equal(collapsedCount(rank([140, 120, 90, 60, 60, 60, 30])), 6);
+  // Lista curta mostra tudo, sem botão.
+  assert.equal(collapsedCount(rank([60, 30])), 2);
+  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60])), 5);
 });
