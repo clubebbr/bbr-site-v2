@@ -150,15 +150,9 @@
       wrap.append(el('p', 'home-missoes-note', 'Ninguém resgatou pontos ainda neste mês.'));
       return wrap;
     }
-    // Empatados com os mesmos pontos dividem a mesma posição (cinco com
-    // 60 pts = todos 1º, o próximo é 6º); a ordem dentro do empate é a que
-    // veio do servidor, só visual.
-    const places = data.ranking.map((item, i) =>
-      i > 0 && item.points === data.ranking[i - 1].points
-        ? null : i + 1);
-    for (let i = 1; i < places.length; i += 1) {
-      if (places[i] === null) places[i] = places[i - 1];
-    }
+    // Posição individual sequencial (1º, 2º, 3º...) na ordem que veio do
+    // servidor: pontos, missões difíceis e, dentro do empate, ordem de
+    // resgate dos pontos.
     const list = el('div', 'home-missoes-rank-list');
     let expanded = false;
 
@@ -194,7 +188,7 @@
       const visible = expanded ? data.ranking : data.ranking.slice(0, 5);
       // Linhas além das 5 só são criadas ao expandir: os ícones dos demais
       // só carregam quando a pessoa toca em "Mostrar todos".
-      list.replaceChildren(...visible.map((item, i) => rankRow(item, places[i])));
+      list.replaceChildren(...visible.map((item, i) => rankRow(item, i + 1)));
       if (toggle) {
         toggle.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos';
         toggle.setAttribute('aria-expanded', String(expanded));
@@ -315,7 +309,7 @@
         if (me) me.points = state.myPoints;
         state.ranking.sort((a, b) => b.points - a.points);
         state.myRankIndex = state.ranking.findIndex(r => r.name === 'Você (prévia)');
-        state.myPosition = 1 + state.ranking.filter(r => r.points > state.myPoints).length;
+        state.myPosition = state.myRankIndex + 1;
         draw();
       },
     };
