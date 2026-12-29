@@ -70,10 +70,12 @@ test('catálogo do dia: 3 missões, 10/20/30, difícil sem Ranqueado', () => {
   assert.equal(missions.length, 3);
   assert.deepEqual(missions.map(m => m.points), [10, 20, 30]);
   assert.ok(['star', 'trio'].includes(missions[2].kind));
-  // 29/12: média é heist/Roubo e a difícil é destaque.
+  // 29/12: média é heist/Roubo e a difícil é o CRAQUE (Star Player).
   assert.equal(missions[1].mode, 'heist');
   assert.equal(missions[1].title, 'Vença 3 partidas em Roubo');
   assert.equal(missions[2].kind, 'star');
+  assert.equal(missions[2].title, 'Seja o CRAQUE 2 vezes');
+  assert.equal(missions[2].description, 'Só conta em vitória.');
 });
 
 test('nomes dos modos da média batem com o PT-BR do jogo', () => {
@@ -200,7 +202,7 @@ test('status monta missões, progresso e ranking para elegível', async () => {
     .run(USER.id, USER.player_name, USER.player_tag);
   const clubs = [{
     name: 'BBR¹', tag: '#882GLYJ8C',
-    members: [{ tag: '#2GLJJJQU9', name: 'Binho', role: 'president' }],
+    members: [{ tag: '#2GLJJJQU9', name: 'Binho', role: 'president', icon: { id: 28000001 } }],
   }];
   const eligible = findEligibleRole(clubs, USER.player_tag);
   await activateMission(db, USER, 'facil', NOW);
@@ -218,4 +220,15 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status.missions[1].state, 'available');
   assert.ok(status.secondsRemaining > 0);
   assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
+
+  // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG).
+  db.sqlite.prepare('UPDATE mission_activations SET claimed_at = ?')
+    .run(new Date(NOW + 2 * 3600000).toISOString());
+  const status2 = await missionsStatus(db, USER, eligible, clubs, {
+    fetchFn, now: NOW + 3 * 3600000,
+  });
+  assert.equal(status2.ranking.length, 1);
+  assert.equal(status2.ranking[0].tag, USER.player_tag);
+  assert.equal(status2.ranking[0].iconId, 28000001);
+  assert.equal(status2.ranking[0].points, 10);
 });

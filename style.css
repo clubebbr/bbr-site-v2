@@ -2595,6 +2595,9 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
 .home-missoes-ranking{margin-top:14px;padding-top:12px;border-top:1px solid rgba(174,99,255,.2)}
 .home-missoes-ranking-title{margin:0 0 8px;font-size:.92rem}
 .home-missoes-rank-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;margin-bottom:6px;border:1px solid rgba(174,99,255,.14);border-radius:10px;background:rgba(14,2,29,.3)}
+.home-missoes-rank-link{display:flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none}
+a.home-missoes-rank-link:hover .home-missoes-rank-name{color:#d9aaff}
+.home-missoes-rank-avatar{width:28px;height:28px;flex:0 0 28px;object-fit:contain}
 .home-missoes-rank-name{overflow-wrap:anywhere;font-size:.9rem}
 .home-missoes-note{margin:10px 0 0;color:#bfa9d2;font-size:.78rem}
 .home-missoes-demo-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

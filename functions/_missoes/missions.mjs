@@ -465,6 +465,16 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
 
   const ranking = await monthlyRanking(db, day.missionDate.slice(0, 7));
   const myIndex = ranking.findIndex(r => r.accountId === user.id);
+  // Ícone de perfil de quem está no ranking, a partir dos membros dos
+  // clubes (mesma fonte do cargo); quem saiu do clube fica sem ícone e o
+  // front usa o padrão.
+  const iconByTag = new Map();
+  for (const club of clubs || []) {
+    for (const member of club?.members || []) {
+      const iconId = Number(member.icon?.id) || null;
+      if (iconId) iconByTag.set(normalizeTag(member.tag), iconId);
+    }
+  }
 
   return {
     eligible: true,
@@ -475,7 +485,9 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
     secondsRemaining: Math.max(0, Math.floor((day.end - now) / 1000)),
     missions,
     pendingClaims,
-    ranking: ranking.slice(0, 5).map(({ name, tag, points }) => ({ name, tag, points })),
+    ranking: ranking.slice(0, 5).map(({ name, tag, points }) => ({
+      name, tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
+    })),
     myPoints: myIndex >= 0 ? ranking[myIndex].points : 0,
     myPosition: myIndex >= 0 ? myIndex + 1 : null,
     verificationError,
