@@ -41,6 +41,7 @@ O ranking mantém o formato utilizado pela V1: `updatedAt`, `totalPlayers`, `loa
 
 - `GET /v1/clubs/:tag`
 - `GET /v1/players/:tag`
+- `GET /v1/players/:tag/battlelog` — histórico de batalhas, restrito a presidente/vice-presidente de clube BBR (teste das missões diárias); cache de 2 min.
 - `GET /v1/ranked`
 - `GET /v1/fame`
 - `GET /health`
@@ -80,3 +81,9 @@ A integração ainda não foi publicada em `main`. O Preview precisa ser testado
 ## Recursos protegidos
 
 Este Worker usa somente seu namespace KV. Não modifica os bancos D1 de contas, Awards ou punições; não modifica o R2 de capas; não altera Pages Functions, sistema de skins ou dados de perfil.
+
+## Missões diárias (teste, 29/12/2026)
+
+- Cron `11,26,41,56`: verifica em lote pequeno (máx. 7 jogadores/execução, rodízio) o progresso de quem ativou missão e ainda não concluiu, lendo/gravando as tabelas `mission_activations`/`mission_battles` no D1 das contas (mesmas tabelas das Pages Functions em `functions/_missoes/`).
+- `POST /internal/refresh/missions` roda o lote manualmente (mesma autenticação das outras rotas internas).
+- Publicar as missões exige deploy deste Worker junto com o merge do Pages: sem o deploy, a rota de battlelog e o cron não existem em produção.

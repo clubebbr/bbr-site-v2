@@ -5,7 +5,7 @@ compatibility_date = "2026-12-04"
 [triggers]
 # Ranqueado a cada 15 min (01:00 UTC é o fechamento diário) e fama numa
 # invocação separada, deslocada em 7 min, um clube inteiro por execução.
-crons = ["*/15 * * * *", "7,22,37,52 * * * *", "3,18,33,48 * * * *"]
+crons = ["*/15 * * * *", "7,22,37,52 * * * *", "3,18,33,48 * * * *", "11,26,41,56 * * * *"]
 
 [[kv_namespaces]]
 binding = "BBR_API_CACHE"

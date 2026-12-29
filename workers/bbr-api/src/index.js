@@ -1,3 +1,7 @@
+import {
+  ensureMissionTables, applyBattlelog, currentMissionDay, findEligibleRole,
+} from "../../../functions/_missoes/missions.mjs";
+
 const TAG_PATTERN = /^[0289PYLQGRJCUV]{3,15}$/;
 const ALLOWED_ORIGIN = "https://clubebbr.com";
 const DEFAULT_PROXY_BASE = "https://bsproxy.royaleapi.dev";
@@ -19,6 +23,11 @@ const FAME_CRON = "7,22,37,52 * * * *";
 // crons. Consulta só os 7 clubes (7 subrequisições externas, bem abaixo
 // do limite de 50) e compara com o snapshot anterior guardado no D1.
 const HISTORY_CRON = "3,18,33,48 * * * *";
+// Missões diárias (teste com presidentes/vices): invocação própria, lote
+// pequeno em rodízio — no máximo 7 jogadores por execução, 1 consulta de
+// histórico cada, bem abaixo dos limites do plano gratuito.
+const MISSIONS_CRON = "11,26,41,56 * * * *";
+const MISSIONS_BATCH_PLAYERS = 7;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -226,6 +235,90 @@ async function fetchClub(tag, env) {
 
 async function fetchPlayer(tag, env) {
   return fetchSupercell(`/v1/players/%23${tag}`, env);
+}
+
+async function fetchBattlelog(tag, env) {
+  return fetchSupercell(`/v1/players/%23${tag}/battlelog`, env);
+}
+
+// Histórico de batalhas só para quem está no teste das missões
+// (presidente/vice de clube BBR). Sem isso, a rota viraria um proxy aberto
+// do histórico de qualquer jogador usando a chave da BBR.
+async function fetchEligibleBattlelog(tag, env) {
+  const clubs = [];
+  for (const clubTag of BBR_CLUB_TAGS) {
+    try {
+      const { data } = await fetchCachedClub(clubTag, env, 300);
+      clubs.push(data);
+    } catch (_) { /* clube que falhar é ignorado; se for o do jogador, ele recebe 403 e tenta depois */ }
+  }
+  if (!findEligibleRole(clubs, tag)) {
+    const error = new Error("Histórico disponível só para presidentes e vice-presidentes em teste.");
+    error.status = 403;
+    throw error;
+  }
+  const key = `battlelog:${tag}`;
+  const cached = await readTransientCache(key);
+  if (cached) return cached;
+  const battlelog = await fetchBattlelog(tag, env);
+  await writeTransientCache(key, battlelog, 120);
+  return battlelog;
+}
+
+// Lote de verificação das missões: só quem ativou e ainda não concluiu,
+// jogadores mais antigos sem conferência primeiro (rodízio). As tabelas
+// vivem no mesmo D1 das contas que as Pages Functions usam.
+async function refreshMissions(env, now = Date.now()) {
+  const db = env.BBR_ACCOUNTS_DB;
+  if (!db) throw new Error("D1 BBR_ACCOUNTS_DB não está configurado no Worker.");
+  if (!env.SUPERCELL_API_KEY) throw new Error("SUPERCELL_API_KEY não está configurada.");
+  await ensureMissionTables(db);
+  const today = currentMissionDay(now).missionDate;
+  const yesterday = new Date(Date.parse(today + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+  const { results } = await db.prepare(
+    `SELECT a.*, (SELECT COUNT(*) FROM mission_battles b WHERE b.activation_id = a.id) AS progress
+       FROM mission_activations a
+      WHERE a.completed_at IS NULL AND a.claimed_at IS NULL AND a.mission_date >= ?
+      ORDER BY a.last_checked_at IS NOT NULL, a.last_checked_at ASC`
+  ).bind(yesterday).all();
+  const byPlayer = new Map();
+  for (const activation of results || []) {
+    if (!byPlayer.has(activation.player_tag)) byPlayer.set(activation.player_tag, []);
+    byPlayer.get(activation.player_tag).push(activation);
+  }
+  const players = [...byPlayer.entries()].slice(0, MISSIONS_BATCH_PLAYERS);
+  if (!players.length) return { ok: true, players: 0, activations: 0 };
+
+  // Tags de todos os membros BBR para a missão em trio, do snapshot que a
+  // coleta de histórico já mantém — sem gastar subrequisições.
+  let bbrTags = new Set();
+  try {
+    const snapshot = await db.prepare("SELECT player_tag FROM club_member_snapshot").all();
+    bbrTags = new Set((snapshot.results || []).map(r => normalizeTag(r.player_tag)));
+  } catch (_) { /* sem snapshot, a missão em trio só não avança neste lote */ }
+
+  let checked = 0;
+  const errors = [];
+  for (const [tag, activations] of players) {
+    try {
+      const battlelog = await fetchBattlelog(tag, env);
+      const items = Array.isArray(battlelog?.items) ? battlelog.items : [];
+      for (const activation of activations) {
+        await applyBattlelog(db, activation, items, bbrTags, now, {
+          knownProgress: Number(activation.progress || 0),
+          deferTouch: true,
+        });
+        checked += 1;
+      }
+      await db.prepare(
+        `UPDATE mission_activations SET last_checked_at = ?
+          WHERE player_tag = ? AND completed_at IS NULL AND claimed_at IS NULL AND mission_date >= ?`
+      ).bind(new Date(now).toISOString(), tag, yesterday).run();
+    } catch (error) {
+      errors.push({ tag, error: String(error?.message || error).slice(0, 200) });
+    }
+  }
+  return { ok: errors.length === 0, players: players.length, activations: checked, errors };
 }
 
 function getFamePoints(player) {
@@ -798,6 +891,22 @@ export default {
         }
       }
 
+      match = path.match(/^\/v1\/players\/([^/]+)\/battlelog$/);
+      if (match) {
+        const tag = normalizeTag(decodeURIComponent(match[1]));
+        if (!TAG_PATTERN.test(tag)) return json({ error: "Tag inválida." }, 400, headers);
+        try {
+          const battlelog = await fetchEligibleBattlelog(tag, env);
+          return json(battlelog, 200, {
+            ...headers,
+            "Cache-Control": "private, max-age=60"
+          });
+        } catch (error) {
+          const status = error.status === 403 ? 403 : 502;
+          return json({ error: status === 403 ? error.message : "Não foi possível consultar o histórico na API." }, status, headers);
+        }
+      }
+
       match = path.match(/^\/v1\/players\/([^/]+)$/);
       if (match) {
         const tag = normalizeTag(decodeURIComponent(match[1]));
@@ -821,6 +930,7 @@ export default {
         service: "bbr-api",
         cacheConfigured: Boolean(env.BBR_API_CACHE),
         historyConfigured: Boolean(env.BBR_ACCOUNTS_DB),
+        missionsConfigured: Boolean(env.BBR_ACCOUNTS_DB),
         supercellKeyConfigured: Boolean(env.SUPERCELL_API_KEY),
         provider: "RoyaleAPI Brawl Stars proxy"
       }, 200, headers);
@@ -835,7 +945,7 @@ export default {
         return ingest(request, env, `${match[1]}:${tag}`);
       }
       if (path === "/internal/cache/ranked/esports") return ingest(request, env, "ranked:esports");
-      if (path === "/internal/refresh" || path === "/internal/refresh/fame" || path === "/internal/refresh/history") {
+      if (path === "/internal/refresh" || path === "/internal/refresh/fame" || path === "/internal/refresh/history" || path === "/internal/refresh/missions") {
         if (!env.BBR_REFRESH_SECRET || (request.headers.get("Authorization") || "") !== `Bearer ${env.BBR_REFRESH_SECRET}`) {
           return json({ error: "Não autorizado." }, 401);
         }
@@ -846,7 +956,9 @@ export default {
             ? await refreshFameRanking(env)
             : path === "/internal/refresh/history"
               ? await refreshClubHistory(env)
-              : await refreshCache(env));
+              : path === "/internal/refresh/missions"
+                ? await refreshMissions(env)
+                : await refreshCache(env));
         }
         catch (error) { return json({ error: "Falha ao atualizar cache.", detail: String(error.message || error) }, 502); }
       }
@@ -863,7 +975,9 @@ export default {
           .then(result => ({ type: "fame", ...result, ranking: undefined }))
       : controller.cron === HISTORY_CRON
         ? refreshClubHistory(env).then(result => ({ type: "history", ...result }))
-        : refreshCache(env);
+        : controller.cron === MISSIONS_CRON
+          ? refreshMissions(env, scheduledTime).then(result => ({ type: "missions", ...result }))
+          : refreshCache(env);
     ctx.waitUntil(job.then(result => {
       console.log("BBR_API_CRON_RESULT:", JSON.stringify(result));
     }).catch(async error => {
