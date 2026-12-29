@@ -117,8 +117,8 @@ export function missionsForDay(missionDate) {
     hardIsStar
       ? {
           id: 'dificil', level: 'Difícil', kind: 'star', points: 30, target: 2,
-          title: 'Seja o destaque 2 vezes',
-          description: 'Destaque da partida (Star Player) em vitória.',
+          title: 'Seja o CRAQUE 2 vezes',
+          description: 'Só conta em vitória.',
         }
       : {
           id: 'dificil', level: 'Difícil', kind: 'trio', points: 30, target: 2,
