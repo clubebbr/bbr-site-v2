@@ -221,14 +221,31 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.ok(status.secondsRemaining > 0);
   assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
 
-  // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG).
+  // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG),
+  // lista completa (front mostra 5 e expande) e empatados dividem posição.
   db.sqlite.prepare('UPDATE mission_activations SET claimed_at = ?')
     .run(new Date(NOW + 2 * 3600000).toISOString());
+  for (let i = 2; i <= 7; i += 1) {
+    db.sqlite.prepare('INSERT INTO accounts (id, player_name, player_tag) VALUES (?, ?, ?)')
+      .run('acc-' + i, 'Jogador ' + i, 'TAG' + i);
+    const points = i <= 6 ? 60 : 30;
+    db.sqlite.prepare(
+      `INSERT INTO mission_activations
+         (id, account_id, player_tag, mission_date, mission_id, kind, points, target, activated_at, claimed_at)
+       VALUES (?, ?, ?, '2026-12-29', 'dificil', 'star', ?, 2, ?, ?)`
+    ).run('act-' + i, 'acc-' + i, 'TAG' + i, points,
+      new Date(NOW).toISOString(), new Date(NOW + i * 60000).toISOString());
+  }
   const status2 = await missionsStatus(db, USER, eligible, clubs, {
     fetchFn, now: NOW + 3 * 3600000,
   });
-  assert.equal(status2.ranking.length, 1);
-  assert.equal(status2.ranking[0].tag, USER.player_tag);
-  assert.equal(status2.ranking[0].iconId, 28000001);
-  assert.equal(status2.ranking[0].points, 10);
+  assert.equal(status2.ranking.length, 7);
+  assert.equal(status2.ranking[0].points, 60);
+  assert.equal(status2.ranking[4].points, 60);
+  assert.equal(status2.ranking[5].points, 30);
+  const me = status2.ranking.find(r => r.tag === USER.player_tag);
+  assert.equal(me.iconId, 28000001);
+  assert.equal(me.points, 10);
+  assert.equal(status2.myRankIndex, 6);
+  assert.equal(status2.myPosition, 7);
 });
