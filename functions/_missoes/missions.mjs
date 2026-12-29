@@ -491,11 +491,9 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
       name, tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
     })),
     myPoints: myIndex >= 0 ? ranking[myIndex].points : 0,
-    // Empatados dividem a mesma posição; a ordem dentro do empate é só
-    // visual (desempate final é interno da BBR).
-    myPosition: myIndex >= 0
-      ? 1 + ranking.filter(r => r.points > ranking[myIndex].points).length
-      : null,
+    // Posição individual na ordem do ranking (pontos, difíceis e, dentro
+    // do empate, ordem de resgate dos pontos).
+    myPosition: myIndex >= 0 ? myIndex + 1 : null,
     myRankIndex: myIndex >= 0 ? myIndex : null,
     verificationError,
   };
