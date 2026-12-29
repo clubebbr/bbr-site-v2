@@ -485,11 +485,18 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
     secondsRemaining: Math.max(0, Math.floor((day.end - now) / 1000)),
     missions,
     pendingClaims,
-    ranking: ranking.slice(0, 5).map(({ name, tag, points }) => ({
+    // Lista completa (grupo de teste ~23, mesma consulta no D1, sem chamada
+    // extra à API): o front mostra 5 e expande com "Mostrar todos".
+    ranking: ranking.map(({ name, tag, points }) => ({
       name, tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
     })),
     myPoints: myIndex >= 0 ? ranking[myIndex].points : 0,
-    myPosition: myIndex >= 0 ? myIndex + 1 : null,
+    // Empatados dividem a mesma posição; a ordem dentro do empate é só
+    // visual (desempate final é interno da BBR).
+    myPosition: myIndex >= 0
+      ? 1 + ranking.filter(r => r.points > ranking[myIndex].points).length
+      : null,
+    myRankIndex: myIndex >= 0 ? myIndex : null,
     verificationError,
   };
 }

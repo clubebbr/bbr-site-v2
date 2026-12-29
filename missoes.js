@@ -150,7 +150,20 @@
       wrap.append(el('p', 'home-missoes-note', 'Ninguém resgatou pontos ainda neste mês.'));
       return wrap;
     }
-    data.ranking.forEach((item, i) => {
+    // Empatados com os mesmos pontos dividem a mesma posição (cinco com
+    // 60 pts = todos 1º, o próximo é 6º); a ordem dentro do empate é a que
+    // veio do servidor, só visual.
+    const places = data.ranking.map((item, i) =>
+      i > 0 && item.points === data.ranking[i - 1].points
+        ? null : i + 1);
+    for (let i = 1; i < places.length; i += 1) {
+      if (places[i] === null) places[i] = places[i - 1];
+    }
+    const list = el('div', 'home-missoes-rank-list');
+    const note = el('p', 'home-missoes-note');
+    let expanded = false;
+
+    function rankRow(item, place) {
       const row = el('div', 'home-missoes-rank-row');
       // Ícone + nome clicáveis pro perfil (/player/TAG), igual aos outros
       // rankings da home. Sem tag (demo da prévia), fica só o ícone de
@@ -171,16 +184,46 @@
       };
       identity.append(avatar, el('strong', 'home-missoes-rank-name', item.name));
       row.append(
-        el('span', 'home-top-place home-place-' + (i + 1), (i + 1) + 'º'),
+        el('span', 'home-top-place home-place-' + place, place + 'º'),
         identity,
         el('span', 'home-top-score', item.points + ' pts')
       );
-      wrap.append(row);
-    });
-    if (data.myPosition && data.myPosition > data.ranking.length) {
-      wrap.append(el('p', 'home-missoes-note',
-        `Você está em ${data.myPosition}º com ${data.myPoints} pts.`));
+      return row;
     }
+
+    function draw() {
+      const visible = expanded ? data.ranking : data.ranking.slice(0, 5);
+      // Linhas além das 5 só são criadas ao expandir: os ícones dos demais
+      // só carregam quando a pessoa toca em "Mostrar todos".
+      list.replaceChildren(...visible.map((item, i) => rankRow(item, places[i])));
+      const meVisible = data.myRankIndex !== null && data.myRankIndex !== undefined
+        ? data.myRankIndex < visible.length
+        : data.myPosition && data.myPosition <= visible.length;
+      if (data.myPosition && !meVisible) {
+        note.textContent = `Você está em ${data.myPosition}º com ${data.myPoints} pts.`;
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+      if (toggle) {
+        toggle.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos';
+        toggle.setAttribute('aria-expanded', String(expanded));
+      }
+    }
+
+    let toggle = null;
+    if (data.ranking.length > 5) {
+      toggle = el('button', 'home-missao-btn home-missoes-rank-toggle', 'Mostrar todos');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => {
+        expanded = !expanded;
+        draw();
+      });
+    }
+    wrap.append(list, note);
+    if (toggle) wrap.append(toggle);
+    draw();
     return wrap;
   }
 
@@ -256,10 +299,14 @@
         { name: 'sr. banana', points: 120 },
         { name: 'Você (prévia)', points: 90 },
         { name: 'BBR | Raposa', points: 60 },
+        { name: 'BBR | Ligeiro', points: 60 },
+        { name: 'BBR | Felps', points: 30 },
+        { name: 'BBR | Chronos', points: 30 },
       ],
       pendingClaims: [],
       myPoints: 90,
       myPosition: 3,
+      myRankIndex: 2,
     };
     startCountdown(
       'Prévia com dados de exemplo — só presidente/vice verá isto',
@@ -277,7 +324,8 @@
         const me = state.ranking.find(r => r.name === 'Você (prévia)');
         if (me) me.points = state.myPoints;
         state.ranking.sort((a, b) => b.points - a.points);
-        state.myPosition = state.ranking.findIndex(r => r.name === 'Você (prévia)') + 1;
+        state.myRankIndex = state.ranking.findIndex(r => r.name === 'Você (prévia)');
+        state.myPosition = 1 + state.ranking.filter(r => r.points > state.myPoints).length;
         draw();
       },
     };
