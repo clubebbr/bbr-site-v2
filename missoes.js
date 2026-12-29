@@ -160,7 +160,6 @@
       if (places[i] === null) places[i] = places[i - 1];
     }
     const list = el('div', 'home-missoes-rank-list');
-    const note = el('p', 'home-missoes-note');
     let expanded = false;
 
     function rankRow(item, place) {
@@ -196,15 +195,6 @@
       // Linhas além das 5 só são criadas ao expandir: os ícones dos demais
       // só carregam quando a pessoa toca em "Mostrar todos".
       list.replaceChildren(...visible.map((item, i) => rankRow(item, places[i])));
-      const meVisible = data.myRankIndex !== null && data.myRankIndex !== undefined
-        ? data.myRankIndex < visible.length
-        : data.myPosition && data.myPosition <= visible.length;
-      if (data.myPosition && !meVisible) {
-        note.textContent = `Você está em ${data.myPosition}º com ${data.myPoints} pts.`;
-        note.hidden = false;
-      } else {
-        note.hidden = true;
-      }
       if (toggle) {
         toggle.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos';
         toggle.setAttribute('aria-expanded', String(expanded));
@@ -221,7 +211,7 @@
         draw();
       });
     }
-    wrap.append(list, note);
+    wrap.append(list);
     if (toggle) wrap.append(toggle);
     draw();
     return wrap;
