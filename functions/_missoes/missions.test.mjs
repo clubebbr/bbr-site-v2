@@ -223,7 +223,8 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
 
   // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG),
-  // lista completa (front mostra 5 e expande) e empatados dividem posição.
+  // lista completa (front mostra 5 e expande) e posição individual na
+  // ordem de resgate dentro do empate.
   db.sqlite.prepare('UPDATE mission_activations SET claimed_at = ?')
     .run(new Date(NOW + 2 * 3600000).toISOString());
   for (let i = 2; i <= 7; i += 1) {
@@ -249,6 +250,21 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(me.points, 10);
   assert.equal(status2.myRankIndex, 6);
   assert.equal(status2.myPosition, 7);
+
+  // Empatado em pontos com os cinco primeiros, mas resgatando depois de
+  // todos: posição individual é 6º (não divide o 1º com os empatados).
+  db.sqlite.prepare(
+    `INSERT INTO mission_activations
+       (id, account_id, player_tag, mission_date, mission_id, kind, points, target, activated_at, claimed_at)
+     VALUES ('act-me-extra', ?, ?, '2026-12-29', 'dificil', 'star', 50, 2, ?, ?)`
+  ).run(USER.id, USER.player_tag,
+    new Date(NOW).toISOString(), new Date(NOW + 3 * 3600000).toISOString());
+  const status3 = await missionsStatus(db, USER, eligible, clubs, {
+    fetchFn, now: NOW + 4 * 3600000,
+  });
+  assert.equal(status3.myPoints, 60);
+  assert.equal(status3.myRankIndex, 5);
+  assert.equal(status3.myPosition, 6);
 });
 
 test('ranking recolhido inclui empatados no corte do TOP 5', () => {
