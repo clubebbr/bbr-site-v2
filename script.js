@@ -542,13 +542,12 @@ function initHomeMemberSearch() {
     });
     const bbrBtn = document.getElementById('home-search-mode-bbr');
     const tagBtn = document.getElementById('home-search-mode-tag');
-    const title = document.getElementById('home-member-search-title');
+    const submitBtn = document.getElementById('home-member-search-submit');
     function setMode(mode) {
         homeSearchMode = mode;
         if (bbrBtn) { bbrBtn.classList.toggle('is-active', mode === 'bbr'); bbrBtn.setAttribute('aria-selected', mode === 'bbr'); }
         if (tagBtn) { tagBtn.classList.toggle('is-active', mode === 'tag'); tagBtn.setAttribute('aria-selected', mode === 'tag'); }
-        if (title) title.textContent = mode === 'tag' ? 'Buscar jogador por tag' : 'Buscar membro na BBR';
-        input.placeholder = mode === 'tag' ? 'Digite a tag...' : 'Digite o nick...';
+        input.placeholder = mode === 'tag' ? 'Buscar jogador pela tag (ex.: #2JU9CUC)...' : 'Buscar membro pelo nick na BBR...';
         input.setAttribute('aria-label', mode === 'tag' ? 'Buscar jogador pela tag' : 'Buscar membro pelo nick');
         input.value = '';
         renderHomeMemberSearch();
@@ -556,6 +555,13 @@ function initHomeMemberSearch() {
     }
     if (bbrBtn) bbrBtn.addEventListener('click', () => setMode('bbr'));
     if (tagBtn) tagBtn.addEventListener('click', () => setMode('tag'));
+    if (submitBtn) submitBtn.addEventListener('click', () => {
+        if (homeSearchMode === 'tag') { openHomeTagSearch(); return; }
+        // Na BBR os resultados aparecem ao digitar: o botão abre o primeiro.
+        const first = document.querySelector('#home-member-search-results .home-member-search-result');
+        if (first) first.click();
+        else input.focus();
+    });
 }
 
 function cleanPlayerTag(value) {

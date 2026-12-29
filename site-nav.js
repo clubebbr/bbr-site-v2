@@ -1,4 +1,7 @@
-/* Navbar compartilhada: injeta o mesmo cabeçalho/menu lateral do site principal. */
+/* Navbar compartilhada: injeta o mesmo cabeçalho/menu lateral do site principal.
+   Barra inferior (mobile): Início, Clubes, Membros, Ranqueado e Menu (hambúrguer
+   abrindo o menu lateral). No topo, no lugar do hambúrguer, fica o botão Entrar
+   (desconectado) ou o ícone de perfil redondo (conectado). */
 (function () {
   var icons = {
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
@@ -9,7 +12,8 @@
     awards: '<path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     mega: '<path d="M12 21c0-4 0-7 .5-10M12 11c-3 1-6-.5-6.5-3C5 5 7.5 3 9.8 4c1.6.7 2.2 2.2 2.2 4 0-1.8.6-3.3 2.2-4C16.5 3 19 5 18.5 8c-.5 2.5-3.5 4-6.5 3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
     regras: '<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2M9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
-    entrar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+    entrar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
   };
   /* Menu lateral: no mobile os destinos da barra inferior somem daqui (sem duplicar),
      exceto Minha conta, que fica no menu a pedido do Fábio; entra o secundário Regras.
@@ -30,20 +34,30 @@
     ['clubes', '/clubes', 'Clubes', 'clubes', 'clubes'],
     ['membros', '/membros', 'Membros', 'membros', 'ranking'],
     ['ranqueado', '/ranqueado', 'Ranqueado', 'ranqueado', 'ranqueada'],
-    // Perfil: logado vai ao próprio perfil (/player/TAG, resolvido pela sessão abaixo);
-    // deslogado cai em /conta/ (login/criar conta). O href inicial é o destino deslogado.
-    ['perfil', '/conta/', 'Perfil', 'conta', null]
+    // Menu: abre o mesmo menu lateral de sempre (Minha conta, BBR AWARDS 2026,
+    // Mega da Virada, Regras, Entrar na BBR). Não é link: é botão.
+    ['menu', null, 'Menu', 'menu', null]
   ];
-  var ownTag = null; // tag da sessão, quando logado
+  function svg(inner) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  }
+  function drawerIsOpen() {
+    return document.body.classList.contains('profile-mobile-menu-open') ||
+      document.body.classList.contains('bbr-nav-open');
+  }
+  function toggleDrawer() {
+    // Página principal (SPA): o botão do topo continua no DOM (oculto no mobile)
+    // e concentra a lógica de abrir/fechar; páginas internas idem com o toggle delas.
+    var toggle = document.getElementById('profile-mobile-menu-toggle') ||
+      document.querySelector('.bbr-nav-toggle');
+    if (toggle) toggle.click();
+  }
   function activeBottomKey() {
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     if (path === '/') return 'home';
     if (path === '/clubes' || path.indexOf('/clube/') === 0) return 'clubes';
     if (path === '/membros') return 'membros';
     if (path === '/ranqueado') return 'ranqueado';
-    if (path === '/conta') return 'perfil';
-    // Perfil de outra pessoa não destaca; o próprio destaca quando a sessão confirma a tag.
-    if (ownTag && path.toUpperCase() === '/PLAYER/' + ownTag) return 'perfil';
     return null;
   }
   function buildBottomNav() {
@@ -52,6 +66,11 @@
     nav.className = 'bbr-bottom-nav';
     nav.setAttribute('aria-label', 'Navegação rápida');
     nav.innerHTML = bottomItems.map(function (item) {
+      if (item[0] === 'menu') {
+        return '<button type="button" class="bbr-bottom-item" data-bottom-key="menu"' +
+          ' aria-label="Abrir menu de navegação" aria-expanded="false">' +
+          svg(icons[item[3]]) + '<span>' + item[2] + '</span></button>';
+      }
       return '<a class="bbr-bottom-item" data-bottom-key="' + item[0] + '"' +
         (item[4] ? ' data-bottom-tab="' + item[4] + '"' : '') +
         ' href="' + item[1] + '">' + svg(icons[item[3]]) +
@@ -59,40 +78,30 @@
     }).join('');
     document.body.appendChild(nav);
     document.body.classList.add('bbr-has-bottom-nav');
+    var menuBtn = nav.querySelector('[data-bottom-key="menu"]');
     function sync() {
       var key = activeBottomKey();
+      var open = drawerIsOpen();
       nav.querySelectorAll('.bbr-bottom-item').forEach(function (link) {
-        var active = link.getAttribute('data-bottom-key') === key;
+        var itemKey = link.getAttribute('data-bottom-key');
+        var active = itemKey === 'menu' ? open : itemKey === key;
         link.classList.toggle('active', active);
-        if (active) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
+        if (itemKey === 'menu') {
+          link.setAttribute('aria-expanded', String(open));
+          link.setAttribute('aria-label', open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+        } else if (active) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
-    }
-    // Resolve o destino do item Perfil pela sessão (só mobile, onde a barra aparece).
-    var perfilLink = nav.querySelector('[data-bottom-key="perfil"]');
-    var sessionPromise = null;
-    if (perfilLink && window.matchMedia('(max-width: 768px)').matches) {
-      sessionPromise = fetch('/api/contas/session', { credentials: 'same-origin', cache: 'no-store' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          var tag = data && data.user ? String(data.user.player_tag || '').replace(/^#/, '').toUpperCase() : '';
-          if (tag) {
-            ownTag = tag;
-            perfilLink.href = '/player/' + encodeURIComponent(tag);
-            sync();
-          }
-          return ownTag;
-        })
-        .catch(function () { return null; });
     }
     nav.addEventListener('click', function (event) {
       var link = event.target.closest('.bbr-bottom-item');
       if (!link) return;
-      // Toque no Perfil antes de a sessão responder: espera a resposta para não
-      // mandar quem está logado para a tela de login por engano.
-      if (link === perfilLink && sessionPromise && !ownTag) {
-        event.preventDefault();
-        sessionPromise.then(function () { window.location.href = perfilLink.href; });
+      if (link === menuBtn) {
+        toggleDrawer();
+        setTimeout(sync, 0);
         return;
       }
       var tab = link.getAttribute('data-bottom-tab');
@@ -103,16 +112,81 @@
         setTimeout(sync, 0);
       }
     });
+    // Fechar pelo X, pelo fundo escuro ou por um item do menu também apaga o destaque.
+    document.addEventListener('click', function () { setTimeout(sync, 0); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setTimeout(sync, 0);
+    });
     window.addEventListener('popstate', function () { setTimeout(sync, 0); });
     sync();
   }
-  function svg(inner) {
-    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + inner + '</svg>';
+  /* Botão de conta no topo: "Entrar" desconectado; ícone de perfil redondo
+     conectado, levando ao próprio perfil. Enquanto a sessão não responde,
+     fica um espaço reservado discreto (sem piscar o estado errado). */
+  function buildAccountButton(header) {
+    if (!header || header.querySelector('.bbr-account-btn')) return;
+    var btn = document.createElement('a');
+    btn.className = 'bbr-account-btn is-loading';
+    btn.href = '/conta/';
+    btn.setAttribute('aria-label', 'Entrar na minha conta');
+    btn.innerHTML = '<span class="bbr-account-btn-text" aria-hidden="true"></span>';
+    header.appendChild(btn);
+    function showEntrar() {
+      btn.className = 'bbr-account-btn is-entrar';
+      btn.href = '/conta/';
+      btn.setAttribute('aria-label', 'Entrar na minha conta');
+      btn.innerHTML = '<span class="bbr-account-btn-text">Entrar</span>';
+    }
+    function showAvatar(tag) {
+      btn.className = 'bbr-account-btn is-avatar';
+      btn.href = '/player/' + encodeURIComponent(tag);
+      btn.setAttribute('aria-label', 'Abrir meu perfil');
+      btn.innerHTML = svg(icons.conta);
+      fetch('https://bbr-api.clubebrawlersbrasil.workers.dev/v1/players/' + encodeURIComponent(tag),
+        { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (player) {
+          var iconId = player && player.icon && player.icon.id;
+          if (!iconId) return;
+          var img = document.createElement('img');
+          img.alt = '';
+          img.loading = 'eager';
+          img.onerror = function () { img.remove(); };
+          img.src = 'https://cdn.brawlify.com/profile-icons/regular/' + iconId + '.png';
+          btn.replaceChildren(img);
+        })
+        .catch(function () { /* mantém o ícone genérico */ });
+    }
+    // Só na prévia (*.pages.dev): ?simular-conectado=TAG mostra o estado conectado,
+    // já que a sessão real não existe no domínio de prévia.
+    var simTag = '';
+    if (/\.pages\.dev$/.test(window.location.hostname)) {
+      try {
+        simTag = String(new URLSearchParams(window.location.search).get('simular-conectado') || '')
+          .replace(/^#/, '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      } catch (e) { simTag = ''; }
+    }
+    if (simTag) { showAvatar(simTag); return; }
+    fetch('/api/contas/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var tag = data && data.user
+          ? String(data.user.player_tag || '').replace(/^#/, '').toUpperCase()
+          : '';
+        if (tag) showAvatar(tag);
+        else showEntrar();
+      })
+      .catch(showEntrar);
   }
   function build() {
     buildBottomNav();
-    // Na página principal (SPA) o cabeçalho já existe no HTML: só a barra inferior entra.
-    if (document.getElementById('site-nav-tabs')) return;
+    // Na página principal (SPA) o cabeçalho já existe no HTML: só entram a barra
+    // inferior e o botão de conta no topo.
+    var mainHeader = document.querySelector('.header');
+    if (document.getElementById('site-nav-tabs')) {
+      buildAccountButton(mainHeader);
+      return;
+    }
     if (document.querySelector('.bbr-nav-header')) return;
     var path = window.location.pathname.replace(/\/$/, '') || '/';
     var header = document.createElement('header');
@@ -123,7 +197,7 @@
       svg('<path d="M12 2.8 2.7 10.4a1 1 0 0 0 1.3 1.5l.8-.7V20a1.2 1.2 0 0 0 1.2 1.2h4.3v-6.1h3.4v6.1H18a1.2 1.2 0 0 0 1.2-1.2v-8.8l.8.7a1 1 0 1 0 1.3-1.5L12 2.8Z" fill="currentColor"/>') +
       '</a>' +
       '<button class="bbr-nav-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="bbr-site-nav" aria-expanded="false">' +
-      svg('<path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>') +
+      svg(icons.menu) +
       '</button>';
     var nav = document.createElement('nav');
     nav.className = 'bbr-nav-drawer';
@@ -148,6 +222,7 @@
     backdrop.setAttribute('aria-label', 'Fechar menu');
     document.body.insertBefore(backdrop, document.body.firstChild);
     document.body.insertBefore(header, document.body.firstChild);
+    buildAccountButton(header);
 
     var toggle = header.querySelector('.bbr-nav-toggle');
     function close() {
