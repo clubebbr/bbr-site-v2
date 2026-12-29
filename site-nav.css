@@ -63,3 +63,12 @@ body.home-mobile-route .header{height:54px!important;min-height:54px!important}
 .bbr-account-btn{height:40px}
 button.bbr-bottom-item{border:0;background:none;font-family:inherit;cursor:pointer}
 }
+
+/* Desktop: hambúrguer agrupado com Entrar/avatar na direita (casinha/logo na esquerda).
+   Sem as margens automáticas dos dois lados, que dividiam o espaço e jogavam o hambúrguer pro meio. */
+@media (min-width:769px){
+.header,.bbr-nav-header{justify-content:flex-start!important}
+.header>.nav-home-shortcut,.bbr-nav-home{margin-right:auto!important}
+.bbr-account-btn{margin-left:0!important}
+.header>.profile-mobile-menu-toggle,.bbr-nav-toggle{margin-left:0!important}
+}
