@@ -247,6 +247,8 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status2.ranking[5].points, 30);
   const me = status2.ranking.find(r => r.tag === USER.player_tag);
   assert.equal(me.iconId, 28000001);
+  // Nick exibido é o atual da lista do clube, não o do cadastro.
+  assert.equal(me.name, 'Binho');
   assert.equal(me.points, 10);
   assert.equal(status2.myRankIndex, 6);
   assert.equal(status2.myPosition, 7);
@@ -284,4 +286,25 @@ test('ranking recolhido inclui empatados no corte do TOP 5', () => {
   // Lista curta mostra tudo, sem botão.
   assert.equal(collapsedCount(rank([60, 30])), 2);
   assert.equal(collapsedCount(rank([60, 60, 60, 60, 60])), 5);
+});
+
+test('ranking mostra nick atual do snapshot, não o do cadastro', async () => {
+  const db = makeDb();
+  // Conta criada com o nick antigo; jogador trocou de nick depois.
+  db.sqlite.prepare('INSERT INTO accounts (id, player_name, player_tag) VALUES (?, ?, ?)')
+    .run('acc-nick', 'BBR |ŁØÐƵin', 'PLY9L9QPR');
+  db.sqlite.exec(`CREATE TABLE player_name_snapshot (
+    player_tag TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+  db.sqlite.prepare('INSERT INTO player_name_snapshot (player_tag, name, updated_at) VALUES (?, ?, ?)')
+    .run('PLY9L9QPR', 'BBR |ŁØÐFireBoy', new Date(NOW).toISOString());
+  await ensureMissionTables(db);
+  db.sqlite.prepare(
+    `INSERT INTO mission_activations
+       (id, account_id, player_tag, mission_date, mission_id, kind, points, target, activated_at, claimed_at)
+     VALUES ('act-nick', 'acc-nick', 'PLY9L9QPR', '2026-12-29', 'facil', 'win3v3', 10, 2, ?, ?)`
+  ).run(new Date(NOW).toISOString(), new Date(NOW).toISOString());
+  const ranking = await monthlyRanking(db, '2026-12');
+  assert.equal(ranking.length, 1);
+  assert.equal(ranking[0].name, 'BBR |ŁØÐFireBoy');
+  assert.equal(ranking[0].points, 10);
 });
