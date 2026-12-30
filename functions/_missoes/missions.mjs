@@ -107,12 +107,12 @@ export function missionsForDay(missionDate) {
     {
       id: 'facil', level: 'Fácil', kind: 'win3v3', points: 10, target: 2,
       title: 'Vença 2 partidas 3x3',
-      description: 'Qualquer modo 3x3 vale.',
+      description: '',
     },
     {
       id: 'media', level: 'Média', kind: 'winMode', mode: medium.mode, points: 20, target: 3,
       title: `Vença 3 partidas em ${medium.label}`,
-      description: 'O modo da missão média muda todo dia.',
+      description: 'O modo muda todo dia.',
     },
     hardIsStar
       ? {
@@ -123,7 +123,7 @@ export function missionsForDay(missionDate) {
       : {
           id: 'dificil', level: 'Difícil', kind: 'trio', points: 30, target: 2,
           title: 'Vença 2 partidas em trio com a BBR',
-          description: 'Com pelo menos outro membro de um clube BBR no seu time.',
+          description: 'Com outro membro BBR no time.',
         },
   ];
 }

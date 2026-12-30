@@ -106,24 +106,35 @@ function bbrRankingCollapsedCount(ranking) {
     const mediumLabel = DEMO_MEDIUM_LABELS[((n % 6) + 6) % 6];
     const hardIsStar = ((n % 2) + 2) % 2 === 0;
     return [
-      { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: 'Qualquer modo 3x3 vale.', points: 10, target: 2, progress: 0, state: 'available' },
-      { id: 'media', level: 'Média', title: `Vença 3 partidas em ${mediumLabel}`, description: 'O modo da missão média muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
+      { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: '', points: 10, target: 2, progress: 0, state: 'available' },
+      { id: 'media', level: 'Média', title: `Vença 3 partidas em ${mediumLabel}`, description: 'O modo muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
       hardIsStar
         ? { id: 'dificil', level: 'Difícil', title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
-        : { id: 'dificil', level: 'Difícil', title: 'Vença 2 partidas em trio com a BBR', description: 'Com pelo menos outro membro de um clube BBR no seu time.', points: 30, target: 2, progress: 0, state: 'available' },
+        : { id: 'dificil', level: 'Difícil', title: 'Vença 2 partidas em trio com a BBR', description: 'Com outro membro BBR no time.', points: 30, target: 2, progress: 0, state: 'available' },
     ];
   }
 
   function missionRow(mission, actions) {
     const row = el('div', 'home-missao-row is-' + mission.state);
     const main = el('div', 'home-missao-main');
+    // Linha do topo: nível à esquerda; pontos e estado à direita, na mesma
+    // linha. O título fica sozinho embaixo, em largura total, para não
+    // quebrar no celular por causa do botão/estado ao lado.
     const head = el('div', 'home-missao-head');
-    head.append(
-      el('span', 'home-missao-level', mission.level),
-      el('strong', 'home-missao-title', mission.title),
-      el('span', 'home-missao-points', mission.points + ' pts')
-    );
-    main.append(head, el('p', 'home-missao-desc', mission.description));
+    const meta = el('span', 'home-missao-meta');
+    meta.append(el('span', 'home-missao-points', mission.points + ' pts'));
+    if (mission.state === 'active') {
+      meta.append(el('span', 'home-missao-state', 'Ativa'));
+    } else if (mission.state === 'claimed') {
+      meta.append(el('span', 'home-missao-state is-done', 'Resgatada'));
+    } else if (mission.state === 'expired') {
+      meta.append(el('span', 'home-missao-state', 'Prazo encerrado'));
+    }
+    head.append(el('span', 'home-missao-level', mission.level), meta);
+    main.append(head, el('strong', 'home-missao-title', mission.title));
+    if (mission.description) {
+      main.append(el('p', 'home-missao-desc', mission.description));
+    }
 
     const bar = el('div', 'home-missao-bar');
     const fill = el('span', 'home-missao-bar-fill');
@@ -140,19 +151,15 @@ function bbrRankingCollapsedCount(ranking) {
       btn.type = 'button';
       btn.addEventListener('click', () => actions.activate(mission, btn));
       action.append(btn);
-    } else if (mission.state === 'active') {
-      action.append(el('span', 'home-missao-state', 'Ativa'));
     } else if (mission.state === 'completed') {
       const btn = el('button', 'home-missao-btn is-claim', 'Resgatar pontos');
       btn.type = 'button';
       btn.addEventListener('click', () => actions.claim(mission, btn));
       action.append(btn);
-    } else if (mission.state === 'claimed') {
-      action.append(el('span', 'home-missao-state is-done', 'Resgatada'));
-    } else if (mission.state === 'expired') {
-      action.append(el('span', 'home-missao-state', 'Prazo encerrado'));
     }
-    row.append(action);
+    // Sem botão (ativa/resgatada/encerrada) não sobra coluna vazia: o
+    // estado já está na linha do topo.
+    if (action.childNodes.length) row.append(action);
     return row;
   }
 
