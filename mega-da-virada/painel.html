@@ -34,7 +34,17 @@ td.whats{white-space:nowrap;font-variant-numeric:tabular-nums}
 td.when{white-space:nowrap;color:#cdeeb9;font-size:.9rem}
 small{display:block;text-align:center;color:#a9d69a;margin-top:20px;line-height:1.5}
 .bbr-nav-home svg{width:25px!important;height:25px!important}
-@media(max-width:560px){main{padding:70px 10px 110px}.card{padding:14px}.auth-row{flex-direction:column}button{width:100%}td,th{padding:8px 4px;font-size:.93rem}}
+@media(max-width:560px){main{padding:70px 10px 110px}.card{padding:14px}.auth-row{flex-direction:column}.auth-row input{flex:0 0 auto;width:100%}button{width:100%}
+table,tbody{display:block;width:100%}
+table tr:first-child{display:none}
+table tr{position:relative;display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:12px 54px 12px 12px;border:1px solid rgba(255,213,79,.25);border-radius:12px;background:rgba(2,36,12,.45)}
+table tr:last-child{margin-bottom:0}
+td{display:block;border:0;padding:1px 0;font-size:.95rem;word-break:normal;overflow-wrap:anywhere}
+td:first-child{order:1;font-weight:800;font-size:1.02rem;color:#fff}
+td.numbers{order:2;font-size:1.05rem}
+td.whats{order:3}
+td.when{order:4;font-size:.86rem}
+td.action{position:absolute;top:10px;right:10px;width:auto;padding:0}}
 td.action{width:44px;text-align:right}
 .delete-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:10px;border:1px solid rgba(255,213,79,.35);background:rgba(2,36,12,.55);color:#ffb3a7;font-size:1rem;font-weight:800;line-height:1}
 .delete-btn:hover,.delete-btn:focus-visible{border-color:rgba(255,138,128,.8);color:#ff8a80;outline:none}
