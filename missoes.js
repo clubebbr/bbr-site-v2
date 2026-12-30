@@ -147,7 +147,7 @@ function bbrRankingCollapsedCount(ranking) {
 
     const action = el('div', 'home-missao-action');
     if (mission.state === 'available') {
-      const btn = el('button', 'home-missao-btn', 'Ativar');
+      const btn = el('button', 'home-missao-btn is-activate', 'Ativar');
       btn.type = 'button';
       btn.addEventListener('click', () => actions.activate(mission, btn));
       action.append(btn);
