@@ -2573,12 +2573,17 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
 .home-missao-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 13px;margin-bottom:9px;border:1px solid rgba(174,99,255,.17);border-radius:12px;background:rgba(14,2,29,.38)}
 .home-missao-row.is-completed{border-color:rgba(255,214,107,.55)}
 .home-missao-row.is-claimed{opacity:.72}
-.home-missao-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px}
+.home-missao-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.home-missao-meta{display:inline-flex;align-items:center;gap:9px;margin-left:auto;white-space:nowrap}
 .home-missao-level{color:#c995ff;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-.home-missao-title{font-size:.98rem;overflow-wrap:anywhere}
-.home-missao-points{margin-left:auto;color:#ffd66b;font-weight:800;font-size:.85rem;white-space:nowrap}
-.home-missao-desc{margin:2px 0 8px;color:#bfa9d2;font-size:.8rem}
-.home-missao-progress{display:flex;align-items:center;gap:9px}
+.home-missao-level-wrap{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.home-missao-icon{width:24px;height:24px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.home-missao-icon.is-star{display:inline-flex}
+.home-missao-icon.is-star svg{width:24px;height:24px;display:block}
+.home-missao-title{display:block;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+.home-missao-points{color:#ffd66b;font-weight:800;font-size:.85rem;white-space:nowrap}
+.home-missao-desc{margin:1px 0 0;color:#bfa9d2;font-size:.8rem;line-height:1.35}
+.home-missao-progress{display:flex;align-items:center;gap:9px;margin-top:9px}
 .home-missao-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .home-missao-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b2cbf,#c77dff);transition:width .3s ease}
 .home-missao-count{color:#e2bdff;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2586,8 +2591,10 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
 .home-missao-btn{min-height:44px;padding:10px 16px;border:1px solid rgba(174,99,255,.55);border-radius:10px;background:rgba(117,0,214,.32);color:#fff;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s ease}
 .home-missao-btn:hover:not(:disabled){background:rgba(117,0,214,.55)}
 .home-missao-btn:disabled{opacity:.55;cursor:wait}
-.home-missao-btn.is-claim{border-color:rgba(255,214,107,.7);background:rgba(146,96,0,.42)}
-.home-missao-btn.is-claim:hover:not(:disabled){background:rgba(146,96,0,.62)}
+.home-missao-btn.is-activate{border-color:rgba(196,141,255,.75);background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(168,85,247,.72));box-shadow:0 4px 14px rgba(124,58,237,.28);transition:filter .2s ease,box-shadow .2s ease}
+.home-missao-btn.is-activate:hover:not(:disabled){background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(168,85,247,.72));filter:brightness(1.12)}
+.home-missao-btn.is-claim{border-color:rgba(255,255,255,.38);background:linear-gradient(135deg,#7c3aed 0%,#c026d3 55%,#ec4899 100%);color:#fff;box-shadow:0 6px 18px rgba(192,38,211,.38);transition:filter .2s ease,box-shadow .2s ease}
+.home-missao-btn.is-claim:hover:not(:disabled){background:linear-gradient(135deg,#7c3aed 0%,#c026d3 55%,#ec4899 100%);filter:brightness(1.12);box-shadow:0 8px 22px rgba(236,72,153,.42)}
 .home-missao-state{color:#c8a6e8;font-size:.85rem;font-weight:700;white-space:nowrap}
 .home-missao-state.is-done{color:#7ee2a8}
 .home-missoes-pending{padding:12px 13px;margin-bottom:12px;border:1px solid rgba(255,214,107,.45);border-radius:12px;background:rgba(146,96,0,.18)}
@@ -2606,14 +2613,17 @@ a.home-missoes-rank-link:hover .home-missoes-rank-name{color:#d9aaff}
 .home-missao-btn.is-demo-ghost{background:transparent}
 @media (max-width:700px){
     .home-missoes-card{padding:16px 15px;margin-bottom:16px}
-    .home-missao-row{gap:9px;padding:11px}
-    .home-missao-btn{padding:10px 12px;font-size:.84rem}
+    /* Celular: card em coluna única. Título e descrição usam a largura
+       toda (sem botão ao lado espremendo) e o botão de ação vai embaixo
+       do progresso, em largura total. */
+    .home-missao-row{display:block;padding:12px}
+    .home-missao-title{font-size:.95rem}
+    .home-missao-desc{font-size:.78rem}
+    .home-missao-action{display:block;margin-top:10px}
+    .home-missao-action .home-missao-btn{width:100%;padding:11px 12px;font-size:.88rem}
+    .home-missoes-pending-row{display:block}
+    .home-missoes-pending-row .home-missao-btn{width:100%;margin-top:8px}
     .home-missoes-rank-row{grid-template-columns:28px minmax(0,1fr) auto;gap:8px}
-}
-@media (max-width:380px){
-    .home-missao-row{grid-template-columns:minmax(0,1fr)}
-    .home-missao-action{justify-content:flex-start}
-    .home-missao-btn{width:100%}
 }
 
 /* Topo da home fora de bloco (modelo baixardesign, cores BBR):
