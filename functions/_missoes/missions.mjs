@@ -352,21 +352,41 @@ export function missionState(activation, progress, now = Date.now()) {
 
 // Ranking do mês da missão (pontos resgatados). Desempate: mais missões
 // difíceis resgatadas, depois quem resgatou primeiro no mês.
+// O nick exibido é o atual: player_name_snapshot (atualizado a cada coleta
+// dos clubes) tem prioridade sobre accounts.player_name, que é o nick da
+// época do convite/cadastro e nunca muda quando o jogador troca de nick.
 export async function monthlyRanking(db, monthKey) {
   let rows;
   try {
     const result = await db.prepare(
-      `SELECT a.account_id, acc.player_name AS name, acc.player_tag AS tag,
+      `SELECT a.account_id,
+              COALESCE(snap.name, acc.player_name) AS name,
+              acc.player_tag AS tag,
               SUM(a.points) AS points,
               SUM(CASE WHEN a.mission_id = 'dificil' THEN 1 ELSE 0 END) AS hard,
               MIN(a.claimed_at) AS first_claim
          FROM mission_activations a
          JOIN accounts acc ON acc.id = a.account_id
+         LEFT JOIN player_name_snapshot snap ON snap.player_tag = acc.player_tag
         WHERE a.claimed_at IS NOT NULL AND substr(a.mission_date, 1, 7) = ?
         GROUP BY a.account_id`
     ).bind(monthKey).all();
     rows = result.results || [];
   } catch {
+    // Banco sem player_name_snapshot (prévia): cai para o nick da conta.
+    try {
+      const result = await db.prepare(
+        `SELECT a.account_id, acc.player_name AS name, acc.player_tag AS tag,
+                SUM(a.points) AS points,
+                SUM(CASE WHEN a.mission_id = 'dificil' THEN 1 ELSE 0 END) AS hard,
+                MIN(a.claimed_at) AS first_claim
+           FROM mission_activations a
+           JOIN accounts acc ON acc.id = a.account_id
+          WHERE a.claimed_at IS NOT NULL AND substr(a.mission_date, 1, 7) = ?
+          GROUP BY a.account_id`
+      ).bind(monthKey).all();
+      rows = result.results || [];
+    } catch {
     const result = await db.prepare(
       `SELECT account_id, player_tag AS tag, player_tag AS name,
               SUM(points) AS points,
@@ -377,6 +397,7 @@ export async function monthlyRanking(db, monthKey) {
         GROUP BY account_id`
     ).bind(monthKey).all();
     rows = result.results || [];
+    }
   }
   return rows
     .map(r => ({
@@ -465,14 +486,16 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
 
   const ranking = await monthlyRanking(db, day.missionDate.slice(0, 7));
   const myIndex = ranking.findIndex(r => r.accountId === user.id);
-  // Ícone de perfil de quem está no ranking, a partir dos membros dos
-  // clubes (mesma fonte do cargo); quem saiu do clube fica sem ícone e o
-  // front usa o padrão.
+  // Ícone de perfil e nick atual de quem está no ranking, a partir dos
+  // membros dos clubes (mesma fonte do cargo); quem saiu do clube fica sem
+  // ícone (front usa o padrão) e mantém o nick do snapshot/conta.
   const iconByTag = new Map();
+  const nameByTag = new Map();
   for (const club of clubs || []) {
     for (const member of club?.members || []) {
       const iconId = Number(member.icon?.id) || null;
       if (iconId) iconByTag.set(normalizeTag(member.tag), iconId);
+      if (member.name) nameByTag.set(normalizeTag(member.tag), member.name);
     }
   }
 
@@ -488,7 +511,8 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
     // Lista completa (grupo de teste ~23, mesma consulta no D1, sem chamada
     // extra à API): o front mostra 5 e expande com "Mostrar todos".
     ranking: ranking.map(({ name, tag, points }) => ({
-      name, tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
+      name: nameByTag.get(normalizeTag(tag)) || name,
+      tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
     })),
     myPoints: myIndex >= 0 ? ranking[myIndex].points : 0,
     // Posição individual na ordem do ranking (pontos, difíceis e, dentro
