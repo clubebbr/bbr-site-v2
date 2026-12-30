@@ -2587,8 +2587,10 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
 .home-missao-btn{min-height:44px;padding:10px 16px;border:1px solid rgba(174,99,255,.55);border-radius:10px;background:rgba(117,0,214,.32);color:#fff;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s ease}
 .home-missao-btn:hover:not(:disabled){background:rgba(117,0,214,.55)}
 .home-missao-btn:disabled{opacity:.55;cursor:wait}
-.home-missao-btn.is-claim{border-color:rgba(255,214,107,.7);background:rgba(146,96,0,.42)}
-.home-missao-btn.is-claim:hover:not(:disabled){background:rgba(146,96,0,.62)}
+.home-missao-btn.is-activate{border-color:rgba(196,141,255,.75);background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(168,85,247,.72));box-shadow:0 4px 14px rgba(124,58,237,.28);transition:filter .2s ease,box-shadow .2s ease}
+.home-missao-btn.is-activate:hover:not(:disabled){background:linear-gradient(135deg,rgba(124,58,237,.88),rgba(168,85,247,.72));filter:brightness(1.12)}
+.home-missao-btn.is-claim{border-color:rgba(255,255,255,.38);background:linear-gradient(135deg,#7c3aed 0%,#c026d3 55%,#ec4899 100%);color:#fff;box-shadow:0 6px 18px rgba(192,38,211,.38);transition:filter .2s ease,box-shadow .2s ease}
+.home-missao-btn.is-claim:hover:not(:disabled){background:linear-gradient(135deg,#7c3aed 0%,#c026d3 55%,#ec4899 100%);filter:brightness(1.12);box-shadow:0 8px 22px rgba(236,72,153,.42)}
 .home-missao-state{color:#c8a6e8;font-size:.85rem;font-weight:700;white-space:nowrap}
 .home-missao-state.is-done{color:#7ee2a8}
 .home-missoes-pending{padding:12px 13px;margin-bottom:12px;border:1px solid rgba(255,214,107,.45);border-radius:12px;background:rgba(146,96,0,.18)}
