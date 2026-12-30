@@ -100,18 +100,55 @@ function bbrRankingCollapsedCount(ranking) {
 
   // Mesmo catálogo do servidor (functions/_missoes/missions.mjs), só para a
   // demo da prévia exibir as missões reais do dia.
-  const DEMO_MEDIUM_LABELS = ['Pique-Gema', 'Fute-Brawl', 'Roubo', 'Caça-Estrelas', 'Zona Estratégica', 'Nocaute'];
+  const DEMO_MEDIUM_MODES = [
+    { mode: 'gemGrab', label: 'Pique-Gema' },
+    { mode: 'brawlBall', label: 'Fute-Brawl' },
+    { mode: 'heist', label: 'Roubo' },
+    { mode: 'bounty', label: 'Caça-Estrelas' },
+    { mode: 'hotZone', label: 'Zona Estratégica' },
+    { mode: 'knockout', label: 'Nocaute' },
+  ];
   function demoMissionsForDay({ year, month, day }) {
     const n = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
-    const mediumLabel = DEMO_MEDIUM_LABELS[((n % 6) + 6) % 6];
+    const medium = DEMO_MEDIUM_MODES[((n % 6) + 6) % 6];
     const hardIsStar = ((n % 2) + 2) % 2 === 0;
     return [
-      { id: 'facil', level: 'Fácil', title: 'Vença 2 partidas 3x3', description: '', points: 10, target: 2, progress: 0, state: 'available' },
-      { id: 'media', level: 'Média', title: `Vença 3 partidas em ${mediumLabel}`, description: 'O modo muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
+      { id: 'facil', level: 'Fácil', kind: 'win3v3', title: 'Vença 2 partidas 3x3', description: '', points: 10, target: 2, progress: 0, state: 'available' },
+      { id: 'media', level: 'Média', kind: 'winMode', mode: medium.mode, title: `Vença 3 partidas em ${medium.label}`, description: 'O modo muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
       hardIsStar
-        ? { id: 'dificil', level: 'Difícil', title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
-        : { id: 'dificil', level: 'Difícil', title: 'Vença 2 partidas em trio com a BBR', description: 'Com outro membro BBR no time.', points: 30, target: 2, progress: 0, state: 'available' },
+        ? { id: 'dificil', level: 'Difícil', kind: 'star', title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
+        : { id: 'dificil', level: 'Difícil', kind: 'trio', title: 'Vença 2 partidas em trio com a BBR', description: 'Com outro membro BBR no time.', points: 30, target: 2, progress: 0, state: 'available' },
     ];
+  }
+
+  // Ícone de cada missão, na linha do topo ao lado do nível (o título
+  // continua em largura total, sem voltar a quebrar no celular).
+  // Fácil: mesmo 3x3 dos perfis. Média: ícone oficial do modo no CDN do
+  // Brawlify (mesma fonte dos ícones de perfil/clube do site). Trio:
+  // escudo de clube já usado no perfil. CRAQUE: estrela dourada simples.
+  const MODE_ICON_IDS = {
+    gemGrab: 48000000, brawlBall: 48000005, heist: 48000002,
+    bounty: 48000003, hotZone: 48000017, knockout: 48000020,
+  };
+  function missionIcon(mission) {
+    if (mission.kind === 'star') {
+      const span = el('span', 'home-missao-icon is-star');
+      span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 18.2 5.4 22l1.6-7.4L1.4 9.5l7.5-.8z" fill="#ffd66b" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      return span;
+    }
+    let src = '';
+    if (mission.kind === 'win3v3') src = 'imagens/3v3.png';
+    else if (mission.kind === 'trio') src = 'imagens/club.png';
+    else if (mission.kind === 'winMode' && MODE_ICON_IDS[mission.mode]) {
+      src = 'https://cdn.brawlify.com/game-modes/regular/' + MODE_ICON_IDS[mission.mode] + '.png';
+    }
+    if (!src) return null;
+    const img = el('img', 'home-missao-icon');
+    img.src = src;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.addEventListener('error', () => img.remove());
+    return img;
   }
 
   function missionRow(mission, actions) {
@@ -130,7 +167,11 @@ function bbrRankingCollapsedCount(ranking) {
     } else if (mission.state === 'expired') {
       meta.append(el('span', 'home-missao-state', 'Prazo encerrado'));
     }
-    head.append(el('span', 'home-missao-level', mission.level), meta);
+    const levelWrap = el('span', 'home-missao-level-wrap');
+    const icon = missionIcon(mission);
+    if (icon) levelWrap.append(icon);
+    levelWrap.append(el('span', 'home-missao-level', mission.level));
+    head.append(levelWrap, meta);
     main.append(head, el('strong', 'home-missao-title', mission.title));
     if (mission.description) {
       main.append(el('p', 'home-missao-desc', mission.description));
