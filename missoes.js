@@ -113,7 +113,7 @@ function bbrRankingCollapsedCount(ranking) {
   // difícil valendo a partir de 03/01/2027.
   const DEMO_EASY_VARIANTS = [
     { kind: 'win3v3', target: 2, title: 'Vença 2 partidas 3x3', description: '' },
-    { kind: 'showdown', target: 1, title: 'Vença 1 partida de Combate solo/duo', description: 'Só o 1º lugar conta.' },
+    { kind: 'showdown', target: 2, title: 'Fique no top 4 do Combate solo ou top 2 no duo, 2 vezes', description: '' },
     { kind: 'streak', target: 2, title: 'Vença 2 partidas seguidas', description: 'Em qualquer modo. Perder zera a sequência.' },
   ];
   function demoMissionsForDay({ year, month, day }) {

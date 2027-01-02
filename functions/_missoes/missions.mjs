@@ -99,9 +99,9 @@ const EASY_VARIANTS = [
     description: '',
   },
   {
-    kind: 'showdown', target: 1,
-    title: 'Vença 1 partida de Combate solo/duo',
-    description: 'Só o 1º lugar conta.',
+    kind: 'showdown', target: 2,
+    title: 'Fique no top 4 do Combate solo ou top 2 no duo, 2 vezes',
+    description: '',
   },
   {
     kind: 'streak', target: 2,
@@ -297,8 +297,15 @@ export function battleCounts(mission, activation, item, playerTag, bbrTags) {
   if (!inMissionWindow(activation, item)) return false;
   const mode = item?.event?.mode || '';
   switch (mission.kind) {
-    case 'showdown':
-      return MODES_SHOWDOWN.has(mode) && Number(battle.rank) === 1;
+    case 'showdown': {
+      // Top 4 no solo, top 2 no duo (decisão do Fábio em 02/01/2027:
+      // 1º lugar era difícil demais para missão fácil).
+      const rank = Number(battle.rank);
+      if (!Number.isFinite(rank) || rank < 1) return false;
+      return mode === 'soloShowdown' ? rank <= 4
+        : mode === 'duoShowdown' ? rank <= 2
+        : false;
+    }
     case 'streak':
       return battleOutcome(item) === 'victory';
     case 'win3v3':
