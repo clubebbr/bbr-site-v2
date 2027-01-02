@@ -108,16 +108,28 @@ function bbrRankingCollapsedCount(ranking) {
     { mode: 'hotZone', label: 'Zona Estratégica' },
     { mode: 'knockout', label: 'Nocaute' },
   ];
+  // Mesma rotação da fácil do servidor: âncora 02/01/2027 = 3x3,
+  // 03/01 Combate solo/duo, 04/01 duas seguidas, ciclo de 3. Bônus da
+  // difícil valendo a partir de 03/01/2027.
+  const DEMO_EASY_VARIANTS = [
+    { kind: 'win3v3', target: 2, title: 'Vença 2 partidas 3x3', description: '' },
+    { kind: 'showdown', target: 1, title: 'Vença 1 partida de Combate solo/duo', description: 'Só o 1º lugar conta.' },
+    { kind: 'streak', target: 2, title: 'Vença 2 partidas seguidas', description: 'Em qualquer modo. Perder zera a sequência.' },
+  ];
   function demoMissionsForDay({ year, month, day }) {
     const n = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
     const medium = DEMO_MEDIUM_MODES[((n % 6) + 6) % 6];
     const hardIsStar = ((n % 2) + 2) % 2 === 0;
+    const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const anchor = Math.floor(Date.UTC(2027, 0, 2) / 86400000);
+    const easy = DEMO_EASY_VARIANTS[dateKey < '2027-01-02' ? 0 : (((n - anchor) % 3) + 3) % 3];
+    const bonusEligible = dateKey >= '2027-01-03';
     return [
-      { id: 'facil', level: 'Fácil', kind: 'win3v3', title: 'Vença 2 partidas 3x3', description: '', points: 10, target: 2, progress: 0, state: 'available' },
+      { id: 'facil', level: 'Fácil', kind: easy.kind, title: easy.title, description: easy.description, points: 10, target: easy.target, progress: 0, state: 'available' },
       { id: 'media', level: 'Média', kind: 'winMode', mode: medium.mode, title: `Vença 3 partidas em ${medium.label}`, description: 'O modo muda todo dia.', points: 20, target: 3, progress: 0, state: 'available' },
       hardIsStar
-        ? { id: 'dificil', level: 'Difícil', kind: 'star', title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
-        : { id: 'dificil', level: 'Difícil', kind: 'trio', title: 'Vença 2 partidas em trio com a BBR', description: 'Com outro membro BBR no time.', points: 30, target: 2, progress: 0, state: 'available' },
+        ? { id: 'dificil', level: 'Difícil', kind: 'star', bonusEligible, title: 'Seja o CRAQUE 2 vezes', description: 'Só conta em vitória.', points: 30, target: 2, progress: 0, state: 'available' }
+        : { id: 'dificil', level: 'Difícil', kind: 'trio', bonusEligible, title: 'Vença 2 partidas em trio com a BBR', description: 'Com outro membro BBR no time.', points: 30, target: 2, progress: 0, state: 'available' },
     ];
   }
 
@@ -136,8 +148,14 @@ function bbrRankingCollapsedCount(ranking) {
       span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.9 7.5.8-5.6 5.1 1.6 7.4L12 18.2 5.4 22l1.6-7.4L1.4 9.5l7.5-.8z" fill="#ffd66b" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
       return span;
     }
+    if (mission.kind === 'streak') {
+      const span = el('span', 'home-missao-icon is-streak');
+      span.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4.5-4.5 6.8-4.5 11a4.5 4.5 0 0 0 9 0c0-1.8-.8-3-1.7-4.3-.3 1-.9 1.7-1.8 2.1.3-3-0.3-6.3-1-8.8z" fill="#ff9f43" stroke="#9a4a00" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+      return span;
+    }
     let src = '';
     if (mission.kind === 'win3v3') src = 'imagens/3v3.png';
+    else if (mission.kind === 'showdown') src = 'imagens/soloshowdown.png';
     else if (mission.kind === 'trio') src = 'imagens/club.png';
     else if (mission.kind === 'winMode' && MODE_ICON_IDS[mission.mode]) {
       src = 'https://cdn.brawlify.com/game-modes/regular/' + MODE_ICON_IDS[mission.mode] + '.png';
@@ -175,6 +193,20 @@ function bbrRankingCollapsedCount(ranking) {
     main.append(head, el('strong', 'home-missao-title', mission.title));
     if (mission.description) {
       main.append(el('p', 'home-missao-desc', mission.description));
+    }
+    // Bônus de eficiência da difícil (a partir de 03/01/2027): fechado,
+    // mostra o bônus ganho; ativa, tentativas e maior bônus ainda possível;
+    // disponível, só o aviso curto. Uma linha, no mesmo estilo da descrição.
+    if (mission.bonusEligible) {
+      let bonusText = '';
+      if (mission.bonusPoints > 0) {
+        bonusText = `+${mission.bonusPoints} de bônus (${mission.attempts} partidas)`;
+      } else if (mission.state === 'active' && mission.bonusPossible > 0) {
+        bonusText = `${mission.attempts} partidas • bônus possível +${mission.bonusPossible}`;
+      } else if (mission.state === 'available') {
+        bonusText = 'Bônus de até +15 fechando em poucas partidas.';
+      }
+      if (bonusText) main.append(el('p', 'home-missao-desc is-bonus', bonusText));
     }
 
     const bar = el('div', 'home-missao-bar');
@@ -387,6 +419,16 @@ function bbrRankingCollapsedCount(ranking) {
         state.missions.forEach(mission => {
           if (mission.state === 'active' && mission.progress < mission.target) {
             mission.progress += 1;
+            if (mission.bonusEligible) {
+              mission.attempts = mission.progress;
+              if (mission.progress >= mission.target) {
+                mission.bonusPoints = mission.kind === 'trio'
+                  ? (mission.attempts <= 2 ? 15 : mission.attempts === 3 ? 5 : 0)
+                  : (mission.attempts <= 5 ? 15 : mission.attempts <= 7 ? 10 : mission.attempts <= 10 ? 5 : 0);
+              } else {
+                mission.bonusPossible = 15;
+              }
+            }
             if (mission.progress >= mission.target) mission.state = 'completed';
           }
         });
