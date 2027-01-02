@@ -80,6 +80,36 @@ export function currentMissionDay(now = Date.now()) {
 // destaque e trio com outro membro da BBR. Sem exigir Ranqueado.
 // ---------------------------------------------------------------------------
 
+// Fácil em rotação a partir de 02/01/2027 (decisão do Fábio em 02/01):
+// 02/01 segue a atual (vencer 2 em 3x3, sem quebrar quem já ativou ou
+// resgatou no dia), 03/01 Combate solo/duo, 04/01 duas seguidas, 05/01
+// volta o 3x3 e o ciclo de 3 segue. Antes de 02/01 a fácil é sempre a
+// atual, para ativações de dias anteriores continuarem valendo como foram
+// criadas.
+export const EASY_ROTATION_START = '2027-01-02';
+// Bônus de eficiência na difícil valendo a partir do dia de missão de
+// 03/01/2027 (decisão do Fábio em 02/01, substituindo o modo sombra).
+// Nada retroativo: difícil de 02/01 ou antes não ganha bônus.
+export const BONUS_START = '2027-01-03';
+
+const EASY_VARIANTS = [
+  {
+    kind: 'win3v3', target: 2,
+    title: 'Vença 2 partidas 3x3',
+    description: '',
+  },
+  {
+    kind: 'showdown', target: 1,
+    title: 'Vença 1 partida de Combate solo/duo',
+    description: 'Só o 1º lugar conta.',
+  },
+  {
+    kind: 'streak', target: 2,
+    title: 'Vença 2 partidas seguidas',
+    description: 'Em qualquer modo. Perder zera a sequência.',
+  },
+];
+
 const MEDIUM_MODES = [
   { mode: 'gemGrab', label: 'Pique-Gema' },
   { mode: 'brawlBall', label: 'Fute-Brawl' },
@@ -103,11 +133,16 @@ export function missionsForDay(missionDate) {
   const n = dayNumber(missionDate);
   const medium = MEDIUM_MODES[((n % MEDIUM_MODES.length) + MEDIUM_MODES.length) % MEDIUM_MODES.length];
   const hardIsStar = ((n % 2) + 2) % 2 === 0;
+  const easyIndex = missionDate < EASY_ROTATION_START
+    ? 0
+    : (((n - dayNumber(EASY_ROTATION_START)) % EASY_VARIANTS.length) + EASY_VARIANTS.length) % EASY_VARIANTS.length;
+  const easy = EASY_VARIANTS[easyIndex];
+  const bonusEligible = missionDate >= BONUS_START;
   return [
     {
-      id: 'facil', level: 'Fácil', kind: 'win3v3', points: 10, target: 2,
-      title: 'Vença 2 partidas 3x3',
-      description: '',
+      id: 'facil', level: 'Fácil', kind: easy.kind, points: 10, target: easy.target,
+      title: easy.title,
+      description: easy.description,
     },
     {
       id: 'media', level: 'Média', kind: 'winMode', mode: medium.mode, points: 20, target: 3,
@@ -116,12 +151,12 @@ export function missionsForDay(missionDate) {
     },
     hardIsStar
       ? {
-          id: 'dificil', level: 'Difícil', kind: 'star', points: 30, target: 2,
+          id: 'dificil', level: 'Difícil', kind: 'star', points: 30, target: 2, bonusEligible,
           title: 'Seja o CRAQUE 2 vezes',
           description: 'Só conta em vitória.',
         }
       : {
-          id: 'dificil', level: 'Difícil', kind: 'trio', points: 30, target: 2,
+          id: 'dificil', level: 'Difícil', kind: 'trio', points: 30, target: 2, bonusEligible,
           title: 'Vença 2 partidas em trio com a BBR',
           description: 'Com outro membro BBR no time.',
         },
@@ -231,30 +266,92 @@ function teammatesOf(item, playerTag) {
   return team ? team.map(p => normalizeTag(p.tag)).filter(t => t !== tag) : [];
 }
 
+export const MODES_SHOWDOWN = new Set(['soloShowdown', 'duoShowdown']);
+
+// Resultado real da partida. No Combate, "vitória" de verdade é o 1º lugar
+// (battle.rank === 1): o campo result pode vir como victory também para
+// colocações altas (top 4 no solo, top 2 no duo), então ele não serve
+// sozinho para a missão de Combate nem para a sequência.
+export function battleOutcome(item) {
+  const battle = item?.battle || {};
+  const mode = item?.event?.mode || '';
+  if (MODES_SHOWDOWN.has(mode)) {
+    const rank = Number(battle.rank);
+    if (Number.isFinite(rank) && rank > 0) return rank === 1 ? 'victory' : 'defeat';
+  }
+  return ['victory', 'defeat', 'draw'].includes(battle.result) ? battle.result : null;
+}
+
+function inMissionWindow(activation, item) {
+  const at = parseBattleTime(item?.battleTime);
+  if (!Number.isFinite(at)) return false;
+  const { start, end } = missionWindow(activation.mission_date);
+  return at >= start && at < end && at > Date.parse(activation.activated_at);
+}
+
 // mission: definição do catálogo (kind/mode/target). activation: linha do D1
 // com activated_at e mission_date. bbrTags: Set de tags dos membros BBR.
 export function battleCounts(mission, activation, item, playerTag, bbrTags) {
   const battle = item?.battle || {};
   if (battle.type === 'friendly') return false;
-  if (battle.result !== 'victory') return false;
-  const at = parseBattleTime(item?.battleTime);
-  if (!Number.isFinite(at)) return false;
-  const { start, end } = missionWindow(activation.mission_date);
-  if (at < start || at >= end) return false;
-  if (at <= Date.parse(activation.activated_at)) return false;
+  if (!inMissionWindow(activation, item)) return false;
   const mode = item?.event?.mode || '';
   switch (mission.kind) {
+    case 'showdown':
+      return MODES_SHOWDOWN.has(mode) && Number(battle.rank) === 1;
+    case 'streak':
+      return battleOutcome(item) === 'victory';
     case 'win3v3':
-      return MODES_3V3.has(mode);
+      return battle.result === 'victory' && MODES_3V3.has(mode);
     case 'winMode':
-      return mode === mission.mode;
+      return battle.result === 'victory' && mode === mission.mode;
     case 'star':
-      return normalizeTag(battle.starPlayer?.tag) === normalizeTag(playerTag);
+      return battle.result === 'victory' &&
+        normalizeTag(battle.starPlayer?.tag) === normalizeTag(playerTag);
     case 'trio':
-      return teammatesOf(item, playerTag).some(tag => bbrTags && bbrTags.has(tag));
+      return battle.result === 'victory' &&
+        teammatesOf(item, playerTag).some(tag => bbrTags && bbrTags.has(tag));
     default:
       return false;
   }
+}
+
+// Tentativa da difícil para o bônus de eficiência (a partir de 03/01/2027):
+// dia de CRAQUE conta toda partida 3x3 após ativar; dia de trio conta só
+// partida 3x3 com membro da BBR no time (solo/aleatório sem BBR não queima
+// tentativa). Amistosa fora, ranqueado conta, qualquer resultado.
+export function attemptCounts(mission, activation, item, playerTag, bbrTags) {
+  const battle = item?.battle || {};
+  if (battle.type === 'friendly') return false;
+  if (!inMissionWindow(activation, item)) return false;
+  if (!MODES_3V3.has(item?.event?.mode || '')) return false;
+  if (mission.kind === 'star') return true;
+  if (mission.kind === 'trio') {
+    return teammatesOf(item, playerTag).some(tag => bbrTags && bbrTags.has(tag));
+  }
+  return false;
+}
+
+// Faixas do bônus (proposta aprovada pelo Fábio em 02/01/2027): fechar a
+// difícil em poucas tentativas rende até +15, junto no resgate.
+export function bonusForAttempts(kind, attempts) {
+  if (kind === 'star') {
+    if (attempts <= 5) return 15;
+    if (attempts <= 7) return 10;
+    if (attempts <= 10) return 5;
+    return 0;
+  }
+  if (kind === 'trio') {
+    if (attempts <= 2) return 15;
+    if (attempts === 3) return 5;
+    return 0;
+  }
+  return 0;
+}
+
+export function bonusEligibleFor(activation) {
+  return activation?.mission_id === 'dificil' &&
+    String(activation?.mission_date || '') >= BONUS_START;
 }
 
 // ---------------------------------------------------------------------------
@@ -277,9 +374,18 @@ export async function ensureMissionTables(db) {
       claim_deadline TEXT,
       claimed_at TEXT,
       last_checked_at TEXT,
+      bonus_points INTEGER NOT NULL DEFAULT 0,
       UNIQUE (account_id, mission_date, mission_id)
     )`),
     db.prepare(`CREATE TABLE IF NOT EXISTS mission_battles (
+      activation_id TEXT NOT NULL,
+      battle_key TEXT NOT NULL,
+      battle_time TEXT NOT NULL,
+      counted_at TEXT NOT NULL,
+      outcome TEXT,
+      PRIMARY KEY (activation_id, battle_key)
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS mission_attempts (
       activation_id TEXT NOT NULL,
       battle_key TEXT NOT NULL,
       battle_time TEXT NOT NULL,
@@ -289,56 +395,172 @@ export async function ensureMissionTables(db) {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_mission_activations_account ON mission_activations (account_id, mission_date)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_mission_activations_open ON mission_activations (claimed_at, completed_at, last_checked_at)'),
   ]);
+  // Migrações aditivas para bancos criados antes do bônus/sequência
+  // (02/01/2027). Se a coluna já existe, o erro é ignorado.
+  for (const sql of [
+    'ALTER TABLE mission_activations ADD COLUMN bonus_points INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE mission_battles ADD COLUMN outcome TEXT',
+  ]) {
+    try { await db.prepare(sql).run(); } catch { /* coluna já existe */ }
+  }
 }
 
-export async function activationProgress(db, activationId) {
+// Progresso da ativação. Nas missões de contagem é o número de partidas que
+// contam; na sequência (streak) é a sequência atual de vitórias em ordem
+// cronológica — derrota/empate zera — e vale a meta se a sequência já
+// chegou nela em algum momento (a missão não "descompleta" depois).
+export async function activationProgress(db, activation) {
+  const activationId = typeof activation === 'string' ? activation : activation?.id;
+  if (activation && typeof activation === 'object' && activation.kind === 'streak') {
+    const { results } = await db.prepare(
+      `SELECT outcome FROM mission_battles WHERE activation_id = ?
+        ORDER BY battle_time, battle_key`
+    ).bind(activationId).all();
+    let streak = 0;
+    let best = 0;
+    for (const row of results || []) {
+      streak = row.outcome === 'victory' ? streak + 1 : 0;
+      if (streak > best) best = streak;
+    }
+    const target = Number(activation.target || 2);
+    return best >= target ? target : streak;
+  }
   const row = await db.prepare(
     'SELECT COUNT(*) AS total FROM mission_battles WHERE activation_id = ?'
   ).bind(activationId).first();
   return Number(row?.total || 0);
 }
 
+export async function activationAttempts(db, activationId) {
+  const row = await db.prepare(
+    'SELECT COUNT(*) AS total FROM mission_attempts WHERE activation_id = ?'
+  ).bind(activationId).first();
+  return Number(row?.total || 0);
+}
+
+// Bônus da difícil a partir das tentativas gravadas até a partida que
+// fechou a missão (a target-ésima vitória que conta, em ordem cronológica).
+// Tentativa jogada depois de fechar não entra, mesmo se foi vista antes.
+async function computeBonus(db, activation, mission) {
+  if (!bonusEligibleFor(activation)) return { bonus: 0, attempts: 0 };
+  const wins = await db.prepare(
+    `SELECT battle_time FROM mission_battles WHERE activation_id = ?
+      ORDER BY battle_time, battle_key`
+  ).bind(activation.id).all();
+  const closing = (wins.results || [])[mission.target - 1];
+  if (!closing) return { bonus: 0, attempts: 0 };
+  const row = await db.prepare(
+    'SELECT COUNT(*) AS total FROM mission_attempts WHERE activation_id = ? AND battle_time <= ?'
+  ).bind(activation.id, closing.battle_time).first();
+  const attempts = Number(row?.total || 0);
+  return { bonus: bonusForAttempts(mission.kind, attempts), attempts };
+}
+
 // Aplica um histórico de batalhas a uma ativação: grava as partidas que
 // contam (uma vez cada), marca conclusão e abre a janela de resgate de 24h
-// a partir do momento em que o site detecta a conclusão.
+// a partir do momento em que o site detecta a conclusão. Na difícil com
+// bônus (a partir de 03/01/2027) grava também as tentativas, deduplicadas,
+// e o bônus entra nos pontos da ativação na conclusão, para o resgate e o
+// ranking somarem 30 + bônus sem conta separada.
 export async function applyBattlelog(db, activation, items, bbrTags, now = Date.now(), options = {}) {
-  const mission = missionsForDay(activation.mission_date).find(m => m.id === activation.mission_id);
-  let progress = Number.isFinite(options.knownProgress)
-    ? options.knownProgress
-    : await activationProgress(db, activation.id);
+  const catalogMission = missionsForDay(activation.mission_date)
+    .find(m => m.id === activation.mission_id);
   const touch = async () => {
     if (options.deferTouch) return;
     await db.prepare('UPDATE mission_activations SET last_checked_at = ? WHERE id = ?')
       .bind(new Date(now).toISOString(), activation.id).run();
   };
-  if (!mission || activation.completed_at || progress >= activation.target) {
+  if (!catalogMission) {
     await touch();
-    return progress;
+    return 0;
   }
-  // Um batch só para todas as partidas novas: no plano gratuito são 50
-  // consultas D1 por invocação e batch conta como uma.
-  const qualifying = [...(items || [])]
-    .sort((a, b) => parseBattleTime(a.battleTime) - parseBattleTime(b.battleTime))
-    .filter(item => battleCounts(mission, activation, item, activation.player_tag, bbrTags));
-  if (qualifying.length) {
-    const results = await db.batch(qualifying.map(item => db.prepare(
-      'INSERT OR IGNORE INTO mission_battles (activation_id, battle_key, battle_time, counted_at) VALUES (?, ?, ?, ?)'
-    ).bind(activation.id, battleKey(item), String(item.battleTime || ''), new Date(now).toISOString())));
-    progress += results.reduce((sum, r) => sum + Number(r?.meta?.changes || 0), 0);
-  }
-  if (progress >= activation.target) {
+  // O kind gravado na ativação manda: é a variante que a pessoa ativou.
+  const mission = {
+    ...catalogMission,
+    kind: activation.kind || catalogMission.kind,
+    target: Number(activation.target || catalogMission.target),
+  };
+  // Na sequência o progresso não é contagem de linhas: recalcula sempre.
+  let progress = mission.kind !== 'streak' && Number.isFinite(options.knownProgress)
+    ? options.knownProgress
+    : await activationProgress(db, activation);
+
+  const finalize = async () => {
+    const { bonus } = await computeBonus(db, activation, mission);
     await db.prepare(
-      'UPDATE mission_activations SET completed_at = ?, claim_deadline = ?, last_checked_at = ? WHERE id = ? AND completed_at IS NULL'
+      `UPDATE mission_activations
+          SET completed_at = ?, claim_deadline = ?, last_checked_at = ?,
+              bonus_points = ?, points = ?
+        WHERE id = ? AND completed_at IS NULL`
     ).bind(
       new Date(now).toISOString(),
       new Date(now + CLAIM_WINDOW_MS).toISOString(),
       new Date(now).toISOString(),
+      bonus,
+      mission.points + bonus,
       activation.id
     ).run();
+  };
+
+  if (activation.completed_at) {
+    await touch();
+    return Math.min(progress, mission.target);
+  }
+  if (progress >= mission.target) {
+    await finalize();
+    return mission.target;
+  }
+
+  const sorted = [...(items || [])]
+    .sort((a, b) => parseBattleTime(a.battleTime) - parseBattleTime(b.battleTime));
+  // Partidas gravadas: nas de contagem, só as que contam; na sequência,
+  // toda partida válida com resultado (vitória soma, derrota/empate zera,
+  // amistosa é ignorada sem quebrar a sequência).
+  const relevant = sorted.filter(item => {
+    if (item?.battle?.type === 'friendly') return false;
+    if (mission.kind === 'streak') {
+      return inMissionWindow(activation, item) && battleOutcome(item) !== null;
+    }
+    return battleCounts(mission, activation, item, activation.player_tag, bbrTags);
+  });
+  const keyOf = item => (mission.kind === 'streak' || mission.kind === 'showdown')
+    ? `${battleKey(item)}|r${Number(item?.battle?.rank) || ''}`
+    : battleKey(item);
+  if (relevant.length) {
+    const results = await db.batch(relevant.map(item => db.prepare(
+      `INSERT OR IGNORE INTO mission_battles
+         (activation_id, battle_key, battle_time, counted_at, outcome)
+       VALUES (?, ?, ?, ?, ?)`
+    ).bind(
+      activation.id, keyOf(item), String(item.battleTime || ''),
+      new Date(now).toISOString(), battleOutcome(item) || 'victory'
+    )));
+    if (mission.kind === 'streak') {
+      progress = await activationProgress(db, activation);
+    } else {
+      progress += results.reduce((sum, r) => sum + Number(r?.meta?.changes || 0), 0);
+    }
+  }
+  if (bonusEligibleFor(activation)) {
+    const attempts = sorted.filter(item =>
+      attemptCounts(mission, activation, item, activation.player_tag, bbrTags));
+    if (attempts.length) {
+      await db.batch(attempts.map(item => db.prepare(
+        `INSERT OR IGNORE INTO mission_attempts
+           (activation_id, battle_key, battle_time, counted_at)
+         VALUES (?, ?, ?, ?)`
+      ).bind(
+        activation.id, battleKey(item), String(item.battleTime || ''),
+        new Date(now).toISOString()
+      )));
+    }
+  }
+  if (progress >= mission.target) {
+    await finalize();
   } else {
     await touch();
   }
-  return Math.min(progress, activation.target);
+  return Math.min(progress, mission.target);
 }
 
 export function missionState(activation, progress, now = Date.now()) {
@@ -462,13 +684,28 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
   const missions = [];
   for (const mission of missionsForDay(day.missionDate)) {
     const activation = byId.get(`${day.missionDate}:${mission.id}`) || null;
-    const progress = activation ? await activationProgress(db, activation.id) : 0;
+    const progress = activation ? await activationProgress(db, activation) : 0;
+    // Bônus da difícil: tentativas até agora e o maior bônus ainda possível
+    // (fechando nas próximas partidas que faltam), para o card mostrar sem
+    // prometer o que a faixa já não permite.
+    let attempts = 0;
+    let bonusPossible = 0;
+    if (mission.bonusEligible && activation) {
+      attempts = await activationAttempts(db, activation.id);
+      if (!activation.completed_at) {
+        const missing = Math.max(0, mission.target - progress);
+        bonusPossible = bonusForAttempts(mission.kind, attempts + missing);
+      }
+    }
     missions.push({
       ...mission,
       progress: Math.min(progress, mission.target),
       state: missionState(activation, progress, now),
       activationId: activation?.id || null,
       claimDeadline: activation?.claim_deadline || null,
+      bonusPoints: Number(activation?.bonus_points || 0),
+      attempts,
+      bonusPossible,
     });
   }
 

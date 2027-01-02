@@ -2578,11 +2578,12 @@ a.club-history-name:hover,a.club-history-name:focus-visible{color:#d59aff;text-d
 .home-missao-level{color:#c995ff;font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .home-missao-level-wrap{display:inline-flex;align-items:center;gap:7px;min-width:0}
 .home-missao-icon{width:24px;height:24px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
-.home-missao-icon.is-star{display:inline-flex}
-.home-missao-icon.is-star svg{width:24px;height:24px;display:block}
+.home-missao-icon.is-star,.home-missao-icon.is-streak{display:inline-flex}
+.home-missao-icon.is-star svg,.home-missao-icon.is-streak svg{width:24px;height:24px;display:block}
 .home-missao-title{display:block;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
 .home-missao-points{color:#ffd66b;font-weight:800;font-size:.85rem;white-space:nowrap}
 .home-missao-desc{margin:1px 0 0;color:#bfa9d2;font-size:.8rem;line-height:1.35}
+.home-missao-desc.is-bonus{color:#ffd66b;font-weight:700}
 .home-missao-progress{display:flex;align-items:center;gap:9px;margin-top:9px}
 .home-missao-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
 .home-missao-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7b2cbf,#c77dff);transition:width .3s ease}

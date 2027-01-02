@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import {
   currentMissionDay, missionWindow, missionsForDay, findEligibleRole,
   battleCounts, ensureMissionTables, activateMission, applyBattlelog,
-  claimMission, monthlyRanking, missionsStatus,
+  claimMission, monthlyRanking, missionsStatus, bonusForAttempts,
+  attemptCounts, activationAttempts,
 } from './missions.mjs';
 
 function makeDb() {
@@ -42,12 +43,12 @@ function makeDb() {
 const NOW = Date.UTC(2026, 11, 29, 13, 0, 0);
 const USER = { id: 'acc-1', player_tag: '2GLJJJQU9', player_name: 'BBR | Binho' };
 
-function battle({ time, mode = 'gemGrab', type = 'ranked', result = 'victory', star = null, teams = null }) {
+function battle({ time, mode = 'gemGrab', type = 'ranked', result = 'victory', star = null, teams = null, rank = null }) {
   return {
     battleTime: time,
     event: { mode, map: 'Mapa' },
     battle: {
-      type, result,
+      type, result, rank,
       starPlayer: star ? { tag: star } : null,
       teams: teams || [[{ tag: '#2GLJJJQU9' }, { tag: '#AAAA' }, { tag: '#BBBB' }], [{ tag: '#CCCC' }]],
     },
@@ -307,4 +308,232 @@ test('ranking mostra nick atual do snapshot, não o do cadastro', async () => {
   assert.equal(ranking.length, 1);
   assert.equal(ranking[0].name, 'BBR |ŁØÐFireBoy');
   assert.equal(ranking[0].points, 10);
+});
+
+// ---------------------------------------------------------------------------
+// Fáceis novas em rotação + bônus da difícil (decisões do Fábio em
+// 02/01/2027, valendo do dia de missão de 03/01/2027 às 05:00).
+// ---------------------------------------------------------------------------
+
+test('rotação da fácil: 02/01 atual, 03/01 Combate, 04/01 seguidas, ciclo de 3', () => {
+  const easy = date => missionsForDay(date)[0];
+  // Antes da rotação a fácil é sempre a atual (ativações antigas intactas).
+  assert.equal(easy('2026-12-29').kind, 'win3v3');
+  assert.equal(easy('2027-01-01').kind, 'win3v3');
+  assert.equal(easy('2027-01-02').kind, 'win3v3');
+  assert.equal(easy('2027-01-02').title, 'Vença 2 partidas 3x3');
+  assert.equal(easy('2027-01-03').kind, 'showdown');
+  assert.equal(easy('2027-01-03').target, 1);
+  assert.equal(easy('2027-01-03').title, 'Vença 1 partida de Combate solo/duo');
+  assert.equal(easy('2027-01-04').kind, 'streak');
+  assert.equal(easy('2027-01-04').target, 2);
+  assert.equal(easy('2027-01-04').title, 'Vença 2 partidas seguidas');
+  assert.equal(easy('2027-01-05').kind, 'win3v3');
+  assert.equal(easy('2027-01-06').kind, 'showdown');
+  for (const date of ['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05']) {
+    assert.equal(easy(date).points, 10);
+    assert.equal(easy(date).id, 'facil');
+  }
+  // Bônus só a partir de 03/01; hoje 02/01 nada muda.
+  assert.equal(missionsForDay('2027-01-02')[2].bonusEligible, false);
+  assert.equal(missionsForDay('2027-01-03')[2].bonusEligible, true);
+});
+
+test('Combate solo/duo: só 1º lugar conta, amistosa fora', () => {
+  const mission = missionsForDay('2027-01-03')[0];
+  const activation = { mission_date: '2027-01-03', activated_at: '2027-01-03T13:00:00.000Z' };
+  const tags = new Set();
+  const at = '20270103T140000.000Z';
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'soloShowdown', rank: 1 }), USER.player_tag, tags), true);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'duoShowdown', rank: 1 }), USER.player_tag, tags), true);
+  // 2º lugar com result victory (top 4/top 2) não é vencer o Combate.
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'soloShowdown', rank: 2, result: 'victory' }), USER.player_tag, tags), false);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'duoShowdown', rank: 5, result: 'defeat' }), USER.player_tag, tags), false);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'soloShowdown', rank: 1, type: 'friendly' }), USER.player_tag, tags), false);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'gemGrab', rank: 1 }), USER.player_tag, tags), false);
+});
+
+async function setupUser(db) {
+  db.sqlite.prepare('INSERT INTO accounts (id, player_name, player_tag) VALUES (?, ?, ?)')
+    .run(USER.id, USER.player_name, USER.player_tag);
+  await ensureMissionTables(db);
+}
+
+test('sequência: vitória-derrota-vitória não fecha; empate zera; amistosa não quebra', async () => {
+  const db = makeDb();
+  await setupUser(db);
+  // 04/01/2027 10:00 SP = 13:00 UTC, fácil é a sequência.
+  const day = Date.UTC(2027, 0, 4, 13, 0, 0);
+  await activateMission(db, USER, 'facil', day);
+  const activation = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+  assert.equal(activation.kind, 'streak');
+  const tags = new Set();
+  const seq = [
+    battle({ time: '20270104T140000.000Z' }),
+    battle({ time: '20270104T141000.000Z', result: 'defeat' }),
+    battle({ time: '20270104T142000.000Z', mode: 'soloShowdown', rank: 1 }),
+  ];
+  let progress = await applyBattlelog(db, activation, seq, tags, day + 3600000);
+  assert.equal(progress, 1);
+  assert.equal(db.sqlite.prepare('SELECT completed_at FROM mission_activations').get().completed_at, null);
+  // Amistosa perdida no meio não quebra; a próxima vitória fecha.
+  const more = [
+    battle({ time: '20270104T143000.000Z', type: 'friendly', result: 'defeat' }),
+    battle({ time: '20270104T144000.000Z', mode: 'brawlBall' }),
+  ];
+  progress = await applyBattlelog(db, activation, [...seq, ...more], tags, day + 2 * 3600000);
+  assert.equal(progress, 2);
+  assert.ok(db.sqlite.prepare('SELECT completed_at FROM mission_activations').get().completed_at);
+
+  // Empate zera a sequência.
+  const db2 = makeDb();
+  await setupUser(db2);
+  await activateMission(db2, USER, 'facil', day);
+  const act2 = db2.sqlite.prepare('SELECT * FROM mission_activations').get();
+  const drawSeq = [
+    battle({ time: '20270104T140000.000Z' }),
+    battle({ time: '20270104T141000.000Z', result: 'draw' }),
+    battle({ time: '20270104T142000.000Z' }),
+  ];
+  assert.equal(await applyBattlelog(db2, act2, drawSeq, tags, day + 3600000), 1);
+  // Combate em 2º também quebra a sequência.
+  const showSeq = [
+    battle({ time: '20270104T143000.000Z', mode: 'soloShowdown', rank: 2, result: 'victory' }),
+    battle({ time: '20270104T144000.000Z' }),
+  ];
+  assert.equal(await applyBattlelog(db2, act2, [...drawSeq, ...showSeq], tags, day + 2 * 3600000), 1);
+});
+
+test('faixas do bônus nos limites exatos', () => {
+  // CRAQUE: até 5 +15; 6-7 +10; 8-10 +5; 11+ nada.
+  assert.equal(bonusForAttempts('star', 2), 15);
+  assert.equal(bonusForAttempts('star', 5), 15);
+  assert.equal(bonusForAttempts('star', 6), 10);
+  assert.equal(bonusForAttempts('star', 7), 10);
+  assert.equal(bonusForAttempts('star', 8), 5);
+  assert.equal(bonusForAttempts('star', 10), 5);
+  assert.equal(bonusForAttempts('star', 11), 0);
+  // Trio: 2 (2-0) +15; 3 (2-1) +5; 4+ nada.
+  assert.equal(bonusForAttempts('trio', 2), 15);
+  assert.equal(bonusForAttempts('trio', 3), 5);
+  assert.equal(bonusForAttempts('trio', 4), 0);
+});
+
+const BBR_TEAMS = [[{ tag: '#2GLJJJQU9' }, { tag: '#VICE1' }, { tag: '#AAAA' }], [{ tag: '#CCCC' }]];
+
+test('bônus trio 03/01: 2-0 rende +15 no resgate e no ranking; sem BBR não queima tentativa', async () => {
+  const db = makeDb();
+  await setupUser(db);
+  // 03/01/2027 a difícil é trio.
+  const day = Date.UTC(2027, 0, 3, 13, 0, 0);
+  assert.equal(missionsForDay('2027-01-03')[2].kind, 'trio');
+  await activateMission(db, USER, 'dificil', day);
+  const activation = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+  const tags = new Set(['2GLJJJQU9', 'VICE1']);
+  const items = [
+    // Solo/aleatório sem BBR: não é tentativa nem vitória da missão.
+    battle({ time: '20270103T140000.000Z', result: 'defeat' }),
+    battle({ time: '20270103T141000.000Z', teams: BBR_TEAMS }),
+    // Amistosa com BBR: fora.
+    battle({ time: '20270103T142000.000Z', teams: BBR_TEAMS, type: 'friendly', result: 'defeat' }),
+    battle({ time: '20270103T143000.000Z', teams: BBR_TEAMS, mode: 'brawlBall' }),
+    // Tentativa depois de fechar não entra no bônus.
+    battle({ time: '20270103T144000.000Z', teams: BBR_TEAMS, result: 'defeat' }),
+  ];
+  const progress = await applyBattlelog(db, activation, items, tags, day + 3600000);
+  assert.equal(progress, 2);
+  const row = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+  assert.equal(row.bonus_points, 15);
+  assert.equal(row.points, 45);
+  assert.equal(await activationAttempts(db, activation.id), 3);
+  // Resgate soma 30 + bônus no ranking do mês.
+  assert.deepEqual(await claimMission(db, USER, activation.id, day + 2 * 3600000), { ok: true });
+  const ranking = await monthlyRanking(db, '2027-01');
+  assert.equal(ranking[0].points, 45);
+});
+
+test('bônus trio 2-1 rende +5 e 4 tentativas rende zero', async () => {
+  for (const [results, expected] of [
+    [['victory', 'defeat', 'victory'], 5],
+    [['defeat', 'victory', 'defeat', 'victory'], 0],
+  ]) {
+    const db = makeDb();
+    await setupUser(db);
+    const day = Date.UTC(2027, 0, 3, 13, 0, 0);
+    await activateMission(db, USER, 'dificil', day);
+    const activation = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+    const tags = new Set(['2GLJJJQU9', 'VICE1']);
+    const items = results.map((result, i) => battle({
+      time: `20270103T14${String(i * 10).padStart(2, '0')}00.000Z`,
+      teams: BBR_TEAMS, result,
+    }));
+    await applyBattlelog(db, activation, items, tags, day + 3600000);
+    const row = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+    assert.equal(row.bonus_points, expected);
+    assert.equal(row.points, 30 + expected);
+  }
+});
+
+test('bônus CRAQUE: ranqueado conta tentativa, amistosa fora, faixas no fechamento', async () => {
+  // 04/01/2027 a difícil é CRAQUE. Fecha em 6 partidas 3x3 -> +10.
+  const db = makeDb();
+  await setupUser(db);
+  const day = Date.UTC(2027, 0, 4, 13, 0, 0);
+  assert.equal(missionsForDay('2027-01-04')[2].kind, 'star');
+  await activateMission(db, USER, 'dificil', day);
+  const activation = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+  const tags = new Set(['2GLJJJQU9']);
+  const items = [
+    battle({ time: '20270104T140000.000Z', result: 'defeat' }), // ranqueada: tentativa
+    battle({ time: '20270104T141000.000Z', type: 'friendly', result: 'defeat' }), // fora
+    battle({ time: '20270104T142000.000Z', mode: 'soloShowdown', rank: 3, result: 'defeat' }), // não é 3x3
+    battle({ time: '20270104T143000.000Z', result: 'defeat' }),
+    battle({ time: '20270104T144000.000Z', star: '#2GLJJJQU9' }),
+    battle({ time: '20270104T145000.000Z', result: 'defeat' }),
+    battle({ time: '20270104T150000.000Z', result: 'draw' }),
+    battle({ time: '20270104T151000.000Z', star: '#2GLJJJQU9', mode: 'knockout' }),
+  ];
+  await applyBattlelog(db, activation, items, tags, day + 3600000);
+  const row = db.sqlite.prepare('SELECT * FROM mission_activations').get();
+  assert.equal(await activationAttempts(db, activation.id), 6);
+  assert.equal(row.bonus_points, 10);
+  assert.equal(row.points, 40);
+});
+
+test('tentativa: só 3x3 após ativar, dentro do dia', () => {
+  const mission = { kind: 'star', target: 2 };
+  const activation = { mission_date: '2027-01-04', activated_at: '2027-01-04T13:00:00.000Z' };
+  const tags = new Set();
+  assert.equal(attemptCounts(mission, activation,
+    battle({ time: '20270104T140000.000Z', result: 'defeat' }), USER.player_tag, tags), true);
+  assert.equal(attemptCounts(mission, activation,
+    battle({ time: '20270104T125900.000Z', result: 'defeat' }), USER.player_tag, tags), false);
+  assert.equal(attemptCounts(mission, activation,
+    battle({ time: '20270105T110000.000Z', result: 'defeat' }), USER.player_tag, tags), false);
+});
+
+test('hoje 02/01 nada muda: fácil atual e difícil sem bônus', async () => {
+  const db = makeDb();
+  await setupUser(db);
+  const day = Date.UTC(2027, 0, 2, 13, 0, 0);
+  await activateMission(db, USER, 'facil', day);
+  await activateMission(db, USER, 'dificil', day);
+  const rows = db.sqlite.prepare('SELECT * FROM mission_activations ORDER BY mission_id').all();
+  const hard = rows.find(r => r.mission_id === 'dificil');
+  assert.equal(rows.find(r => r.mission_id === 'facil').kind, 'win3v3');
+  const items = [
+    battle({ time: '20270102T140000.000Z', star: '#2GLJJJQU9' }),
+    battle({ time: '20270102T141000.000Z', star: '#2GLJJJQU9' }),
+  ];
+  await applyBattlelog(db, hard, items, new Set(), day + 3600000);
+  const row = db.sqlite.prepare("SELECT * FROM mission_activations WHERE mission_id = 'dificil'").get();
+  assert.equal(row.bonus_points, 0);
+  assert.equal(row.points, 30);
+  assert.equal(await activationAttempts(db, hard.id), 0);
 });
