@@ -53,8 +53,8 @@ function bbrRankingView(data) {
     const update = () => {
       const remaining = endsAtMs - Date.now();
       subtitle.textContent = prefix
-        ? `${prefix} • ${formatRemaining(remaining)} (até às 04:59)`
-        : `${formatRemaining(remaining)} (até às 04:59)`;
+        ? `${prefix} • ${formatRemaining(remaining)}`
+        : formatRemaining(remaining);
       if (remaining <= 0) {
         clearInterval(countdownTimer);
         countdownTimer = null;
