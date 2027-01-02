@@ -4,17 +4,21 @@
 // vazio e ninguém loga com a conta real, mostra uma demo interativa com
 // dados de exemplo, claramente marcada. Em produção a demo nunca roda:
 // o gate é o hostname terminar em .pages.dev.
-// Quantas linhas o ranking mostra recolhido: os 5 primeiros mais todo
-// mundo empatado em pontos com o 5º colocado (não corta no meio do empate).
+// Ranking do mês em formato enxuto (decisão do Fábio em 02/01/2027, no
+// lugar do botão "Mostrar todos"): sempre no máximo os 5 primeiros, sem
+// incluir empatados além do corte. Quem está fora do TOP 5 vê a própria
+// posição numa linha discreta abaixo da lista; quem está dentro, ou ainda
+// não pontuou no mês (sem posição), não vê linha extra.
 // Função pura fora do IIFE para ser testável (missions.test.mjs).
-function bbrRankingCollapsedCount(ranking) {
-  if (ranking.length <= 5) return ranking.length;
-  const cutoffPoints = ranking[4].points;
-  let count = 5;
-  while (count < ranking.length && ranking[count].points === cutoffPoints) {
-    count += 1;
-  }
-  return count;
+function bbrRankingView(data) {
+  const rows = (data.ranking || []).slice(0, 5);
+  const myPosition = data.myPosition || null;
+  return {
+    rows,
+    myLine: myPosition && myPosition > 5
+      ? `Você está em ${myPosition}º com ${data.myPoints || 0} pts.`
+      : null,
+  };
 }
 
 (() => {
@@ -240,10 +244,8 @@ function bbrRankingCollapsedCount(ranking) {
       return wrap;
     }
     // Posição individual sequencial (1º, 2º, 3º...) na ordem que veio do
-    // servidor: pontos, missões difíceis e, dentro do empate, ordem de
-    // resgate dos pontos.
+    // servidor: pontos e, dentro do empate, ordem de resgate dos pontos.
     const list = el('div', 'home-missoes-rank-list');
-    let expanded = false;
 
     function rankRow(item, place) {
       const row = el('div', 'home-missoes-rank-row');
@@ -273,32 +275,12 @@ function bbrRankingCollapsedCount(ranking) {
       return row;
     }
 
-    const collapsedCount = bbrRankingCollapsedCount(data.ranking);
-
-    function draw() {
-      const visible = expanded ? data.ranking : data.ranking.slice(0, collapsedCount);
-      // Linhas além da vista recolhida só são criadas ao expandir: os ícones
-      // dos demais só carregam quando a pessoa toca em "Mostrar todos".
-      list.replaceChildren(...visible.map((item, i) => rankRow(item, i + 1)));
-      if (toggle) {
-        toggle.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos';
-        toggle.setAttribute('aria-expanded', String(expanded));
-      }
-    }
-
-    let toggle = null;
-    if (data.ranking.length > collapsedCount) {
-      toggle = el('button', 'home-missao-btn home-missoes-rank-toggle', 'Mostrar todos');
-      toggle.type = 'button';
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.addEventListener('click', () => {
-        expanded = !expanded;
-        draw();
-      });
-    }
+    const view = bbrRankingView(data);
+    list.replaceChildren(...view.rows.map((item, i) => rankRow(item, i + 1)));
     wrap.append(list);
-    if (toggle) wrap.append(toggle);
-    draw();
+    if (view.myLine) {
+      wrap.append(el('p', 'home-missoes-my-position', view.myLine));
+    }
     return wrap;
   }
 

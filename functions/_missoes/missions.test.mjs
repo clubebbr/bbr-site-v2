@@ -223,9 +223,15 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.ok(status.secondsRemaining > 0);
   assert.equal(status.windowEndsAt, '2026-12-30T08:00:00.000Z');
 
+  // Sem pontos resgatados no mês: sem posição (front não mostra a linha
+  // "Você está em Xº...").
+  assert.equal(status.ranking.length, 0);
+  assert.equal(status.myPosition, null);
+  assert.equal(status.myPoints, 0);
+
   // Ranking traz tag e ícone de perfil (nome clicável pro /player/TAG),
-  // lista completa (front mostra 5 e expande) e posição individual na
-  // ordem de resgate dentro do empate.
+  // só o TOP 5 na resposta e posição individual na ordem de resgate
+  // dentro do empate.
   db.sqlite.prepare('UPDATE mission_activations SET claimed_at = ?')
     .run(new Date(NOW + 2 * 3600000).toISOString());
   for (let i = 2; i <= 7; i += 1) {
@@ -242,17 +248,16 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   const status2 = await missionsStatus(db, USER, eligible, clubs, {
     fetchFn, now: NOW + 3 * 3600000,
   });
-  assert.equal(status2.ranking.length, 7);
+  // Corte fixo em 5, mesmo com empate no 5º (cinco com 60, o 6º também
+  // com 60 fica fora da lista exibida).
+  assert.equal(status2.ranking.length, 5);
   assert.equal(status2.ranking[0].points, 60);
   assert.equal(status2.ranking[4].points, 60);
-  assert.equal(status2.ranking[5].points, 30);
-  const me = status2.ranking.find(r => r.tag === USER.player_tag);
-  assert.equal(me.iconId, 28000001);
-  // Nick exibido é o atual da lista do clube, não o do cadastro.
-  assert.equal(me.name, 'Binho');
-  assert.equal(me.points, 10);
+  assert.ok(status2.ranking.every(r => r.tag && 'iconId' in r));
+  // Fora do TOP 5: posição e pontos próprios vão à parte pra linha de baixo.
   assert.equal(status2.myRankIndex, 6);
   assert.equal(status2.myPosition, 7);
+  assert.equal(status2.myPoints, 10);
 
   // Empatado em pontos com os cinco primeiros, mas resgatando depois de
   // todos: posição individual é 6º (não divide o 1º com os empatados).
@@ -268,25 +273,35 @@ test('status monta missões, progresso e ranking para elegível', async () => {
   assert.equal(status3.myPoints, 60);
   assert.equal(status3.myRankIndex, 5);
   assert.equal(status3.myPosition, 6);
+  assert.equal(status3.ranking.length, 5);
+  assert.ok(!status3.ranking.some(r => r.tag === USER.player_tag));
 });
 
-test('ranking recolhido inclui empatados no corte do TOP 5', () => {
+test('ranking é TOP 5 fixo + linha da própria posição, sem expandir', () => {
   // Extrai a função pura do missoes.js (front) e testa o comportamento real.
   const src = readFileSync(new URL('../../missoes.js', import.meta.url), 'utf8');
-  const match = src.match(/function bbrRankingCollapsedCount[\s\S]*?\n\}/);
-  assert.ok(match, 'helper bbrRankingCollapsedCount presente no missoes.js');
-  const collapsedCount = new Function(match[0] + '; return bbrRankingCollapsedCount;')();
+  const match = src.match(/function bbrRankingView[\s\S]*?\n\}/);
+  assert.ok(match, 'helper bbrRankingView presente no missoes.js');
+  const view = new Function(match[0] + '; return bbrRankingView;')();
   const rank = points => points.map(p => ({ points: p }));
 
-  // 7 empatados com 60: as 7 linhas aparecem recolhido.
-  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60, 60, 60, 30])), 7);
-  // Empate abaixo do corte não entra: 5º com 50, 6º/7º com 45.
-  assert.equal(collapsedCount(rank([90, 80, 70, 60, 50, 45, 45])), 5);
-  // Empate parcial no corte: 5º e 6º com 60, 7º com 30.
-  assert.equal(collapsedCount(rank([140, 120, 90, 60, 60, 60, 30])), 6);
-  // Lista curta mostra tudo, sem botão.
-  assert.equal(collapsedCount(rank([60, 30])), 2);
-  assert.equal(collapsedCount(rank([60, 60, 60, 60, 60])), 5);
+  // Empate no corte não entra: 7 com 60, só 5 linhas.
+  const tied = view({ ranking: rank([60, 60, 60, 60, 60, 60, 60, 30]), myPosition: 7, myPoints: 60 });
+  assert.equal(tied.rows.length, 5);
+  assert.equal(tied.myLine, 'Você está em 7º com 60 pts.');
+  // Dentro do TOP 5: nenhuma linha extra.
+  assert.equal(view({ ranking: rank([90, 80, 70, 60, 50, 45]), myPosition: 3, myPoints: 70 }).myLine, null);
+  assert.equal(view({ ranking: rank([90, 80, 70, 60, 50, 45]), myPosition: 5, myPoints: 50 }).myLine, null);
+  // Logo abaixo do corte: linha com a posição real.
+  assert.equal(view({ ranking: rank([90, 80, 70, 60, 50, 45]), myPosition: 6, myPoints: 45 }).myLine,
+    'Você está em 6º com 45 pts.');
+  // Ainda não pontuou no mês: sem posição inventada, sem linha.
+  const none = view({ ranking: rank([90, 80]), myPosition: null, myPoints: 0 });
+  assert.equal(none.rows.length, 2);
+  assert.equal(none.myLine, null);
+  // Sem botão de expandir no front.
+  assert.ok(!src.includes('home-missoes-rank-toggle'));
+  assert.ok(!src.includes("'Mostrar menos'"));
 });
 
 test('ranking mostra nick atual do snapshot, não o do cadastro', async () => {
