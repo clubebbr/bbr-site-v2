@@ -323,8 +323,8 @@ test('rotação da fácil: 02/01 atual, 03/01 Combate, 04/01 seguidas, ciclo de 
   assert.equal(easy('2027-01-02').kind, 'win3v3');
   assert.equal(easy('2027-01-02').title, 'Vença 2 partidas 3x3');
   assert.equal(easy('2027-01-03').kind, 'showdown');
-  assert.equal(easy('2027-01-03').target, 1);
-  assert.equal(easy('2027-01-03').title, 'Vença 1 partida de Combate solo/duo');
+  assert.equal(easy('2027-01-03').target, 2);
+  assert.equal(easy('2027-01-03').title, 'Fique no top 4 do Combate solo ou top 2 no duo, 2 vezes');
   assert.equal(easy('2027-01-04').kind, 'streak');
   assert.equal(easy('2027-01-04').target, 2);
   assert.equal(easy('2027-01-04').title, 'Vença 2 partidas seguidas');
@@ -339,7 +339,7 @@ test('rotação da fácil: 02/01 atual, 03/01 Combate, 04/01 seguidas, ciclo de 
   assert.equal(missionsForDay('2027-01-03')[2].bonusEligible, true);
 });
 
-test('Combate solo/duo: só 1º lugar conta, amistosa fora', () => {
+test('Combate: top 4 solo / top 2 duo conta, fora disso não, amistosa fora', () => {
   const mission = missionsForDay('2027-01-03')[0];
   const activation = { mission_date: '2027-01-03', activated_at: '2027-01-03T13:00:00.000Z' };
   const tags = new Set();
@@ -348,11 +348,15 @@ test('Combate solo/duo: só 1º lugar conta, amistosa fora', () => {
     battle({ time: at, mode: 'soloShowdown', rank: 1 }), USER.player_tag, tags), true);
   assert.equal(battleCounts(mission, activation,
     battle({ time: at, mode: 'duoShowdown', rank: 1 }), USER.player_tag, tags), true);
-  // 2º lugar com result victory (top 4/top 2) não é vencer o Combate.
+  // Limites exatos: solo rank 4 conta, 5 não; duo rank 2 conta, 3 não.
   assert.equal(battleCounts(mission, activation,
-    battle({ time: at, mode: 'soloShowdown', rank: 2, result: 'victory' }), USER.player_tag, tags), false);
+    battle({ time: at, mode: 'soloShowdown', rank: 4, result: 'victory' }), USER.player_tag, tags), true);
   assert.equal(battleCounts(mission, activation,
-    battle({ time: at, mode: 'duoShowdown', rank: 5, result: 'defeat' }), USER.player_tag, tags), false);
+    battle({ time: at, mode: 'soloShowdown', rank: 5, result: 'defeat' }), USER.player_tag, tags), false);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'duoShowdown', rank: 2, result: 'victory' }), USER.player_tag, tags), true);
+  assert.equal(battleCounts(mission, activation,
+    battle({ time: at, mode: 'duoShowdown', rank: 3, result: 'defeat' }), USER.player_tag, tags), false);
   assert.equal(battleCounts(mission, activation,
     battle({ time: at, mode: 'soloShowdown', rank: 1, type: 'friendly' }), USER.player_tag, tags), false);
   assert.equal(battleCounts(mission, activation,
