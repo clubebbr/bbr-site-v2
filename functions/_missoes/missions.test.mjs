@@ -6,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import {
   currentMissionDay, missionWindow, missionsForDay, findEligibleRole,
-  battleCounts, ensureMissionTables, activateMission, applyBattlelog,
+  battleCounts, ensureMissionTables, activateMission, activateAllMissions, applyBattlelog,
   claimMission, monthlyRanking, missionsStatus, bonusForAttempts,
   attemptCounts, activationAttempts,
 } from './missions.mjs';
@@ -540,4 +540,41 @@ test('hoje 02/01 nada muda: fácil atual e difícil sem bônus', async () => {
   assert.equal(row.bonus_points, 0);
   assert.equal(row.points, 30);
   assert.equal(await activationAttempts(db, hard.id), 0);
+});
+
+test('botão único: ativa as 3 de uma vez, idempotente, parcial prévia preservada', async () => {
+  const db = makeDb();
+  await setupUser(db);
+  const day = Date.UTC(2027, 0, 3, 13, 0, 0); // 03/01 10:00 SP
+  await activateAllMissions(db, USER, day);
+  let rows = db.sqlite.prepare('SELECT * FROM mission_activations ORDER BY mission_id').all();
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.map(r => r.mission_id), ['dificil', 'facil', 'media']);
+  // Mesmo horário de ativação nas 3.
+  assert.equal(new Set(rows.map(r => r.activated_at)).size, 1);
+  // Clicar de novo não duplica nem muda horários.
+  await activateAllMissions(db, USER, day + 3600000);
+  rows = db.sqlite.prepare('SELECT * FROM mission_activations').all();
+  assert.equal(rows.length, 3);
+  assert.equal(new Set(rows.map(r => r.activated_at)).size, 1);
+
+  // Transição: quem já ativou uma individualmente mantém o horário dela;
+  // ativar todas só completa as que faltam, com o horário do clique.
+  const db2 = makeDb();
+  await setupUser(db2);
+  await activateMission(db2, USER, 'facil', day);
+  await activateAllMissions(db2, USER, day + 2 * 3600000);
+  const rows2 = db2.sqlite.prepare('SELECT * FROM mission_activations ORDER BY mission_id').all();
+  assert.equal(rows2.length, 3);
+  assert.equal(rows2.find(r => r.mission_id === 'facil').activated_at, new Date(day).toISOString());
+  assert.equal(rows2.find(r => r.mission_id === 'media').activated_at, new Date(day + 2 * 3600000).toISOString());
+  assert.equal(rows2.find(r => r.mission_id === 'dificil').activated_at, new Date(day + 2 * 3600000).toISOString());
+  // Partida antes da ativação segue não contando na missão ativada depois.
+  const media = rows2.find(r => r.mission_id === 'media');
+  // Média de 03/01 é Fute-Brawl; partida das 14:00 UTC é anterior à
+  // ativação da média (15:00 UTC) e não conta; a das 16:00 conta.
+  const before = [battle({ time: '20270103T140000.000Z', mode: 'brawlBall' })];
+  assert.equal(await applyBattlelog(db2, media, before, new Set(), day + 3 * 3600000), 0);
+  const after = [...before, battle({ time: '20270103T160000.000Z', mode: 'brawlBall' })];
+  assert.equal(await applyBattlelog(db2, media, after, new Set(), day + 4 * 3600000), 1);
 });

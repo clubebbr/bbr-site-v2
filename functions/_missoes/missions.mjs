@@ -784,6 +784,19 @@ export async function activateMission(db, user, missionId, now = Date.now()) {
   return { ok: true };
 }
 
+// Botão único (decisão do Fábio em 02/01/2027): ativa as 3 missões do dia
+// de uma vez, todas com o mesmo horário. Idempotente: quem já ativou uma
+// ou mais individualmente mantém o horário original daquelas (INSERT OR
+// IGNORE em activateMission) e só as que faltam entram com o horário do
+// clique, sem resetar progresso nem tentativas do bônus.
+export async function activateAllMissions(db, user, now = Date.now()) {
+  const day = currentMissionDay(now);
+  for (const mission of missionsForDay(day.missionDate)) {
+    await activateMission(db, user, mission.id, now);
+  }
+  return { ok: true };
+}
+
 export async function claimMission(db, user, activationId, now = Date.now()) {
   await ensureMissionTables(db);
   const result = await db.prepare(

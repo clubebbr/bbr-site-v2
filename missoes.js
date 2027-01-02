@@ -219,12 +219,8 @@ function bbrRankingCollapsedCount(ranking) {
     row.append(main);
 
     const action = el('div', 'home-missao-action');
-    if (mission.state === 'available') {
-      const btn = el('button', 'home-missao-btn is-activate', 'Ativar');
-      btn.type = 'button';
-      btn.addEventListener('click', () => actions.activate(mission, btn));
-      action.append(btn);
-    } else if (mission.state === 'completed') {
+    // Sem botão Ativar por card: um botão único ativa as 3 missões do dia.
+    if (mission.state === 'completed') {
       const btn = el('button', 'home-missao-btn is-claim', 'Resgatar pontos');
       btn.type = 'button';
       btn.addEventListener('click', () => actions.claim(mission, btn));
@@ -322,6 +318,15 @@ function bbrRankingCollapsedCount(ranking) {
       });
       body.append(pending);
     }
+    const available = data.missions.filter(m => m.state === 'available');
+    if (available.length) {
+      const someActive = data.missions.some(m => m.state !== 'available');
+      const activateAll = el('button', 'home-missao-btn is-activate home-missoes-activate-all',
+        someActive ? 'Ativar missões restantes' : 'Ativar missões de hoje');
+      activateAll.type = 'button';
+      activateAll.addEventListener('click', () => actions.activateAll(activateAll));
+      body.append(activateAll);
+    }
     data.missions.forEach(mission => body.append(missionRow(mission, actions)));
     body.append(rankingBlock(data));
     if (note) body.append(el('p', 'home-missoes-note', note));
@@ -354,7 +359,7 @@ function bbrRankingCollapsedCount(ranking) {
       }
     };
     return {
-      activate: (mission, btn) => run(btn, () => post('/api/missoes/activate', { missionId: mission.id })),
+      activateAll: btn => run(btn, () => post('/api/missoes/activate', { all: true })),
       claim: (mission, btn) => run(btn, () => post('/api/missoes/claim', { activationId: mission.activationId })),
     };
   }
@@ -393,8 +398,10 @@ function bbrRankingCollapsedCount(ranking) {
       renderDemo
     );
     const actions = {
-      activate(mission) {
-        mission.state = 'active';
+      activateAll() {
+        state.missions.forEach(mission => {
+          if (mission.state === 'available') mission.state = 'active';
+        });
         draw();
       },
       claim(mission) {
@@ -410,7 +417,7 @@ function bbrRankingCollapsedCount(ranking) {
     };
     function draw() {
       render(state, actions,
-        'Demo da prévia: ative uma missão e use o botão abaixo para simular partidas vencidas. ' +
+        'Demo da prévia: ative as missões e use o botão abaixo para simular partidas vencidas. ' +
         'Na versão real, o progresso vem do histórico de batalhas da API oficial.');
       const tools = el('div', 'home-missoes-demo-tools');
       const simulate = el('button', 'home-missao-btn is-demo', 'Simular partida vencida (prévia)');

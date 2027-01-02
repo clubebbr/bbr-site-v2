@@ -1,6 +1,6 @@
 import { json, currentUser, sameOrigin } from '../contas/_utils.js';
 import {
-  eligibilityFor, missionsStatus, activateMission, claimMission,
+  eligibilityFor, missionsStatus, activateMission, activateAllMissions, claimMission,
 } from '../../_missoes/missions.mjs';
 
 // Trava da fase de teste no servidor: sem sessão ou sem cargo de
@@ -38,7 +38,9 @@ export async function activateHandler({ request, env }) {
   if (gate.response) return gate.response;
   let body;
   try { body = await request.json(); } catch { return json(400, { error: 'Dados inválidos.' }); }
-  const result = await activateMission(env.BBR_ACCOUNTS_DB, gate.user, body?.missionId);
+  const result = body?.all === true
+    ? await activateAllMissions(env.BBR_ACCOUNTS_DB, gate.user)
+    : await activateMission(env.BBR_ACCOUNTS_DB, gate.user, body?.missionId);
   if (result.error) return json(400, result);
   return statusHandler({ request, env });
 }
