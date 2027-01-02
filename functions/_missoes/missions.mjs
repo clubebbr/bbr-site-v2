@@ -634,8 +634,10 @@ export async function monthlyRanking(db, monthKey) {
       points: Number(r.points || 0), hard: Number(r.hard || 0),
       firstClaim: r.first_claim || '',
     }))
+    // Ordem do ranking: pontos; no empate, quem resgatou primeiro fica na
+    // frente (posição individual sequencial, decisão do Fábio).
     .sort((a, b) =>
-      b.points - a.points || b.hard - a.hard ||
+      b.points - a.points ||
       String(a.firstClaim).localeCompare(String(b.firstClaim)) ||
       String(a.name).localeCompare(String(b.name), 'pt-BR'));
 }
@@ -752,15 +754,17 @@ export async function missionsStatus(db, user, eligible, clubs, { fetchFn = fetc
     secondsRemaining: Math.max(0, Math.floor((day.end - now) / 1000)),
     missions,
     pendingClaims,
-    // Lista completa (grupo de teste ~23, mesma consulta no D1, sem chamada
-    // extra à API): o front mostra 5 e expande com "Mostrar todos".
-    ranking: ranking.map(({ name, tag, points }) => ({
+    // Só o TOP 5 vai na resposta (formato enxuto escolhido pelo Fábio em
+    // 02/01/2027, sem botão de expandir); a posição/pontos do próprio
+    // membro vão à parte para a linha "Você está em Xº..." quando ele está
+    // fora do TOP 5. Sem pontos no mês, myPosition é null e a linha some.
+    ranking: ranking.slice(0, 5).map(({ name, tag, points }) => ({
       name: nameByTag.get(normalizeTag(tag)) || name,
       tag, points, iconId: iconByTag.get(normalizeTag(tag)) || null,
     })),
     myPoints: myIndex >= 0 ? ranking[myIndex].points : 0,
-    // Posição individual na ordem do ranking (pontos, difíceis e, dentro
-    // do empate, ordem de resgate dos pontos).
+    // Posição individual na ordem do ranking (pontos e, dentro do empate,
+    // ordem de resgate dos pontos).
     myPosition: myIndex >= 0 ? myIndex + 1 : null,
     myRankIndex: myIndex >= 0 ? myIndex : null,
     verificationError,

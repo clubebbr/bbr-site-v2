@@ -2609,7 +2609,7 @@ a.home-missoes-rank-link:hover .home-missoes-rank-name{color:#d9aaff}
 .home-missoes-rank-avatar{width:28px;height:28px;flex:0 0 28px;object-fit:contain}
 .home-missoes-rank-name{overflow-wrap:anywhere;font-size:.9rem}
 .home-missoes-note{margin:10px 0 0;color:#bfa9d2;font-size:.78rem}
-.home-missoes-rank-toggle{display:block;margin:8px auto 0;min-height:40px;padding:8px 18px}
+.home-missoes-my-position{margin:8px 2px 0;font-size:.85rem;color:#cdb8e6;text-align:center}
 .home-missoes-demo-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .home-missao-btn.is-demo{border-style:dashed}
 .home-missao-btn.is-demo-ghost{background:transparent}
